@@ -29,6 +29,7 @@ import {
   Clock,
   Calendar,
   CheckCircle,
+  Newspaper,
 } from 'lucide-react';
 
 interface AdminDashboardOverview {
@@ -300,6 +301,12 @@ export default function AdminDashboardPage() {
               <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${isLoading ? 'animate-spin' : ''}`} />
               Refresh
             </Button>
+            <Link href="/admin/blogs/new">
+              <Button size="sm" variant="outline" className="h-9">
+                <Newspaper className="w-3.5 h-3.5 mr-1.5" />
+                Write Blog
+              </Button>
+            </Link>
             <Link href="/admin/courses">
               <Button size="sm" variant="primary" className="h-9">
                 Manage Courses <ArrowRight className="w-3.5 h-3.5 ml-1.5" />

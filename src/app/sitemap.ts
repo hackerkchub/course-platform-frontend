@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import { serverFetch } from '@/lib/api/server';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { CourseCard, Category, InstructorProfile } from '@/types/course';
+import { BlogPost } from '@/types/blog';
 import { PaginatedResponse, ApiResponse } from '@/types/api';
 import { getSiteUrl } from '@/lib/site-url';
 
@@ -21,6 +22,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: currentDate,
       changeFrequency: 'daily',
       priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/blog`,
+      lastModified: currentDate,
+      changeFrequency: 'daily',
+      priority: 0.8,
     },
     {
       url: `${siteUrl}/instructors`,
@@ -129,5 +136,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     instructorRoutes = [];
   }
 
-  return [...staticRoutes, ...courseRoutes, ...categoryRoutes, ...instructorRoutes];
+  let blogRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const blogsRes = await serverFetch<PaginatedResponse<BlogPost>>(
+      `${API_ENDPOINTS.blogs.list}?limit=100`,
+      { revalidate: 3600 }
+    );
+    const raw = blogsRes?.data;
+    const blogs = Array.isArray(raw)
+      ? raw
+      : ((raw as unknown as { data?: BlogPost[] })?.data || []);
+
+    const seenSlugs = new Set<string>();
+    for (const blog of blogs) {
+      if (blog.slug && !seenSlugs.has(blog.slug) && blog.status === 'published') {
+        seenSlugs.add(blog.slug);
+        blogRoutes.push({
+          url: `${siteUrl}/blog/${blog.slug}`,
+          lastModified: blog.updated_at || blog.published_at || currentDate,
+          changeFrequency: 'weekly' as const,
+          priority: 0.7,
+        });
+      }
+    }
+  } catch {
+    blogRoutes = [];
+  }
+
+  return [...staticRoutes, ...courseRoutes, ...categoryRoutes, ...instructorRoutes, ...blogRoutes];
 }

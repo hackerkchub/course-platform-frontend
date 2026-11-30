@@ -24,6 +24,7 @@ const instructorNavConfig: DashboardNavConfig = {
     { label: 'Class Schedule', href: '/instructor/schedule', icon: 'Clock' },
     { label: 'Attendance', href: '/instructor/attendance', icon: 'ClipboardCheck' },
     { label: 'Study Materials', href: '/instructor/materials', icon: 'FileText' },
+    { label: 'Blog Articles', href: '/instructor/blogs', icon: 'Newspaper' },
     { label: 'Profile & Bio', href: '/instructor/profile', icon: 'Settings' },
   ],
 };

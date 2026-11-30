@@ -20,6 +20,7 @@ import {
   Info,
   HelpCircle,
   Mail,
+  Newspaper,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -32,6 +33,7 @@ export function Header() {
     { label: 'Home', href: '/', icon: Home },
     { label: 'Courses', href: '/courses', icon: BookOpen },
     { label: 'Instructors', href: '/instructors', icon: Users },
+    { label: 'Blog', href: '/blog', icon: Newspaper },
     { label: 'About', href: '/about', icon: Info },
     { label: 'FAQ', href: '/faq', icon: HelpCircle },
     { label: 'Contact', href: '/contact', icon: Mail },
@@ -45,6 +47,8 @@ export function Header() {
         return 'Super Admin';
       case 'counsellor':
         return 'Counsellor';
+      case 'instructor':
+        return 'Instructor';
       case 'user':
       default:
         return 'Student';
@@ -54,6 +58,7 @@ export function Header() {
   const getDashboardHref = () => {
     if (!user) return '/student/dashboard';
     if (user.role === 'admin' || user.role === 'super_admin') return '/admin/dashboard';
+    if (user.role === 'instructor') return '/instructor/dashboard';
     if (user.role === 'counsellor') return '/counsellor/dashboard';
     return '/student/dashboard';
   };

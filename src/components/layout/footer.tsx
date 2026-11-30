@@ -70,6 +70,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/blog" className="hover:text-blue-600 transition-colors">
+                  Engineering Blog
+                </Link>
+              </li>
+              <li>
                 <Link href="/instructors" className="hover:text-blue-600 transition-colors">
                   Faculty Directory
                 </Link>

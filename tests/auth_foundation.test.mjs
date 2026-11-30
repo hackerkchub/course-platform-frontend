@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 // 1. REPLICATED PURE LOGIC FOR ISOLATED TESTING
 // ==============================================================================
 
-const VALID_ROLES = ['user', 'counsellor', 'admin', 'super_admin'];
+const VALID_ROLES = ['user', 'instructor', 'counsellor', 'admin', 'super_admin'];
 
 function normalizeUserProfile(raw) {
   if (!raw || typeof raw !== 'object') {
@@ -237,9 +237,9 @@ describe('Phase 3A: Authentication Foundation Test Suite', () => {
     assert.equal(normalizeUserProfile({ id: 'non-numeric', email: 'test@ex.com', role: 'user' }), null);
     assert.equal(normalizeUserProfile({ id: -5, email: 'test@ex.com', role: 'user' }), null);
     assert.equal(normalizeUserProfile({ id: 1, email: 'invalid-email-no-at', role: 'user' }), null);
-    assert.equal(normalizeUserProfile({ id: 1, email: 'test@ex.com', role: 'instructor' }), null);
     assert.equal(normalizeUserProfile({ id: 1, email: 'test@ex.com', role: 'guest' }), null);
     assert.equal(normalizeUserProfile({ id: 1, email: 'test@ex.com', role: 'hacker' }), null);
+    assert.ok(normalizeUserProfile({ id: 1, email: 'test@ex.com', role: 'instructor' }) !== null);
   });
 
   // Test 4: Successful Google authentication callback flow

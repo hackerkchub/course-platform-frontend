@@ -28,6 +28,7 @@ import {
   CalendarCheck,
   MessageCircle,
   UserPlus,
+  Newspaper,
   LucideIcon,
 } from 'lucide-react';
 import type { DashboardIconName } from '@/types/dashboard';
@@ -65,6 +66,7 @@ export const DASHBOARD_ICONS: Record<DashboardIconName, LucideIcon> = {
   CalendarCheck,
   MessageCircle,
   UserPlus,
+  Newspaper,
 };
 
 /**

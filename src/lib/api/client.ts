@@ -92,6 +92,7 @@ apiClient.interceptors.response.use(
         if (
           currentPath.startsWith('/student') ||
           currentPath.startsWith('/admin') ||
+          currentPath.startsWith('/instructor') ||
           currentPath.startsWith('/counsellor')
         ) {
           window.location.href = `/login?returnUrl=${encodeURIComponent(currentPath)}&session_expired=true`;

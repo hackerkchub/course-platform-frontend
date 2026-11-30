@@ -164,7 +164,7 @@ function LoginForm() {
         // 4. Validate profile role and active status
         if (
           !normalizedUser ||
-          !['user', 'counsellor', 'admin', 'super_admin'].includes(normalizedUser.role)
+          !['user', 'instructor', 'counsellor', 'admin', 'super_admin'].includes(normalizedUser.role)
         ) {
           setError('Unable to verify user account permissions. Please contact support.');
           setIsLoading(false);
@@ -186,6 +186,8 @@ function LoginForm() {
         if (!destination || destination === '/') {
           if (normalizedUser.role === 'admin' || normalizedUser.role === 'super_admin') {
             destination = '/admin/dashboard';
+          } else if (normalizedUser.role === 'instructor') {
+            destination = '/instructor/dashboard';
           } else if (normalizedUser.role === 'counsellor') {
             destination = '/counsellor/dashboard';
           } else {

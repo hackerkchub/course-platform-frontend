@@ -30,7 +30,8 @@ export type DashboardIconName =
   | 'Bell'
   | 'CalendarCheck'
   | 'MessageCircle'
-  | 'UserPlus';
+  | 'UserPlus'
+  | 'Newspaper';
 
 export interface DashboardNavItem {
   label: string;

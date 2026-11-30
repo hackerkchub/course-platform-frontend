@@ -257,4 +257,46 @@ export const API_ENDPOINTS = {
     adminDelete: (id: number) => `/api/admin/whatsapp/${id}`,
     adminPreview: (id: number) => `/api/admin/whatsapp/${id}/preview`,
   },
+
+  // 22. Public Blog Module
+  blogs: {
+    list: '/api/blogs',
+    featured: '/api/blogs/featured',
+    bySlug: (slug: string) => `/api/blogs/${slug}`,
+    related: (slug: string) => `/api/blogs/${slug}/related`,
+    categories: '/api/blogs/categories',
+    tags: '/api/blogs/tags',
+    share: (slug: string) => `/api/blogs/${slug}/share`,
+    view: (slug: string) => `/api/blogs/${slug}/view`,
+  },
+
+  // 23. Instructor Blog Module
+  instructorBlogs: {
+    list: '/api/instructor/blogs',
+    create: '/api/instructor/blogs',
+    byId: (id: number | string) => `/api/instructor/blogs/${id}`,
+    update: (id: number | string) => `/api/instructor/blogs/${id}`,
+    submit: (id: number | string) => `/api/instructor/blogs/${id}/submit`,
+    delete: (id: number | string) => `/api/instructor/blogs/${id}`,
+    uploadImage: '/api/instructor/blogs/upload-image',
+    categories: '/api/instructor/blogs/categories',
+    tags: '/api/instructor/blogs/tags',
+  },
+
+  // 24. Admin Blog Module
+  adminBlogs: {
+    list: '/api/admin/blogs',
+    create: '/api/admin/blogs',
+    byId: (id: number | string) => `/api/admin/blogs/${id}`,
+    update: (id: number | string) => `/api/admin/blogs/${id}`,
+    delete: (id: number | string) => `/api/admin/blogs/${id}`,
+    review: (id: number | string) => `/api/admin/blogs/${id}/review`,
+    publish: (id: number | string) => `/api/admin/blogs/${id}/publish`,
+    unpublish: (id: number | string) => `/api/admin/blogs/${id}/unpublish`,
+    categories: '/api/admin/blogs/categories',
+    categoryById: (id: number | string) => `/api/admin/blogs/categories/${id}`,
+    tags: '/api/admin/blogs/tags',
+    tagById: (id: number | string) => `/api/admin/blogs/tags/${id}`,
+    authors: '/api/admin/blogs/authors',
+  },
 } as const;

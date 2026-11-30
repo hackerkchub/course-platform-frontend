@@ -18,6 +18,8 @@ const adminNavConfig: DashboardNavConfig = {
   items: [
     { label: 'Executive Dashboard', href: '/admin/dashboard', icon: 'LayoutDashboard', exact: true },
     { label: 'Courses Management', href: '/admin/courses', icon: 'BookOpen' },
+    { label: 'Blog & Editorial Hub', href: '/admin/blogs', icon: 'Newspaper' },
+    { label: 'Create New Blog', href: '/admin/blogs/new', icon: 'FileText' },
     { label: 'Categories & Taxonomy', href: '/admin/categories', icon: 'FolderTree' },
     { label: 'Instructors Registry', href: '/admin/instructors', icon: 'Users' },
     { label: 'Staff & Counsellors', href: '/admin/counsellors', icon: 'Headphones' },

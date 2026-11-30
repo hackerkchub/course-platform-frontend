@@ -14,8 +14,9 @@ export function middleware(request: NextRequest) {
   const isStudentRoute = pathname.startsWith('/student');
   const isAdminRoute = pathname.startsWith('/admin');
   const isCounsellorRoute = pathname.startsWith('/counsellor');
+  const isInstructorRoute = pathname.startsWith('/instructor');
 
-  if (isStudentRoute || isAdminRoute || isCounsellorRoute) {
+  if (isStudentRoute || isAdminRoute || isCounsellorRoute || isInstructorRoute) {
     if (!hasAuthCookie) {
       const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('returnUrl', pathname);
@@ -31,5 +32,6 @@ export const config = {
     '/student/:path*',
     '/admin/:path*',
     '/counsellor/:path*',
+    '/instructor/:path*',
   ],
 };

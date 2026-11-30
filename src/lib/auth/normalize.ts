@@ -1,6 +1,12 @@
 import { UserProfile, UserRole } from '@/types/auth';
 
-const VALID_ROLES: ReadonlyArray<UserRole> = ['user', 'counsellor', 'admin', 'super_admin'];
+const VALID_ROLES: ReadonlyArray<UserRole> = [
+  'user',
+  'instructor',
+  'counsellor',
+  'admin',
+  'super_admin',
+];
 
 /**
  * Safely normalizes and validates user profile responses from both:

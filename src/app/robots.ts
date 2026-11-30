@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
           '/categories/*',
           '/instructors',
           '/instructors/*',
+          '/blog',
+          '/blog/*',
           '/about',
           '/faq',
           '/contact',
@@ -25,6 +27,8 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/api/',
           '/admin/',
+          '/instructor/',
+          '/student/',
           '/dashboard/',
           '/counsellor/',
           '/unauthorized',
