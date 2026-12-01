@@ -89,12 +89,22 @@ export default function AdminBlogsDashboardPage() {
   useEffect(() => {
     async function initFilterOptions() {
       try {
-        const [cats, authorList] = await Promise.all([
+        const [catsResult, authorsResult] = await Promise.allSettled([
           fetchAdminCategories(),
           fetchAdminBlogAuthors(),
         ]);
-        setCategories(cats);
-        setAuthors(authorList.map((a) => ({ id: a.id, name: a.name })));
+
+        if (catsResult.status === 'fulfilled') {
+          setCategories(catsResult.value);
+        } else {
+          console.error('Failed to load filter options (categories):', catsResult.reason);
+        }
+
+        if (authorsResult.status === 'fulfilled') {
+          setAuthors(authorsResult.value.map((a) => ({ id: a.id, name: a.name })));
+        } else {
+          console.error('Failed to load filter options (authors):', authorsResult.reason);
+        }
       } catch (err) {
         console.error('Failed to load filter options:', err);
       }
