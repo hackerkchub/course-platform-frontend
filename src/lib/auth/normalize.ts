@@ -80,6 +80,11 @@ export function normalizeUserProfile(raw: unknown): UserProfile | null {
   const emailVerified = Boolean(target.email_verified);
   const phoneVerified = Boolean(target.phone_verified);
   const createdAt = typeof target.created_at === 'string' ? target.created_at : undefined;
+  const permissions = Array.isArray(target.permissions)
+    ? target.permissions.filter((item): item is string => typeof item === 'string')
+    : target.permissions === null
+      ? null
+      : undefined;
 
   return {
     id: parsedId,
@@ -91,6 +96,7 @@ export function normalizeUserProfile(raw: unknown): UserProfile | null {
     avatar_url: avatarUrl,
     email_verified: emailVerified,
     phone_verified: phoneVerified,
+    ...(permissions !== undefined ? { permissions } : {}),
     created_at: createdAt,
   };
 }
