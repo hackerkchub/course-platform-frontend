@@ -22,6 +22,8 @@ import {
 } from '@/lib/api/student';
 import type { WishlistCourse } from '@/types/student';
 import { formatCurrency, getErrorMessage } from '@/lib/utils';
+import { resolveCoursePricing } from '@/lib/courses/pricing';
+import { useWishlist } from '@/providers/wishlist-provider';
 import {
   Heart,
   BookOpen,
@@ -35,6 +37,7 @@ import {
 
 export default function StudentWishlistPage() {
   const { toast } = useToast();
+  const { syncWishlistItem } = useWishlist();
   const [courses, setCourses] = useState<WishlistCourse[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isError, setIsError] = useState<boolean>(false);
@@ -92,6 +95,7 @@ export default function StudentWishlistPage() {
 
     try {
       await removeCourseFromWishlist(courseToRemove.id);
+      syncWishlistItem(courseToRemove.id, false);
       toast({
         type: 'success',
         title: 'Removed from Wishlist',
@@ -112,7 +116,7 @@ export default function StudentWishlistPage() {
 
   // Handle instant free self-enrollment directly from wishlist
   const handleFreeEnroll = async (course: WishlistCourse) => {
-    if (!course.is_free) return;
+    if (!resolveCoursePricing(course).isFree) return;
     setEnrollingCourseId(course.id);
 
     try {
@@ -259,17 +263,31 @@ export default function StudentWishlistPage() {
                     )}
 
                     {/* Price or Free Badge */}
-                    <div className="absolute top-3 right-3">
-                      {item.is_free ? (
-                        <Badge variant="success" className="font-bold">
-                          Free Course
-                        </Badge>
-                      ) : (
-                        <Badge variant="primary" className="font-bold">
-                          {formatCurrency(item.offer_price ?? item.price)}
-                        </Badge>
-                      )}
-                    </div>
+                    {(() => {
+                      const pricing = resolveCoursePricing(item);
+                      return (
+                        <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                          {pricing.isFree ? (
+                            <Badge variant="success" className="font-bold">
+                              Free Course
+                            </Badge>
+                          ) : pricing.status === 'invalid' || pricing.effectivePrice === null ? (
+                            <Badge variant="warning" className="font-bold">
+                              Price Unavailable
+                            </Badge>
+                          ) : (
+                            <Badge variant="primary" className="font-bold">
+                              {formatCurrency(pricing.effectivePrice, pricing.currency)}
+                              {pricing.hasOffer && pricing.originalPrice !== null && (
+                                <span className="ml-1.5 line-through opacity-75 text-[10px]">
+                                  {formatCurrency(pricing.originalPrice, pricing.currency)}
+                                </span>
+                              )}
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Course Details Content */}
@@ -320,7 +338,7 @@ export default function StudentWishlistPage() {
                     Remove
                   </Button>
 
-                  {item.is_free ? (
+                  {resolveCoursePricing(item).isFree ? (
                     <Button
                       type="button"
                       size="sm"

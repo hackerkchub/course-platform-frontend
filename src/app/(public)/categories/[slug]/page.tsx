@@ -58,7 +58,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       ),
       serverFetch<PaginatedResponse<CourseCardType>>(
         `${API_ENDPOINTS.courses.list}?category=${slug}&limit=24`,
-        { revalidate: 60 }
+        { cache: 'no-store' }
       ),
     ]);
 

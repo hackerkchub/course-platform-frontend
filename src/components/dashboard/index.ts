@@ -8,6 +8,7 @@ export * from './StatsGrid';
 export * from './DashboardSection';
 export * from './DataTable';
 export * from './SearchFilterToolbar';
+export * from './StudentSelector';
 export * from './LeadDetailsDrawer';
 export * from './icons';
 export * from '@/types/dashboard';

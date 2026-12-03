@@ -15,6 +15,8 @@ export const API_ENDPOINTS = {
     logout: '/api/auth/logout',
     logoutAll: '/api/auth/logout-all',
     me: '/api/auth/me',
+    adminInviteVerify: '/api/auth/admin-invite/verify',
+    adminInviteAccept: '/api/auth/admin-invite/accept',
   },
 
   // 3. Categories (8)
@@ -68,6 +70,17 @@ export const API_ENDPOINTS = {
     adminById: (id: number) => `/api/admin/users/counsellors/${id}`,
     adminStatus: (id: number) => `/api/admin/users/counsellors/${id}/status`,
     adminPromote: '/api/admin/users/counsellors/promote',
+  },
+
+  // 5c. Administrator Management (Super Admin only)
+  administrators: {
+    adminList: '/api/admin/administrators',
+    adminCreate: '/api/admin/administrators',
+    adminById: (id: number) => `/api/admin/administrators/${id}`,
+    adminUpdate: (id: number) => `/api/admin/administrators/${id}`,
+    adminStatus: (id: number) => `/api/admin/administrators/${id}/status`,
+    adminPermissions: (id: number) => `/api/admin/administrators/${id}/permissions`,
+    adminInvite: (id: number) => `/api/admin/administrators/${id}/invite`,
   },
 
   // 6. Courses & Catalog (10)
@@ -174,6 +187,12 @@ export const API_ENDPOINTS = {
     adminUpdate: (id: number) => `/api/admin/enrollments/${id}`,
   },
 
+  // 14b. Admin Student Search & Profile
+  students: {
+    adminSearch: '/api/admin/users/students',
+    adminProfile: (id: number) => `/api/admin/users/students/${id}`,
+  },
+
   // 15. Wishlist (3)
   wishlist: {
     add: (id: number) => `/api/courses/${id}/wishlist`,
@@ -181,10 +200,11 @@ export const API_ENDPOINTS = {
     myList: '/api/me/wishlist',
   },
 
-  // 16. Reviews (6)
+  // 16. Reviews (7)
   reviews: {
     byCourseId: (id: number) => `/api/courses/${id}/reviews`,
     create: (id: number) => `/api/courses/${id}/reviews`,
+    myList: '/api/me/reviews',
     myUpdate: (id: number) => `/api/me/reviews/${id}`,
     myDelete: (id: number) => `/api/me/reviews/${id}`,
     adminList: '/api/admin/reviews',
@@ -228,10 +248,11 @@ export const API_ENDPOINTS = {
     updateProfile: '/api/instructor/profile',
   },
 
-  // 19. Contact Queries (5)
+  // 19. Contact Queries (6)
   contact: {
     submit: '/api/contact',
     adminList: '/api/admin/contacts',
+    adminStaff: '/api/admin/contacts/staff',
     adminById: (id: number) => `/api/admin/contacts/${id}`,
     adminStatus: (id: number) => `/api/admin/contacts/${id}/status`,
     adminAssign: (id: number) => `/api/admin/contacts/${id}/assign`,

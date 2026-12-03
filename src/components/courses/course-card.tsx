@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { CourseCard as CourseCardType } from '@/types/course';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { formatCurrency, formatDuration } from '@/lib/utils';
+import { resolveCoursePricing } from '@/lib/courses/pricing';
+import { normalizeCourseCard } from '@/lib/courses/normalizer';
+import { useWishlist } from '@/providers/wishlist-provider';
 import {
   Star,
   Clock,
@@ -17,26 +20,29 @@ import {
   Flame,
   GraduationCap,
 } from 'lucide-react';
-import apiClient from '@/lib/api/client';
-import { API_ENDPOINTS } from '@/lib/api/endpoints';
-import { useAuth } from '@/providers/auth-provider';
 
 interface CourseCardProps {
   course: CourseCardType;
   priority?: boolean;
 }
 
-export function CourseCard({ course }: CourseCardProps) {
-  const { user } = useAuth();
-  const [isWishlisted, setIsWishlisted] = useState<boolean>(Boolean(course.is_wishlisted));
-  const [isTogglingWishlist, setIsTogglingWishlist] = useState<boolean>(false);
+export function CourseCard({ course: rawCourse }: CourseCardProps) {
+  const course = normalizeCourseCard(rawCourse);
+  const { isWishlisted: checkWishlisted, isToggling, toggleWishlist } = useWishlist();
 
-  const priceNum = Number(course.price || 0);
-  const offerPriceNum = course.offer_price !== null && course.offer_price !== undefined ? Number(course.offer_price) : null;
-  const isFree = Boolean(course.is_free) || priceNum === 0;
-  const hasOffer = offerPriceNum !== null && offerPriceNum < priceNum && !isFree;
-  const discountPercent = hasOffer ? Math.round(((priceNum - offerPriceNum) / priceNum) * 100) : 0;
-  const currentPrice = hasOffer ? offerPriceNum : priceNum;
+  const wishlisted = checkWishlisted(course.id, Boolean(course.is_wishlisted));
+  const isTogglingWishlist = isToggling(course.id);
+
+  const pricing = resolveCoursePricing(course);
+  const {
+    isFree,
+    hasOffer,
+    originalPrice,
+    effectivePrice,
+    discountPercentage,
+    currency,
+    status: pricingStatus,
+  } = pricing;
 
   const categoryName = course.category?.name || course.category_name;
   const categorySlug = course.category?.slug || course.category_slug;
@@ -47,28 +53,7 @@ export function CourseCard({ course }: CourseCardProps) {
   const handleWishlistToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!user) {
-      window.location.href = `/login?returnUrl=/courses/${course.slug}`;
-      return;
-    }
-    if (isTogglingWishlist) return;
-
-    setIsTogglingWishlist(true);
-    const nextState = !isWishlisted;
-    setIsWishlisted(nextState);
-
-    try {
-      if (nextState) {
-        await apiClient.post(API_ENDPOINTS.wishlist.add(course.id));
-      } else {
-        await apiClient.delete(API_ENDPOINTS.wishlist.remove(course.id));
-      }
-    } catch {
-      // Revert on error
-      setIsWishlisted(!nextState);
-    } finally {
-      setIsTogglingWishlist(false);
-    }
+    await toggleWishlist(course.id, course.slug, Boolean(course.is_wishlisted));
   };
 
   return (
@@ -115,14 +100,16 @@ export function CourseCard({ course }: CourseCardProps) {
 
         {/* Wishlist Button */}
         <button
+          type="button"
           onClick={handleWishlistToggle}
           disabled={isTogglingWishlist}
-          aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-slate-700 dark:text-slate-200 shadow-md hover:scale-110 active:scale-95 transition-all z-10"
+          aria-pressed={wishlisted}
+          aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          className="absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-slate-700 dark:text-slate-200 shadow-md hover:scale-110 active:scale-95 transition-all z-10 disabled:opacity-60"
         >
           <Heart
             className={`w-4 h-4 transition-colors ${
-              isWishlisted ? 'fill-rose-500 text-rose-500' : 'hover:text-rose-500'
+              wishlisted ? 'fill-rose-500 text-rose-500' : 'hover:text-rose-500'
             }`}
           />
         </button>
@@ -248,18 +235,22 @@ export function CourseCard({ course }: CourseCardProps) {
               <span className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
                 FREE
               </span>
+            ) : pricingStatus === 'invalid' || effectivePrice === null ? (
+              <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                Price Unavailable
+              </span>
             ) : (
-              <div className="flex items-baseline gap-2">
+              <div className="flex items-baseline gap-2 flex-wrap">
                 <span className="text-xl font-extrabold text-slate-900 dark:text-white">
-                  {formatCurrency(currentPrice)}
+                  {formatCurrency(effectivePrice, currency)}
                 </span>
-                {hasOffer && (
+                {hasOffer && originalPrice !== null && (
                   <>
                     <span className="text-xs text-slate-400 line-through">
-                      {formatCurrency(priceNum)}
+                      {formatCurrency(originalPrice, currency)}
                     </span>
                     <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                      {discountPercent}% OFF
+                      {discountPercentage}% OFF
                     </span>
                   </>
                 )}

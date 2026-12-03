@@ -52,7 +52,7 @@ export default async function SubcategoryPage({ params }: SubcategoryPageProps) 
       ),
       serverFetch<PaginatedResponse<CourseCardType>>(
         `${API_ENDPOINTS.courses.list}?category=${slug}&subcategory=${subSlug}&limit=24`,
-        { revalidate: 60 }
+        { cache: 'no-store' }
       ),
     ]);
 

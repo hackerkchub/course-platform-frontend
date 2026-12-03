@@ -460,8 +460,8 @@ export default function AdminCounsellorsPage() {
         subtitle="Manage authentication status, view live Google linking state, and control access permissions."
       >
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex-1 max-w-md">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex-1 min-w-0">
               <SearchFilterToolbar
                 searchPlaceholder="Search counsellors by name or email..."
                 onSearch={handleSearch}

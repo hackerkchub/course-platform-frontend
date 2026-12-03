@@ -6,6 +6,8 @@ import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { CourseDetailPayload, CourseCard as CourseCardType } from '@/types/course';
 import { ApiResponse, PaginatedResponse } from '@/types/api';
 import { CourseDetailView } from '@/components/courses/course-detail-view';
+import { normalizeCourseCard } from '@/lib/courses/normalizer';
+import { resolveCoursePricing } from '@/lib/courses/pricing';
 import { getSiteUrl } from '@/lib/site-url';
 
 const siteUrl = getSiteUrl();
@@ -23,7 +25,7 @@ export async function generateMetadata({
   try {
     const res = await serverFetch<ApiResponse<CourseDetailPayload>>(
       API_ENDPOINTS.courses.bySlug(slug),
-      { revalidate: 60 }
+      { cache: 'no-store' }
     );
     const course = res?.data as unknown as CourseDetailPayload;
     if (!course || !course.basic) {
@@ -82,7 +84,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
   try {
     const res = await serverFetch<ApiResponse<CourseDetailPayload>>(
       API_ENDPOINTS.courses.bySlug(slug),
-      { revalidate: 60 }
+      { cache: 'no-store' }
     );
     course = (res?.data as unknown as CourseDetailPayload) || null;
   } catch (err: unknown) {
@@ -107,7 +109,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
       : `${API_ENDPOINTS.courses.list}?limit=6`;
 
     const relRes = await serverFetch<PaginatedResponse<CourseCardType>>(fetchUrl, {
-      revalidate: 60,
+      cache: 'no-store',
     });
     const raw = relRes?.data;
     const list = Array.isArray(raw)
@@ -117,14 +119,14 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     // Filter out current course and limit to max 3 items
     relatedCourses = list
       .filter((c) => c.id !== course?.basic.id && c.slug !== course?.basic.slug)
-      .slice(0, 3);
+      .slice(0, 3)
+      .map((c) => normalizeCourseCard(c));
   } catch {
     relatedCourses = [];
   }
 
   // Structured Data (JSON-LD)
-  const isFree = Boolean(course.pricing.is_free) || course.pricing.price === 0;
-  const currentPrice = course.pricing.offer_price ?? course.pricing.price;
+  const resolvedPricing = resolveCoursePricing(course.pricing);
   const reviewCount = Number(course.social_proof?.reviews_summary?.review_count || 0);
   const averageRating = Number(course.social_proof?.reviews_summary?.average_rating || 0);
 
@@ -138,13 +140,17 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
       name: 'Guidexa',
       url: siteUrl,
     },
-    offers: {
-      '@type': 'Offer',
-      price: isFree ? 0 : currentPrice,
-      priceCurrency: course.pricing.currency || 'INR',
-      availability: 'https://schema.org/InStock',
-      url: `${siteUrl}/courses/${course.basic.slug}`,
-    },
+    ...(resolvedPricing.status !== 'invalid' && resolvedPricing.effectivePrice !== null
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: resolvedPricing.isFree ? 0 : resolvedPricing.effectivePrice,
+            priceCurrency: resolvedPricing.currency || 'INR',
+            availability: 'https://schema.org/InStock',
+            url: `${siteUrl}/courses/${course.basic.slug}`,
+          },
+        }
+      : {}),
     hasCourseInstance: {
       '@type': 'CourseInstance',
       courseMode: 'Online',

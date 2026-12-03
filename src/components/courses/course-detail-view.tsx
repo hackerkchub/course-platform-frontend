@@ -4,8 +4,12 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/providers/auth-provider';
+import { useWishlist } from '@/providers/wishlist-provider';
 import { CourseDetailPayload, CourseCard as CourseCardType } from '@/types/course';
 import { CourseCard } from '@/components/courses/course-card';
+import { CourseReviewsSection } from '@/components/courses/course-reviews-section';
+import { resolveCoursePricing } from '@/lib/courses/pricing';
+import { sanitizeCourseHtml } from '@/lib/sanitize';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -37,6 +41,7 @@ import {
   GraduationCap,
   Briefcase,
   Lightbulb,
+  Heart,
 } from 'lucide-react';
 import { DemoBookingModal } from '@/components/courses/demo-booking-modal';
 import { EligibilityCheckModal } from '@/components/courses/eligibility-check-modal';
@@ -52,6 +57,7 @@ interface CourseDetailViewProps {
 export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailViewProps) {
   const router = useRouter();
   const { user } = useAuth();
+  const { isWishlisted: checkWishlisted, isToggling, toggleWishlist } = useWishlist();
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [eligibilityModalOpen, setEligibilityModalOpen] = useState(false);
   const [openModuleIds, setOpenModuleIds] = useState<number[]>(
@@ -67,12 +73,27 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
   const batches = course.batches || [];
   const benefits = course.benefits;
 
-  const isFree = Boolean(pricing.is_free) || pricing.price === 0;
-  const offerPrice = pricing.offer_price;
-  const hasOffer = offerPrice !== null && offerPrice !== undefined && offerPrice < pricing.price && !isFree;
-  const currentPrice = hasOffer ? offerPrice : pricing.price;
+  const resolvedPricing = resolveCoursePricing(pricing);
+  const {
+    isFree,
+    hasOffer,
+    originalPrice,
+    effectivePrice,
+    discountPercentage,
+    currency,
+    status: pricingStatus,
+  } = resolvedPricing;
   const isDemoAvailable = Boolean(course.demo?.demo_enabled && course.demo?.demo_request_enabled);
-  const isEnrolled = Boolean(course.user_state?.is_enrolled);
+  const isEnrolled = Boolean(course.user_state?.is_enrolled ?? course.user_state?.enrolled);
+  const initialWishlistedHint = Boolean(
+    course.user_state?.is_wishlisted ?? course.user_state?.wishlisted
+  );
+  const isWishlisted = checkWishlisted(basic.id, initialWishlistedHint);
+  const isTogglingWishlist = isToggling(basic.id);
+
+  const handleToggleWishlist = async () => {
+    await toggleWishlist(basic.id, basic.slug, initialWishlistedHint);
+  };
 
   // Combined verified technologies and tools
   const verifiedSkills = Array.from(
@@ -220,7 +241,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
             {/* Hero Left Column Content */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="lg:col-span-2 min-w-0 space-y-6">
               {/* Badges Row */}
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary" className="capitalize text-xs font-semibold bg-slate-800 text-blue-300 border border-blue-500/30">
@@ -256,7 +277,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
               </div>
 
               {/* Title (Single H1 for SEO) */}
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-white">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-white break-words [overflow-wrap:anywhere]">
                 {basic.course_name}
               </h1>
 
@@ -268,15 +289,18 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
               {/* Metrics & Social Proof Capsule */}
               <div className="flex flex-wrap items-center gap-5 sm:gap-6 text-xs sm:text-sm pt-2 text-slate-300">
                 {socialProof?.reviews_summary && socialProof.reviews_summary.review_count > 0 && (
-                  <div className="flex items-center gap-1.5 font-semibold text-amber-400">
+                  <a
+                    href="#reviews"
+                    className="flex items-center gap-1.5 font-semibold text-amber-400 hover:underline"
+                  >
                     <Star className="w-4 h-4 fill-current" />
                     <span className="text-white">
-                      {Number(socialProof.reviews_summary.average_rating || 5.0).toFixed(1)}
+                      {Number(socialProof.reviews_summary.average_rating || 0).toFixed(1)}
                     </span>
                     <span className="text-slate-400 font-normal">
                       ({socialProof.reviews_summary.review_count} ratings)
                     </span>
-                  </div>
+                  </a>
                 )}
 
                 {course.stats?.enrollment_count ? (
@@ -369,7 +393,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                     className="font-bold gap-2 text-base shadow-lg shadow-blue-500/25"
                   >
                     <ArrowRight className="w-5 h-5" />
-                    Enroll Now
+                    {pricingStatus === 'invalid' ? 'Contact Admissions' : 'Enquire About Course'}
                   </Button>
                 )}
 
@@ -418,26 +442,34 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                       </span>
                       <span className="text-xs font-semibold text-slate-500">100% Free Access</span>
                     </div>
-                  ) : (
-                    <div className="flex items-baseline gap-3">
-                      <span className="text-3xl font-extrabold text-slate-900 dark:text-white">
-                        {formatCurrency(currentPrice)}
+                  ) : pricingStatus === 'invalid' || effectivePrice === null ? (
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-lg font-bold text-amber-700 dark:text-amber-400">
+                        Price Unavailable
                       </span>
-                      {hasOffer && (
+                    </div>
+                  ) : (
+                    <div className="flex items-baseline gap-3 flex-wrap">
+                      <span className="text-3xl font-extrabold text-slate-900 dark:text-white">
+                        {formatCurrency(effectivePrice, currency)}
+                      </span>
+                      {hasOffer && originalPrice !== null && (
                         <>
                           <span className="text-base text-slate-400 line-through">
-                            {formatCurrency(pricing.price)}
+                            {formatCurrency(originalPrice, currency)}
                           </span>
                           <Badge variant="success" className="text-xs font-bold bg-emerald-600 text-white">
-                            {pricing.discount_percentage}% OFF
+                            {discountPercentage}% OFF
                           </Badge>
                         </>
                       )}
                     </div>
                   )}
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {pricing.tax_inclusive ? 'Inclusive of all taxes' : '+ Applicable GST'}
-                  </p>
+                  {!isFree && pricingStatus !== 'invalid' && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {pricing.tax_inclusive ? 'Inclusive of all taxes' : '+ Applicable GST'}
+                    </p>
+                  )}
                 </div>
 
                 {/* Primary Action Buttons */}
@@ -458,6 +490,16 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                       courseSlug={basic.slug}
                       isAlreadyEnrolled={isEnrolled}
                     />
+                  ) : pricingStatus === 'invalid' ? (
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      onClick={() => router.push(`/contact?course=${basic.slug}`)}
+                      className="w-full font-bold gap-2 text-base"
+                    >
+                      <HelpCircle className="w-5 h-5" />
+                      Contact Admissions for Pricing
+                    </Button>
                   ) : isDemoAvailable ? (
                     <Button
                       variant="primary"
@@ -479,6 +521,23 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                       Enquire About Course
                     </Button>
                   )}
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isTogglingWishlist}
+                    onClick={handleToggleWishlist}
+                    aria-pressed={isWishlisted}
+                    className={`w-full text-xs font-semibold gap-2 ${
+                      isWishlisted
+                        ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400'
+                        : ''
+                    }`}
+                  >
+                    <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
+                    {isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'}
+                  </Button>
 
                   <div className="grid grid-cols-2 gap-2">
                     <Button
@@ -557,7 +616,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
           {/* Left Column Content (2 cols) */}
-          <div className="lg:col-span-2 space-y-12">
+          <div className="lg:col-span-2 min-w-0 space-y-12">
             {/* 2. WHAT YOU'LL LEARN */}
             {learning?.what_you_will_learn && learning.what_you_will_learn.length > 0 && (
               <section className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
@@ -606,7 +665,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
               </section>
             )}
 
-            {/* 4. COURSE OVERVIEW / DESCRIPTION */}
+              {/* 4. COURSE OVERVIEW / DESCRIPTION */}
             <section className="space-y-4">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 text-xs font-semibold">
                 <FileText className="w-3.5 h-3.5" />
@@ -615,9 +674,23 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                 Course Overview
               </h2>
-              <div className="prose dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed space-y-4">
-                <p>{basic.description}</p>
-              </div>
+              {(() => {
+                const sanitizedDescription = sanitizeCourseHtml(basic.description);
+                const hasHtmlMarkup = /<[a-z][\s\S]*>/i.test(sanitizedDescription);
+                if (hasHtmlMarkup) {
+                  return (
+                    <div
+                      className="prose dark:prose-invert max-w-none min-w-0 break-words [overflow-wrap:anywhere] text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed space-y-4"
+                      dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
+                    />
+                  );
+                }
+                return (
+                  <div className="prose dark:prose-invert max-w-none min-w-0 break-words [overflow-wrap:anywhere] text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed space-y-4">
+                    <p className="whitespace-pre-line">{sanitizedDescription || basic.description}</p>
+                  </div>
+                );
+              })()}
             </section>
 
             {/* 5. COURSE STRUCTURE & PARAMETERS */}
@@ -963,6 +1036,14 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
               </section>
             )}
 
+            {/* 11.5 STUDENT RATINGS & REVIEWS */}
+            <CourseReviewsSection
+              courseId={basic.id}
+              courseSlug={basic.slug}
+              isEnrolled={isEnrolled}
+              initialSummary={socialProof?.reviews_summary}
+            />
+
             {/* 12. FREQUENTLY ASKED QUESTIONS */}
             {verifiedFaqs.length > 0 && (
               <section className="space-y-4">
@@ -1103,7 +1184,11 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
           <div>
             <span className="text-xs text-slate-500 block">Tuition</span>
             <span className="text-xl font-extrabold text-slate-900 dark:text-white">
-              {isFree ? 'FREE' : formatCurrency(currentPrice)}
+              {isFree
+                ? 'FREE'
+                : pricingStatus === 'invalid' || effectivePrice === null
+                  ? 'Price Unavailable'
+                  : formatCurrency(effectivePrice, currency)}
             </span>
           </div>
 

@@ -74,7 +74,7 @@ export default async function HomePage() {
     const [coursesRes, catRes] = await Promise.all([
       serverFetch<PaginatedResponse<CourseCardType>>(
         `${API_ENDPOINTS.courses.list}?limit=6&sort=popular`,
-        { revalidate: 60 }
+        { cache: 'no-store' }
       ),
       serverFetch<ApiResponse<Category[]>>(
         API_ENDPOINTS.categories.list,

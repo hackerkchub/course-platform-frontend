@@ -166,17 +166,27 @@ export default function AdminReviewsPage() {
       {
         key: 'course',
         header: 'Course & Student',
-        render: (item) => (
-          <div className="flex flex-col">
-            <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 line-clamp-1">
-              {item.course_name || `Course #${item.course_id}`}
-            </span>
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
-              <User className="w-3 h-3 text-slate-400" />
-              <span>{item.user_name || `Student #${item.user_id}`}</span>
+        render: (item) => {
+          const courseName =
+            item.course?.course_name ||
+            item.course_name ||
+            (item.course_id ? `Course #${item.course_id}` : 'Unknown Course');
+          const studentName =
+            item.student?.name ||
+            item.user_name ||
+            (item.user_id ? `Student #${item.user_id}` : 'Unknown Student');
+          return (
+            <div className="flex flex-col min-w-0">
+              <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 line-clamp-1">
+                {courseName}
+              </span>
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <User className="w-3 h-3 text-slate-400 shrink-0" />
+                <span className="truncate">{studentName}</span>
+              </div>
             </div>
-          </div>
-        ),
+          );
+        },
       },
       {
         key: 'review',
@@ -332,7 +342,7 @@ export default function AdminReviewsPage() {
           </select>
         </div>
 
-        <div className="flex items-center gap-2 text-xs ml-auto">
+        <div className="flex items-center gap-2 text-xs sm:ml-auto">
           <span className="text-slate-500 font-medium">Sort:</span>
           <select
             value={sortBy}

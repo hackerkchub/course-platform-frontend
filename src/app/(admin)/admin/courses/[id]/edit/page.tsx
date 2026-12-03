@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -17,7 +17,21 @@ import { getWhatsAppContacts } from '@/lib/api/admin-whatsapp';
 import type { WhatsAppContact } from '@/types/whatsapp';
 import { apiClient } from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
-import { getErrorMessage, slugify } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils';
+import {
+  EDIT_COURSE_STEPS,
+  buildStep1UpdatePayload,
+  buildStep2UpdatePayload,
+  clampStep,
+  findStepForErrorField,
+  focusFieldByName,
+  parseNumericInput,
+  toCourseSlug,
+  validateEditCourseStep,
+  type CourseWizardValues,
+  type FieldErrorMap,
+  type NumericInputValue,
+} from '@/lib/courses/course-wizard';
 import type {
   AdminCourseItem,
   CourseLevel,
@@ -52,19 +66,15 @@ import {
   Save,
   ArrowUp,
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  Check,
   X,
   Package,
   MessageCircle,
 } from 'lucide-react';
 
-const STEPS = [
-  { id: 1, label: '1. Basic Info' },
-  { id: 2, label: '2. Classification' },
-  { id: 3, label: '3. Pricing & Content' },
-  { id: 4, label: '4. Curriculum' },
-  { id: 5, label: '5. Batches' },
-  { id: 6, label: '6. SEO & Publish' },
-];
+const STEPS = EDIT_COURSE_STEPS;
 
 const STEP_3_TABS = [
   { id: 'pricing', label: 'Commercials' },
@@ -85,15 +95,20 @@ export default function CourseEditorPage() {
   const searchParams = useSearchParams();
   const courseId = Number(params.id);
 
-  const initialStep = Number(searchParams.get('step') || 1);
+  const initialStep = clampStep(Number(searchParams.get('step') || 1), STEPS.length);
   const [activeStep, setActiveStep] = useState<number>(initialStep);
   const [activeStep3Tab, setActiveStep3Tab] = useState<Step3Tab>('pricing');
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
 
   const [course, setCourse] = useState<AdminCourseItem | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isNavigating, setIsNavigating] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [successMessage, setSuccessMessage] = useState<string>('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrorMap>({});
+  const [enhancementsLoaded, setEnhancementsLoaded] = useState<boolean>(false);
+  const actionLockRef = useRef<boolean>(false);
 
   // Classification metadata
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -104,13 +119,14 @@ export default function CourseEditorPage() {
   const [courseCode, setCourseCode] = useState<string>('');
   const [courseName, setCourseName] = useState<string>('');
   const [slug, setSlug] = useState<string>('');
+  const [isSlugManual, setIsSlugManual] = useState<boolean>(false);
   const [shortDescription, setShortDescription] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [courseLevel, setCourseLevel] = useState<CourseLevel>('intermediate');
   const [language, setLanguage] = useState<string>('English');
   const [mode, setMode] = useState<CourseMode>('online');
-  const [durationHours, setDurationHours] = useState<number>(40);
-  const [durationDays, setDurationDays] = useState<number>(30);
+  const [durationHours, setDurationHours] = useState<NumericInputValue>(40);
+  const [durationDays, setDurationDays] = useState<NumericInputValue>(30);
   const [thumbnailUrl, setThumbnailUrl] = useState<string>('');
 
   // Step 2: Classification form
@@ -119,14 +135,14 @@ export default function CourseEditorPage() {
   const [selectedInstructorId, setSelectedInstructorId] = useState<number | ''>('');
 
   // Step 3A: Commercial Pricing & Policies
-  const [price, setPrice] = useState<number>(4999);
-  const [offerPrice, setOfferPrice] = useState<number>(2999);
+  const [price, setPrice] = useState<NumericInputValue>(4999);
+  const [offerPrice, setOfferPrice] = useState<NumericInputValue>(2999);
   const [currency, setCurrency] = useState<string>('INR');
   const [taxInclusive, setTaxInclusive] = useState<boolean>(false);
-  const [gstPercentage, setGstPercentage] = useState<number>(18);
+  const [gstPercentage, setGstPercentage] = useState<NumericInputValue>(18);
   const [isFree, setIsFree] = useState<boolean>(false);
   const [refundPolicy, setRefundPolicy] = useState<string>('');
-  const [refundDays, setRefundDays] = useState<number>(7);
+  const [refundDays, setRefundDays] = useState<NumericInputValue>(7);
 
   // Step 3B: Course Points
   const [points, setPoints] = useState<CoursePointItem[]>([]);
@@ -283,19 +299,20 @@ export default function CourseEditorPage() {
       setCourseCode(c.course_code || '');
       setCourseName(c.course_name || '');
       setSlug(c.slug || '');
+      setIsSlugManual(Boolean(c.slug));
       setShortDescription(c.short_description || '');
       setDescription(c.description || '');
       setCourseLevel(c.course_level || 'intermediate');
       setLanguage(c.language || 'English');
       setMode(c.mode || 'online');
-      setDurationHours(c.duration_hours || 0);
-      setDurationDays(c.duration_days || 0);
+      setDurationHours(c.duration_hours ?? 0);
+      setDurationDays(c.duration_days ?? '');
       setThumbnailUrl(c.thumbnail_url || '');
       setSelectedCategoryId(c.category_id || '');
       setSelectedSubcategoryId(c.subcategory_id || '');
       setSelectedInstructorId(c.instructor_id || '');
-      setPrice(c.price || 0);
-      setOfferPrice(c.offer_price || 0);
+      setPrice(c.price ?? 0);
+      setOfferPrice(c.offer_price ?? '');
       setStatus(c.status || 'draft');
 
       // Populate WhatsApp Admissions state
@@ -337,8 +354,8 @@ export default function CourseEditorPage() {
       ]);
 
       if (pData.status === 'fulfilled' && pData.value) {
-        setPrice(pData.value.price || 0);
-        setOfferPrice(pData.value.offer_price || 0);
+        setPrice(pData.value.price ?? 0);
+        setOfferPrice(pData.value.offer_price ?? '');
         setCurrency(pData.value.currency || 'INR');
         setTaxInclusive(Boolean(pData.value.tax_inclusive));
         setGstPercentage(pData.value.gst_percentage ?? 18);
@@ -387,6 +404,8 @@ export default function CourseEditorPage() {
       }
     } catch (err) {
       console.error('Failed to load course enhancements', err);
+    } finally {
+      setEnhancementsLoaded(true);
     }
   }, [courseId]);
 
@@ -468,10 +487,18 @@ export default function CourseEditorPage() {
     }
   }, []);
 
-  // Trigger lazy tab loads
+  // Trigger lazy tab loads without overwriting already-loaded Step 3 edits
+  useEffect(() => {
+    setEnhancementsLoaded(false);
+    setDemoLoaded(false);
+    setWaLoaded(false);
+  }, [courseId]);
+
   useEffect(() => {
     if (activeStep === 3) {
-      loadEnhancements();
+      if (!enhancementsLoaded) {
+        loadEnhancements();
+      }
       if (activeStep3Tab === 'demo' && !demoLoaded) {
         loadDemoSettings();
       }
@@ -482,60 +509,277 @@ export default function CourseEditorPage() {
     if (activeStep === 4) loadCurriculum();
     if (activeStep === 5) loadBatches();
     if (activeStep === 6) loadSeo();
-  }, [activeStep, activeStep3Tab, demoLoaded, waLoaded, loadEnhancements, loadDemoSettings, loadWhatsAppSettings, loadCurriculum, loadBatches, loadSeo]);
+  }, [
+    activeStep,
+    activeStep3Tab,
+    enhancementsLoaded,
+    demoLoaded,
+    waLoaded,
+    loadEnhancements,
+    loadDemoSettings,
+    loadWhatsAppSettings,
+    loadCurriculum,
+    loadBatches,
+    loadSeo,
+  ]);
 
-  const handleStepChange = (step: number) => {
-    setActiveStep(step);
-    setSuccessMessage('');
-    setErrorMessage('');
-    window.history.replaceState(null, '', `?step=${step}`);
+  const wizardValues: CourseWizardValues = useMemo(
+    () => ({
+      courseCode,
+      courseName,
+      slug,
+      shortDescription,
+      description,
+      thumbnailUrl,
+      selectedCategoryId,
+      selectedSubcategoryId,
+      selectedInstructorId,
+      courseLevel,
+      language,
+      mode,
+      durationHours,
+      durationDays,
+      isFree,
+      price,
+      offerPrice,
+      currency,
+      taxInclusive,
+      gstPercentage,
+      refundPolicy,
+      refundDays,
+      demoEnabled,
+      demoTypeLive,
+      demoTypeRecorded,
+      waRoutingMode,
+      waSelectedContactId,
+      seoTitle,
+      seoDescription,
+      status,
+    }),
+    [
+      courseCode,
+      courseName,
+      slug,
+      shortDescription,
+      description,
+      thumbnailUrl,
+      selectedCategoryId,
+      selectedSubcategoryId,
+      selectedInstructorId,
+      courseLevel,
+      language,
+      mode,
+      durationHours,
+      durationDays,
+      isFree,
+      price,
+      offerPrice,
+      currency,
+      taxInclusive,
+      gstPercentage,
+      refundPolicy,
+      refundDays,
+      demoEnabled,
+      demoTypeLive,
+      demoTypeRecorded,
+      waRoutingMode,
+      waSelectedContactId,
+      seoTitle,
+      seoDescription,
+      status,
+    ]
+  );
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   };
 
-  // Step 1 & 2: Save Course Metadata
-  const handleSaveBasicInfo = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const navigateToStep = (step: number) => {
+    const safeStep = clampStep(step, STEPS.length);
+    setActiveStep(safeStep);
+    setFieldErrors({});
+    setSuccessMessage('');
+    setErrorMessage('');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `?step=${safeStep}`);
+      if (typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  };
+
+  // Step 1: Validate and save only Step 1 fields
+  const saveStep1 = async ({ advanceAfter = false }: { advanceAfter?: boolean } = {}) => {
+    if (actionLockRef.current || isSaving || isNavigating) return false;
+    actionLockRef.current = true;
     setIsSaving(true);
     setErrorMessage('');
     setSuccessMessage('');
 
-    if (!courseName.trim() || !courseCode.trim() || !shortDescription.trim()) {
-      setErrorMessage('Course name, course code, and short description are required.');
+    const validation = validateEditCourseStep(1, wizardValues);
+    if (!validation.isValid) {
+      setFieldErrors(validation.errors);
+      setErrorMessage(validation.firstErrorMessage || 'Please complete the required fields on Step 1.');
       setIsSaving(false);
-      return;
-    }
-
-    if (!selectedSubcategoryId) {
-      setErrorMessage('Subcategory is required.');
-      setIsSaving(false);
-      return;
+      actionLockRef.current = false;
+      requestAnimationFrame(() => focusFieldByName(validation.firstErrorField));
+      return false;
     }
 
     try {
-      await adminCoursesApi.updateCourse(courseId, {
-        course_name: courseName.trim(),
-        course_code: courseCode.trim().toUpperCase(),
-        slug: slug.trim() ? slugify(slug) : undefined,
-        short_description: shortDescription.trim(),
-        description: description.trim(),
-        subcategory_id: Number(selectedSubcategoryId),
-        instructor_id: selectedInstructorId ? Number(selectedInstructorId) : null,
-        course_level: courseLevel,
-        language: language.trim(),
-        mode,
-        duration_hours: Number(durationHours),
-        duration_days: Number(durationDays),
-        thumbnail_url: thumbnailUrl.trim() || null,
-        price: Number(price),
-        offer_price: offerPrice ? Number(offerPrice) : null,
-      });
+      const updated = await adminCoursesApi.updateCourse(
+        courseId,
+        buildStep1UpdatePayload(wizardValues)
+      );
+      setCourse((prev) => (prev ? { ...prev, ...updated } : updated));
+      setFieldErrors({});
+      setCompletedSteps((prev) => (prev.includes(1) ? prev : [...prev, 1]));
 
-      setSuccessMessage('Course updated successfully!');
-      loadCourseData();
+      if (advanceAfter) {
+        navigateToStep(2);
+      } else {
+        setSuccessMessage('Step 1 details saved successfully!');
+      }
+      return true;
     } catch (err) {
-      setErrorMessage(getErrorMessage(err, 'Failed to update course'));
+      const msg = getErrorMessage(err, 'Failed to save Step 1 changes');
+      setErrorMessage(msg);
+      if (/code/i.test(msg)) {
+        setFieldErrors({ courseCode: msg });
+        requestAnimationFrame(() => focusFieldByName('courseCode'));
+      } else if (/slug/i.test(msg)) {
+        setFieldErrors({ slug: msg });
+        requestAnimationFrame(() => focusFieldByName('slug'));
+      }
+      return false;
     } finally {
       setIsSaving(false);
+      actionLockRef.current = false;
     }
+  };
+
+  // Step 2: Validate and save only Step 2 fields
+  const saveStep2 = async ({ advanceAfter = false }: { advanceAfter?: boolean } = {}) => {
+    if (actionLockRef.current || isSaving || isNavigating) return false;
+    actionLockRef.current = true;
+    setIsSaving(true);
+    setErrorMessage('');
+    setSuccessMessage('');
+
+    const validation = validateEditCourseStep(2, wizardValues);
+    if (!validation.isValid) {
+      setFieldErrors(validation.errors);
+      setErrorMessage(validation.firstErrorMessage || 'Please select a valid subcategory.');
+      setIsSaving(false);
+      actionLockRef.current = false;
+      requestAnimationFrame(() => focusFieldByName(validation.firstErrorField));
+      return false;
+    }
+
+    try {
+      const updated = await adminCoursesApi.updateCourse(
+        courseId,
+        buildStep2UpdatePayload(wizardValues)
+      );
+      setCourse((prev) => (prev ? { ...prev, ...updated } : updated));
+      if (updated.category_id) {
+        setSelectedCategoryId(updated.category_id);
+      }
+      setFieldErrors({});
+      setCompletedSteps((prev) => (prev.includes(2) ? prev : [...prev, 2]));
+
+      if (advanceAfter) {
+        navigateToStep(3);
+      } else {
+        setSuccessMessage('Classification & instructor updated successfully!');
+      }
+      return true;
+    } catch (err) {
+      const msg = getErrorMessage(err, 'Failed to save classification details');
+      setErrorMessage(msg);
+      if (/subcategory/i.test(msg)) {
+        setFieldErrors({ selectedSubcategoryId: msg });
+        requestAnimationFrame(() => focusFieldByName('selectedSubcategoryId'));
+      }
+      return false;
+    } finally {
+      setIsSaving(false);
+      actionLockRef.current = false;
+    }
+  };
+
+  const handleSaveBasicInfo = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (activeStep === 2) {
+      await saveStep2({ advanceAfter: false });
+    } else {
+      await saveStep1({ advanceAfter: false });
+    }
+  };
+
+  const handleNextStep = async () => {
+    if (actionLockRef.current || isSaving || isNavigating) return;
+
+    if (activeStep === 1) {
+      await saveStep1({ advanceAfter: true });
+      return;
+    }
+
+    if (activeStep === 2) {
+      await saveStep2({ advanceAfter: true });
+      return;
+    }
+
+    actionLockRef.current = true;
+    setIsNavigating(true);
+    try {
+      const validation = validateEditCourseStep(activeStep, wizardValues, { activeStep3Tab });
+      if (!validation.isValid) {
+        setFieldErrors(validation.errors);
+        setErrorMessage(validation.firstErrorMessage || 'Please fix validation errors before continuing.');
+        requestAnimationFrame(() => focusFieldByName(validation.firstErrorField));
+        return;
+      }
+
+      setCompletedSteps((prev) => (prev.includes(activeStep) ? prev : [...prev, activeStep]));
+      navigateToStep(activeStep + 1);
+    } finally {
+      actionLockRef.current = false;
+      setIsNavigating(false);
+    }
+  };
+
+  const handlePreviousStep = () => {
+    if (actionLockRef.current || isSaving || isNavigating || activeStep <= 1) return;
+    navigateToStep(activeStep - 1);
+  };
+
+  const handleStepChange = (step: number) => {
+    const safeTarget = clampStep(step, STEPS.length);
+    if (safeTarget === activeStep || actionLockRef.current || isSaving || isNavigating) return;
+
+    // Backward or already-completed navigation is always immediate without losing form values
+    if (safeTarget < activeStep) {
+      navigateToStep(safeTarget);
+      return;
+    }
+
+    // Forward jump validates current step before advancing
+    const validation = validateEditCourseStep(activeStep, wizardValues, { activeStep3Tab });
+    if (!validation.isValid) {
+      setFieldErrors(validation.errors);
+      setErrorMessage(validation.firstErrorMessage || 'Please resolve errors on the current step before continuing.');
+      requestAnimationFrame(() => focusFieldByName(validation.firstErrorField));
+      return;
+    }
+
+    setCompletedSteps((prev) => (prev.includes(activeStep) ? prev : [...prev, activeStep]));
+    navigateToStep(safeTarget);
   };
 
   // ==========================================
@@ -545,32 +789,43 @@ export default function CourseEditorPage() {
   // 3A: Save Pricing & Policies
   const handleSavePricing = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (actionLockRef.current || isSaving) return;
+    actionLockRef.current = true;
     setIsSaving(true);
     setErrorMessage('');
     setSuccessMessage('');
 
-    if (!isFree && offerPrice && Number(offerPrice) > Number(price)) {
-      setErrorMessage('Offer price cannot be greater than regular price.');
+    const validation = validateEditCourseStep(3, wizardValues, { activeStep3Tab: 'pricing' });
+    if (!validation.isValid) {
+      setFieldErrors(validation.errors);
+      setErrorMessage(validation.firstErrorMessage);
       setIsSaving(false);
+      actionLockRef.current = false;
+      requestAnimationFrame(() => focusFieldByName(validation.firstErrorField));
       return;
     }
 
     try {
       await adminCoursesApi.updatePricing(courseId, {
-        price: isFree ? 0 : Number(price),
-        offer_price: isFree ? null : offerPrice ? Number(offerPrice) : null,
+        price: isFree ? 0 : Number(price || 0),
+        offer_price:
+          isFree || offerPrice === '' || offerPrice === null || offerPrice === undefined
+            ? null
+            : Number(offerPrice),
         currency: currency.trim() || 'INR',
         tax_inclusive: taxInclusive,
-        gst_percentage: Number(gstPercentage),
+        gst_percentage: gstPercentage === '' ? 0 : Number(gstPercentage),
         is_free: isFree,
         refund_policy: refundPolicy.trim() || null,
-        refund_days: Number(refundDays),
+        refund_days: refundDays === '' ? 0 : Number(refundDays),
       });
+      setFieldErrors({});
       setSuccessMessage('Pricing & commercial settings saved successfully!');
     } catch (err) {
       setErrorMessage(getErrorMessage(err, 'Failed to update pricing settings'));
     } finally {
       setIsSaving(false);
+      actionLockRef.current = false;
     }
   };
 
@@ -587,7 +842,9 @@ export default function CourseEditorPage() {
     if (demoTypeRecorded) allowedTypes.push('recorded');
 
     if (demoEnabled && allowedTypes.length === 0) {
-      setErrorMessage('Please select at least one allowed demo type (Live or Recorded).');
+      const msg = 'Please select at least one allowed demo type (Live or Recorded).';
+      setFieldErrors({ demoAllowedTypes: msg });
+      setErrorMessage(msg);
       setIsDemoSaving(false);
       return;
     }
@@ -627,8 +884,11 @@ export default function CourseEditorPage() {
         payload = { whatsapp_enabled: false, whatsapp_contact_id: null };
       } else if (waRoutingMode === 'custom') {
         if (!waSelectedContactId) {
-          setErrorMessage('Please select a specific WhatsApp line for this course.');
+          const msg = 'Please select a specific WhatsApp line for this course.';
+          setFieldErrors({ waSelectedContactId: msg });
+          setErrorMessage(msg);
           setIsWaSaving(false);
+          requestAnimationFrame(() => focusFieldByName('waSelectedContactId'));
           return;
         }
         payload = { whatsapp_enabled: true, whatsapp_contact_id: Number(waSelectedContactId) };
@@ -636,9 +896,10 @@ export default function CourseEditorPage() {
         payload = { whatsapp_enabled: true, whatsapp_contact_id: null };
       }
 
-      await adminCoursesApi.updateCourse(courseId, payload);
+      const updated = await adminCoursesApi.updateCourse(courseId, payload);
+      setCourse((prev) => (prev ? { ...prev, ...updated } : updated));
+      setFieldErrors({});
       setSuccessMessage('WhatsApp Admissions routing updated successfully!');
-      loadCourseData();
     } catch (err: unknown) {
       setErrorMessage(getErrorMessage(err, 'Failed to update WhatsApp routing'));
     } finally {
@@ -1257,23 +1518,46 @@ export default function CourseEditorPage() {
 
   // Step 6: Save SEO & Status
   const handleSaveSeoAndStatus = async () => {
+    if (actionLockRef.current || isSaving) return;
+    actionLockRef.current = true;
     setIsSaving(true);
     setErrorMessage('');
     setSuccessMessage('');
+
+    const validation = validateEditCourseStep(6, wizardValues);
+    if (!validation.isValid) {
+      setFieldErrors(validation.errors);
+      setErrorMessage(validation.firstErrorMessage || 'Please resolve validation errors before publishing.');
+      const errorStep = findStepForErrorField(validation.firstErrorField);
+      if (errorStep && errorStep !== activeStep) {
+        setActiveStep(errorStep);
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', `?step=${errorStep}`);
+        }
+      }
+      setIsSaving(false);
+      actionLockRef.current = false;
+      requestAnimationFrame(() => focusFieldByName(validation.firstErrorField));
+      return;
+    }
+
     try {
-      await Promise.all([
+      const [, statusRes] = await Promise.all([
         adminCoursesApi.updateSeo(courseId, {
           seo_title: seoTitle.trim() || null,
           seo_description: seoDescription.trim() || null,
         }),
         adminCoursesApi.updateStatus(courseId, status),
       ]);
+      setCourse((prev) => (prev ? { ...prev, ...statusRes } : statusRes));
+      setFieldErrors({});
+      setCompletedSteps((prev) => (prev.includes(6) ? prev : [...prev, 6]));
       setSuccessMessage('SEO settings and publication status updated successfully!');
-      loadCourseData();
     } catch (err) {
       setErrorMessage(getErrorMessage(err, 'Failed to update publication settings'));
     } finally {
       setIsSaving(false);
+      actionLockRef.current = false;
     }
   };
 
@@ -1361,98 +1645,168 @@ export default function CourseEditorPage() {
       )}
 
       {/* Six Step Progression Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+      <nav aria-label="Course editor steps" className="grid grid-cols-2 sm:grid-cols-6 gap-2">
         {STEPS.map((step) => {
           const isActive = activeStep === step.id;
+          const isCompleted = completedSteps.includes(step.id) && step.id !== activeStep;
           return (
             <button
               type="button"
               key={step.id}
               onClick={() => handleStepChange(step.id)}
-              className={`p-3 rounded-xl border text-center transition-all ${isActive
+              aria-current={isActive ? 'step' : undefined}
+              className={`p-3 rounded-xl border text-center transition-all flex items-center justify-center gap-1.5 ${isActive
                 ? 'bg-teal-600 text-white border-teal-600 shadow-sm font-semibold'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                : isCompleted
+                  ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'
                 }`}
             >
+              {isCompleted && <Check className="w-3.5 h-3.5 shrink-0" />}
               <span className="text-xs">{step.label}</span>
             </button>
           );
         })}
-      </div>
+      </nav>
 
       {/* STEP 1: Basic Information */}
       {activeStep === 1 && (
-        <form onSubmit={handleSaveBasicInfo} className="space-y-6">
+        <form onSubmit={handleSaveBasicInfo} noValidate className="space-y-6">
           <DashboardSection
             title="General Identity"
             subtitle="Core naming and taxonomy attributes representing this curriculum."
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  htmlFor="edit-courseCode"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Course Code <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="edit-courseCode"
+                  name="courseCode"
+                  data-field="courseCode"
                   value={courseCode}
-                  onChange={(e) => setCourseCode(e.target.value.toUpperCase())}
-                  required
+                  onChange={(e) => {
+                    setCourseCode(e.target.value.toUpperCase());
+                    clearFieldError('courseCode');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.courseCode)}
                   placeholder="e.g. FSD-REACT-01"
                 />
+                {fieldErrors.courseCode && (
+                  <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.courseCode}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  htmlFor="edit-courseName"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Course Display Name <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="edit-courseName"
+                  name="courseName"
+                  data-field="courseName"
                   value={courseName}
                   onChange={(e) => {
-                    setCourseName(e.target.value);
-                    if (!slug) setSlug(slugify(e.target.value));
+                    const nextName = e.target.value;
+                    setCourseName(nextName);
+                    clearFieldError('courseName');
+                    if (!isSlugManual) {
+                      setSlug(toCourseSlug(nextName));
+                      clearFieldError('slug');
+                    }
                   }}
-                  required
+                  aria-invalid={Boolean(fieldErrors.courseName)}
                   placeholder="e.g. Master Full Stack Web Development"
                 />
+                {fieldErrors.courseName && (
+                  <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.courseName}</p>
+                )}
               </div>
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Public URL Slug
+              <label
+                htmlFor="edit-slug"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
+                Public URL Slug <span className="text-rose-500">*</span>
               </label>
               <Input
+                id="edit-slug"
+                name="slug"
+                data-field="slug"
                 value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                onChange={(e) => {
+                  setSlug(e.target.value);
+                  setIsSlugManual(true);
+                  clearFieldError('slug');
+                }}
+                aria-invalid={Boolean(fieldErrors.slug)}
                 placeholder="master-full-stack-web-development"
               />
-              <span className="text-[11px] text-slate-500">
-                Will be accessible at: https://guidexa.in/courses/{slug || '[slug]'}
-              </span>
+              {fieldErrors.slug ? (
+                <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.slug}</p>
+              ) : (
+                <span className="text-[11px] text-slate-500">
+                  Will be accessible at: https://guidexa.in/courses/{slug || '[slug]'}
+                </span>
+              )}
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                htmlFor="edit-shortDescription"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Short Description (Catalog Summary) <span className="text-rose-500">*</span>
               </label>
               <Input
+                id="edit-shortDescription"
+                name="shortDescription"
+                data-field="shortDescription"
                 value={shortDescription}
-                onChange={(e) => setShortDescription(e.target.value)}
-                required
+                onChange={(e) => {
+                  setShortDescription(e.target.value);
+                  clearFieldError('shortDescription');
+                }}
+                aria-invalid={Boolean(fieldErrors.shortDescription)}
                 placeholder="Brief summary displayed on cards..."
               />
+              {fieldErrors.shortDescription && (
+                <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.shortDescription}</p>
+              )}
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                htmlFor="edit-description"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Full Description (HTML or Markdown) <span className="text-rose-500">*</span>
               </label>
               <textarea
+                id="edit-description"
+                name="description"
+                data-field="description"
                 rows={5}
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                required
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  clearFieldError('description');
+                }}
+                aria-invalid={Boolean(fieldErrors.description)}
                 className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-slate-900 dark:text-slate-100"
               />
+              {fieldErrors.description && (
+                <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.description}</p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
@@ -1472,14 +1826,26 @@ export default function CourseEditorPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Language
+                <label
+                  htmlFor="edit-language"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
+                  Language <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="edit-language"
+                  name="language"
+                  data-field="language"
                   value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  required
+                  onChange={(e) => {
+                    setLanguage(e.target.value);
+                    clearFieldError('language');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.language)}
                 />
+                {fieldErrors.language && (
+                  <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.language}</p>
+                )}
               </div>
 
               <div>
@@ -1501,37 +1867,75 @@ export default function CourseEditorPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Duration (Hours)
+                <label
+                  htmlFor="edit-durationHours"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
+                  Duration (Hours) <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="edit-durationHours"
+                  name="durationHours"
+                  data-field="durationHours"
                   type="number"
-                  min={1}
+                  min={0}
                   value={durationHours}
-                  onChange={(e) => setDurationHours(Number(e.target.value))}
-                  required
+                  onChange={(e) => {
+                    setDurationHours(parseNumericInput(e.target.value));
+                    clearFieldError('durationHours');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.durationHours)}
                 />
+                {fieldErrors.durationHours && (
+                  <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.durationHours}</p>
+                )}
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  htmlFor="edit-durationDays"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Duration (Days)
                 </label>
                 <Input
+                  id="edit-durationDays"
+                  name="durationDays"
+                  data-field="durationDays"
                   type="number"
                   min={0}
                   value={durationDays}
-                  onChange={(e) => setDurationDays(Number(e.target.value))}
+                  onChange={(e) => {
+                    setDurationDays(parseNumericInput(e.target.value));
+                    clearFieldError('durationDays');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.durationDays)}
                 />
+                {fieldErrors.durationDays && (
+                  <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.durationDays}</p>
+                )}
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  htmlFor="edit-thumbnailUrl"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Thumbnail Image URL
                 </label>
                 <Input
-                  type="url"
+                  id="edit-thumbnailUrl"
+                  name="thumbnailUrl"
+                  data-field="thumbnailUrl"
+                  type="text"
                   value={thumbnailUrl}
-                  onChange={(e) => setThumbnailUrl(e.target.value)}
+                  onChange={(e) => {
+                    setThumbnailUrl(e.target.value);
+                    clearFieldError('thumbnailUrl');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.thumbnailUrl)}
                 />
+                {fieldErrors.thumbnailUrl && (
+                  <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.thumbnailUrl}</p>
+                )}
               </div>
             </div>
 
@@ -1551,21 +1955,34 @@ export default function CourseEditorPage() {
 
       {/* STEP 2: Classification & Instructor */}
       {activeStep === 2 && (
-        <form onSubmit={handleSaveBasicInfo} className="space-y-6">
+        <form onSubmit={handleSaveBasicInfo} noValidate className="space-y-6">
           <DashboardSection
             title="Classification & Instructors"
             subtitle="Link course to appropriate subcategories and faculty members."
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  htmlFor="edit-selectedCategoryId"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Category
                 </label>
                 <select
+                  id="edit-selectedCategoryId"
+                  name="selectedCategoryId"
                   value={selectedCategoryId}
                   onChange={(e) => {
-                    setSelectedCategoryId(e.target.value ? Number(e.target.value) : '');
-                    setSelectedSubcategoryId('');
+                    const nextCat = e.target.value ? Number(e.target.value) : '';
+                    setSelectedCategoryId(nextCat);
+                    setSelectedSubcategoryId((prevSub) => {
+                      if (!prevSub || !nextCat) return prevSub;
+                      const match = subcategories.find(
+                        (s) => s.id === Number(prevSub) && s.category_id === Number(nextCat)
+                      );
+                      return match ? prevSub : '';
+                    });
+                    clearFieldError('selectedSubcategoryId');
                   }}
                   className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2.5 text-slate-900 dark:text-slate-100"
                 >
@@ -1579,13 +1996,22 @@ export default function CourseEditorPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  htmlFor="edit-selectedSubcategoryId"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Subcategory <span className="text-rose-500">*</span>
                 </label>
                 <select
+                  id="edit-selectedSubcategoryId"
+                  name="selectedSubcategoryId"
+                  data-field="selectedSubcategoryId"
                   value={selectedSubcategoryId}
-                  onChange={(e) => setSelectedSubcategoryId(e.target.value ? Number(e.target.value) : '')}
-                  required
+                  onChange={(e) => {
+                    setSelectedSubcategoryId(e.target.value ? Number(e.target.value) : '');
+                    clearFieldError('selectedSubcategoryId');
+                  }}
+                  aria-invalid={Boolean(fieldErrors.selectedSubcategoryId)}
                   className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2.5 text-slate-900 dark:text-slate-100"
                 >
                   <option value="">-- Select Subcategory --</option>
@@ -1595,6 +2021,9 @@ export default function CourseEditorPage() {
                     </option>
                   ))}
                 </select>
+                {fieldErrors.selectedSubcategoryId && (
+                  <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.selectedSubcategoryId}</p>
+                )}
               </div>
 
               <div>
@@ -1655,37 +2084,63 @@ export default function CourseEditorPage() {
 
           {/* 3A: Commercial Pricing & Policies */}
           {activeStep3Tab === 'pricing' && (
-            <form onSubmit={handleSavePricing} className="space-y-6">
+            <form onSubmit={handleSavePricing} noValidate className="space-y-6">
               <DashboardSection
                 title="Commercial Pricing & Refund Policies"
                 subtitle="Configure baseline fee structure, promotional discounts, GST rules, and cancellation policies."
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Regular Price (INR) <span className="text-rose-500">*</span>
+                    <label
+                      htmlFor="edit-price"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    >
+                      Regular Price (INR) {!isFree && <span className="text-rose-500">*</span>}
                     </label>
                     <Input
+                      id="edit-price"
+                      name="price"
+                      data-field="price"
                       type="number"
                       min={0}
                       disabled={isFree}
-                      value={price}
-                      onChange={(e) => setPrice(Number(e.target.value))}
-                      required
+                      value={isFree ? 0 : price}
+                      onChange={(e) => {
+                        setPrice(parseNumericInput(e.target.value));
+                        clearFieldError('price');
+                        clearFieldError('offerPrice');
+                      }}
+                      aria-invalid={Boolean(fieldErrors.price)}
                     />
+                    {fieldErrors.price && (
+                      <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.price}</p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label
+                      htmlFor="edit-offerPrice"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    >
                       Promotional Offer Price (INR)
                     </label>
                     <Input
+                      id="edit-offerPrice"
+                      name="offerPrice"
+                      data-field="offerPrice"
                       type="number"
                       min={0}
                       disabled={isFree}
-                      value={offerPrice}
-                      onChange={(e) => setOfferPrice(Number(e.target.value))}
+                      value={isFree ? '' : offerPrice}
+                      onChange={(e) => {
+                        setOfferPrice(parseNumericInput(e.target.value));
+                        clearFieldError('offerPrice');
+                      }}
+                      aria-invalid={Boolean(fieldErrors.offerPrice)}
                     />
+                    {fieldErrors.offerPrice && (
+                      <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.offerPrice}</p>
+                    )}
                   </div>
 
                   <div>
@@ -1706,7 +2161,11 @@ export default function CourseEditorPage() {
                       type="checkbox"
                       id="isFree"
                       checked={isFree}
-                      onChange={(e) => setIsFree(e.target.checked)}
+                      onChange={(e) => {
+                        setIsFree(e.target.checked);
+                        clearFieldError('price');
+                        clearFieldError('offerPrice');
+                      }}
                       className="rounded border-slate-300 text-teal-600"
                     />
                     <label htmlFor="isFree" className="text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -1728,30 +2187,56 @@ export default function CourseEditorPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label
+                      htmlFor="edit-gstPercentage"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    >
                       GST Percentage (%)
                     </label>
                     <Input
+                      id="edit-gstPercentage"
+                      name="gstPercentage"
+                      data-field="gstPercentage"
                       type="number"
                       min={0}
                       max={100}
                       value={gstPercentage}
-                      onChange={(e) => setGstPercentage(Number(e.target.value))}
+                      onChange={(e) => {
+                        setGstPercentage(parseNumericInput(e.target.value));
+                        clearFieldError('gstPercentage');
+                      }}
+                      aria-invalid={Boolean(fieldErrors.gstPercentage)}
                     />
+                    {fieldErrors.gstPercentage && (
+                      <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.gstPercentage}</p>
+                    )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label
+                      htmlFor="edit-refundDays"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    >
                       Refund Guarantee Window (Days)
                     </label>
                     <Input
+                      id="edit-refundDays"
+                      name="refundDays"
+                      data-field="refundDays"
                       type="number"
                       min={0}
                       value={refundDays}
-                      onChange={(e) => setRefundDays(Number(e.target.value))}
+                      onChange={(e) => {
+                        setRefundDays(parseNumericInput(e.target.value));
+                        clearFieldError('refundDays');
+                      }}
+                      aria-invalid={Boolean(fieldErrors.refundDays)}
                     />
+                    {fieldErrors.refundDays && (
+                      <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.refundDays}</p>
+                    )}
                   </div>
 
                   <div>
@@ -1833,7 +2318,11 @@ export default function CourseEditorPage() {
                     {/* Demo Types & Approval Rules */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {/* Allowed Demo Types */}
-                      <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+                      <div
+                        data-field="demoAllowedTypes"
+                        tabIndex={-1}
+                        className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3"
+                      >
                         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                           Allowed Demo Types <span className="text-rose-500">*</span>
                         </label>
@@ -1842,7 +2331,10 @@ export default function CourseEditorPage() {
                             <input
                               type="checkbox"
                               checked={demoTypeLive}
-                              onChange={(e) => setDemoTypeLive(e.target.checked)}
+                              onChange={(e) => {
+                                setDemoTypeLive(e.target.checked);
+                                clearFieldError('demoAllowedTypes');
+                              }}
                               className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
                             />
                             <span className="text-xs text-slate-800 dark:text-slate-200">
@@ -1853,7 +2345,10 @@ export default function CourseEditorPage() {
                             <input
                               type="checkbox"
                               checked={demoTypeRecorded}
-                              onChange={(e) => setDemoTypeRecorded(e.target.checked)}
+                              onChange={(e) => {
+                                setDemoTypeRecorded(e.target.checked);
+                                clearFieldError('demoAllowedTypes');
+                              }}
                               className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
                             />
                             <span className="text-xs text-slate-800 dark:text-slate-200">
@@ -1861,9 +2356,13 @@ export default function CourseEditorPage() {
                             </span>
                           </label>
                         </div>
-                        <p className="text-[11px] text-slate-500">
-                          Students will be able to choose between the selected formats during booking.
-                        </p>
+                        {fieldErrors.demoAllowedTypes ? (
+                          <p className="text-[11px] text-rose-600">{fieldErrors.demoAllowedTypes}</p>
+                        ) : (
+                          <p className="text-[11px] text-slate-500">
+                            Students will be able to choose between the selected formats during booking.
+                          </p>
+                        )}
                       </div>
 
                       {/* Operational Toggles */}
@@ -2069,12 +2568,22 @@ export default function CourseEditorPage() {
                     {/* Specific Line Dropdown if mode is custom */}
                     {waRoutingMode === 'custom' && (
                       <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
-                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                        <label
+                          htmlFor="edit-waSelectedContactId"
+                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
+                        >
                           Select Designated WhatsApp Line *
                         </label>
                         <select
+                          id="edit-waSelectedContactId"
+                          name="waSelectedContactId"
+                          data-field="waSelectedContactId"
                           value={waSelectedContactId || ''}
-                          onChange={(e) => setWaSelectedContactId(e.target.value ? Number(e.target.value) : null)}
+                          onChange={(e) => {
+                            setWaSelectedContactId(e.target.value ? Number(e.target.value) : null);
+                            clearFieldError('waSelectedContactId');
+                          }}
+                          aria-invalid={Boolean(fieldErrors.waSelectedContactId)}
                           className="w-full max-w-lg px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                         >
                           <option value="">-- Choose an active phone line --</option>
@@ -2084,6 +2593,9 @@ export default function CourseEditorPage() {
                             </option>
                           ))}
                         </select>
+                        {fieldErrors.waSelectedContactId && (
+                          <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.waSelectedContactId}</p>
+                        )}
                         {waContactsList.length === 0 && (
                           <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
                             No WhatsApp lines found. Please create one in the WhatsApp Desk first.
@@ -3051,7 +3563,7 @@ export default function CourseEditorPage() {
                       setEditingInstallmentId(null);
                       setInstallmentPlanName('3-Part Monthly EMI');
                       setInstallmentCount(3);
-                      setInstallmentAmount(Math.round(price / 3));
+                      setInstallmentAmount(Math.round((Number(price) || 0) / 3));
                       setInstallmentIntervalDays(30);
                       setInstallmentIsActive(true);
                       setInstallmentModalOpen(true);
@@ -3999,30 +4511,57 @@ export default function CourseEditorPage() {
           >
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  htmlFor="edit-seoTitle"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   SEO Meta Title
                 </label>
                 <Input
+                  id="edit-seoTitle"
+                  name="seoTitle"
+                  data-field="seoTitle"
                   placeholder="e.g. Master Full Stack Web Development - Softmaxs"
                   value={seoTitle}
-                  onChange={(e) => setSeoTitle(e.target.value)}
+                  onChange={(e) => {
+                    setSeoTitle(e.target.value);
+                    clearFieldError('seoTitle');
+                  }}
                   maxLength={70}
+                  aria-invalid={Boolean(fieldErrors.seoTitle)}
                 />
-                <span className="text-[11px] text-slate-500">Max 70 characters recommended for Google SERP</span>
+                {fieldErrors.seoTitle ? (
+                  <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.seoTitle}</p>
+                ) : (
+                  <span className="text-[11px] text-slate-500">Max 70 characters recommended for Google SERP</span>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  htmlFor="edit-seoDescription"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   SEO Meta Description
                 </label>
                 <textarea
+                  id="edit-seoDescription"
+                  name="seoDescription"
+                  data-field="seoDescription"
                   rows={3}
                   placeholder="Compelling 150-160 character snippet describing this course..."
                   value={seoDescription}
-                  onChange={(e) => setSeoDescription(e.target.value)}
+                  onChange={(e) => {
+                    setSeoDescription(e.target.value);
+                    clearFieldError('seoDescription');
+                  }}
                   maxLength={160}
+                  aria-invalid={Boolean(fieldErrors.seoDescription)}
                   className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-slate-900 dark:text-slate-100"
                 />
+                {fieldErrors.seoDescription && (
+                  <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.seoDescription}</p>
+                )}
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
@@ -4081,6 +4620,46 @@ export default function CourseEditorPage() {
           </DashboardSection>
         </div>
       )}
+
+      {/* Persistent Wizard Footer Navigation */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex items-center gap-2">
+          {activeStep > 1 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handlePreviousStep}
+              disabled={isSaving || isNavigating}
+              className="flex items-center gap-1.5 text-xs"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Previous Step
+            </Button>
+          )}
+          <span className="text-xs text-slate-500">
+            Step {activeStep} of {STEPS.length}
+          </span>
+        </div>
+
+        {activeStep < STEPS.length && (
+          <Button
+            type="button"
+            onClick={handleNextStep}
+            disabled={isSaving || isNavigating}
+            className="bg-teal-600 hover:bg-teal-700 text-white flex items-center gap-1.5 text-xs"
+          >
+            <span>
+              {activeStep <= 2
+                ? isSaving
+                  ? 'Saving & Advancing...'
+                  : 'Save & Next Step'
+                : 'Next Step'}
+            </span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

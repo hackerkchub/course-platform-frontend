@@ -3,6 +3,7 @@ import { Inter, Outfit } from 'next/font/google';
 import './globals.css';
 import { QueryProvider } from '@/providers/query-provider';
 import { AuthProvider } from '@/providers/auth-provider';
+import { WishlistProvider } from '@/providers/wishlist-provider';
 import { ToastProvider } from '@/components/ui/toast';
 import { verifyServerSession } from '@/lib/auth/server-auth';
 import { getSiteUrl } from '@/lib/site-url';
@@ -81,7 +82,9 @@ export default async function RootLayout({
         <QueryProvider>
           <AuthProvider initialUser={initialUser}>
             <ToastProvider>
-              {children}
+              <WishlistProvider>
+                {children}
+              </WishlistProvider>
             </ToastProvider>
           </AuthProvider>
         </QueryProvider>

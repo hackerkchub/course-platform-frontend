@@ -45,17 +45,24 @@ export async function serverFetch<T = unknown>(
     headers.set('Cookie', cookieHeader);
   }
 
+  const { revalidate, tags, ...fetchOptions } = options;
   const nextOptions: Record<string, unknown> = {};
-  if (options.tags) {
-    nextOptions.tags = options.tags;
-  }
-  if (options.revalidate !== undefined) {
-    nextOptions.revalidate = options.revalidate;
+  const isAuthenticatedSsr = cookieHeader.trim().length > 0;
+  const forceNoStore = fetchOptions.cache === 'no-store' || isAuthenticatedSsr;
+
+  if (!forceNoStore) {
+    if (tags) {
+      nextOptions.tags = tags;
+    }
+    if (revalidate !== undefined) {
+      nextOptions.revalidate = revalidate;
+    }
   }
 
   const response = await fetch(url, {
-    ...options,
+    ...fetchOptions,
     headers,
+    ...(forceNoStore ? { cache: 'no-store' as RequestCache } : {}),
     ...(Object.keys(nextOptions).length > 0 ? { next: nextOptions } : {}),
   });
 

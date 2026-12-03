@@ -54,10 +54,10 @@ export function SearchFilterToolbar({
       )}
     >
       {/* Left / Primary Search and Filters Section */}
-      <div className="flex-1 flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
+      <div className="flex-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 min-w-0">
         {/* Controlled Search Input */}
         {hasSearch && (
-          <div className="relative w-full sm:w-72 md:w-80 shrink-0">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-sm min-w-0">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
               <Search className="w-4 h-4" />
             </div>
@@ -84,12 +84,12 @@ export function SearchFilterToolbar({
 
         {/* Filter Options Dropdown Slot */}
         {filterOptions && filterOptions.length > 0 && (
-          <div className="shrink-0">
+          <div className="w-full sm:w-auto shrink-0 min-w-0">
             <select
               value={activeFilter ?? ''}
               onChange={(e) => onFilterChange?.(e.target.value)}
               aria-label="Filter options"
-              className="h-10 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-800 dark:text-slate-200 px-3 focus-ring transition-colors"
+              className="w-full sm:w-auto min-w-[140px] max-w-full h-10 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-800 dark:text-slate-200 px-3 focus-ring transition-colors"
             >
               {filterOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>

@@ -16,6 +16,7 @@ import type {
   SubmitEligibilityResponse,
   CourseReview,
   CourseReviewsResponse,
+  StudentReviewItem,
   SubmitReviewPayload,
   CourseMaterial,
   SelfEnrollResponse,
@@ -113,10 +114,25 @@ export async function fetchStudentWishlist(params: {
   const payload = res.data;
   const courses: WishlistCourse[] =
     payload?.data?.courses || payload?.data?.items || payload?.data || [];
-  const total = Number(payload?.data?.total ?? payload?.total ?? courses.length);
-  const page = Number(params.page || payload?.data?.page || 1);
-  const limit = Number(params.limit || payload?.data?.limit || 12);
-  const totalPages = Math.ceil(total / limit) || 1;
+  const pagination = payload?.pagination || payload?.data?.pagination || {};
+  const total = Number(
+    pagination?.total ?? payload?.data?.total ?? payload?.total ?? courses.length
+  );
+  const page = Number(
+    params.page || pagination?.page || payload?.data?.page || 1
+  );
+  const limit = Number(
+    params.limit || pagination?.limit || payload?.data?.limit || 12
+  );
+  const totalPages = Math.max(
+    1,
+    Number(
+      pagination?.total_pages ??
+        pagination?.totalPages ??
+        payload?.data?.totalPages ??
+        (Math.ceil(total / limit) || 1)
+    )
+  );
 
   return {
     courses: Array.isArray(courses) ? courses : [],
@@ -207,21 +223,62 @@ export async function fetchStudentEligibilityResult(
 
 export async function fetchCourseReviews(
   courseId: number,
-  params: { page?: number; limit?: number; rating?: number } = {}
+  params: {
+    page?: number;
+    limit?: number;
+    rating?: number;
+    sort?: 'newest' | 'rating_high' | 'rating_low';
+  } = {}
 ): Promise<CourseReviewsResponse> {
   const res = await apiClient.get(API_ENDPOINTS.reviews.byCourseId(courseId), {
     params,
   });
   const payload = res.data;
   const reviews: CourseReview[] = payload?.data?.reviews || payload?.data || [];
-  const summary = payload?.data?.summary || { average_rating: 0, total_reviews: 0 };
-  const pagination = payload?.data?.pagination || payload?.pagination;
+  const rawSummary = payload?.summary || payload?.data?.summary || {};
+  const breakdown = rawSummary.breakdown || rawSummary.distribution || {
+    5: 0,
+    4: 0,
+    3: 0,
+    2: 0,
+    1: 0,
+  };
+  const summary = {
+    average_rating: Number(rawSummary.average_rating || 0),
+    total_reviews: Number(rawSummary.total_reviews || 0),
+    breakdown,
+    distribution: breakdown,
+  };
+  const rawPagination = payload?.data?.pagination || payload?.pagination;
+  const pagination = rawPagination
+    ? {
+        page: Number(rawPagination.page || 1),
+        limit: Number(rawPagination.limit || params.limit || 10),
+        total: Number(rawPagination.total || 0),
+        total_pages: Number(rawPagination.total_pages ?? rawPagination.totalPages ?? 1),
+        totalPages: Number(rawPagination.totalPages ?? rawPagination.total_pages ?? 1),
+      }
+    : undefined;
 
   return {
     reviews: Array.isArray(reviews) ? reviews : [],
     summary,
     pagination,
   };
+}
+
+export async function fetchMyReviews(): Promise<StudentReviewItem[]> {
+  const res = await apiClient.get(API_ENDPOINTS.reviews.myList);
+  const data = extractData<StudentReviewItem[] | { reviews?: StudentReviewItem[] }>(res);
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.reviews)
+      ? data.reviews
+      : [];
+  return list.map((item) => ({
+    ...item,
+    thumbnail_url: item.thumbnail_url ?? item.course_thumbnail_url ?? null,
+  }));
 }
 
 export async function submitCourseReview(

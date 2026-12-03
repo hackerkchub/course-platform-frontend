@@ -80,12 +80,13 @@ export interface CourseCard {
   total_lessons: number;
   thumbnail_url?: string | null;
   alt_text?: string | null;
-  price: number;
+  price: number | null;
   offer_price?: number | null;
   currency: string;
   is_free?: boolean;
   has_offer?: boolean;
   discount_percentage?: number;
+  pricing_status?: 'free' | 'paid' | 'discounted' | 'invalid';
   rating_avg: number;
   rating_count: number;
   is_featured?: boolean;
@@ -186,13 +187,15 @@ export interface CourseDetailPayload {
   };
   instructor: InstructorProfile | null;
   pricing: {
-    price: number;
+    price: number | null;
     offer_price?: number | null;
     discount_percentage: number;
     currency: string;
     tax_inclusive: boolean;
     gst_percentage: number;
     is_free: boolean;
+    pricing_status?: 'free' | 'paid' | 'discounted' | 'invalid';
+    has_offer?: boolean;
     offer?: {
       offer_name: string;
       discount_type: string;
@@ -291,8 +294,11 @@ export interface CourseDetailPayload {
   };
   whatsapp?: CourseWhatsAppInfo;
   user_state: {
-    is_wishlisted: boolean;
-    is_enrolled: boolean;
-    has_demo_request: boolean;
+    is_wishlisted?: boolean;
+    wishlisted?: boolean;
+    is_enrolled?: boolean;
+    enrolled?: boolean;
+    has_demo_request?: boolean;
+    demo_requested?: boolean;
   };
 }

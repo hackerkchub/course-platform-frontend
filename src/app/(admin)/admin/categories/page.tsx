@@ -548,14 +548,14 @@ export default function AdminCategoriesPage() {
           title="Specialized Subcategories"
           subtitle="Focused skill tracks nested under parent categories."
         >
-          <div className="flex flex-col sm:flex-row gap-3 mb-4">
-            <div className="flex-1">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
+            <div className="flex-1 min-w-0">
               <SearchFilterToolbar
                 searchPlaceholder="Search subcategories..."
                 onSearch={(q) => setSubcategorySearch(q)}
               />
             </div>
-            <div className="sm:w-64">
+            <div className="w-full sm:w-64 shrink-0">
               <select
                 value={subcatParentFilter}
                 onChange={(e) => setSubcatParentFilter(e.target.value)}

@@ -6,6 +6,7 @@ import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { CourseCard as CourseCardType, Category, Subcategory } from '@/types/course';
 import { ApiResponse } from '@/types/api';
 import { CourseCard } from '@/components/courses/course-card';
+import { normalizeCourseCard } from '@/lib/courses/normalizer';
 import { Button } from '@/components/ui/button';
 import { Search, Sparkles, Layers, BookOpen } from 'lucide-react';
 
@@ -45,10 +46,15 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     try {
       const res = await serverFetch<ApiResponse<SearchCatalogResult>>(
         `${API_ENDPOINTS.courses.search}?q=${encodeURIComponent(query)}&limit=20`,
-        { revalidate: 30 }
+        { cache: 'no-store' }
       );
       if (res?.data) {
-        searchResults = res.data as unknown as SearchCatalogResult;
+        const raw = res.data as unknown as SearchCatalogResult;
+        searchResults = {
+          courses: Array.isArray(raw.courses) ? raw.courses.map((c) => normalizeCourseCard(c)) : [],
+          categories: Array.isArray(raw.categories) ? raw.categories : [],
+          subcategories: Array.isArray(raw.subcategories) ? raw.subcategories : [],
+        };
       }
     } catch {
       searchResults = { courses: [], categories: [], subcategories: [] };

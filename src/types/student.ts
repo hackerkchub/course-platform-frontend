@@ -94,15 +94,20 @@ export interface WishlistCourse {
   slug: string;
   url?: string;
   thumbnail_url?: string | null;
-  price: number;
+  price: number | null;
   offer_price?: number | null;
+  currency?: string;
   is_free: boolean;
+  has_offer?: boolean;
+  discount_percentage?: number;
+  pricing_status?: 'free' | 'paid' | 'discounted' | 'invalid';
   course_level?: string;
   mode?: string;
   duration_hours?: number;
   rating_avg?: number;
   rating_count?: number;
   wishlisted: boolean;
+  is_wishlisted?: boolean;
   wishlisted_at: string;
   instructor?: {
     id: number;
@@ -208,28 +213,46 @@ export interface SubmitEligibilityResponse {
 
 export interface CourseReview {
   id: number;
+  course_id?: number;
+  user_id?: number;
   rating: number;
   title?: string | null;
   text?: string | null;
   user_name?: string;
   user_avatar?: string | null;
+  avatar_url?: string | null;
   created_at: string;
+  updated_at?: string | null;
   is_verified_enrollment?: boolean;
   moderation_status?: 'pending' | 'approved' | 'rejected';
+  helpful_count?: number;
+}
+
+export interface StudentReviewItem extends CourseReview {
+  course_id: number;
+  course_name: string;
+  course_slug: string;
+  thumbnail_url?: string | null;
+  course_thumbnail_url?: string | null;
+  moderation_status: 'pending' | 'approved' | 'rejected';
+}
+
+export interface CourseReviewsSummary {
+  average_rating: number;
+  total_reviews: number;
+  breakdown?: Record<number, number>;
+  distribution?: Record<number, number>;
 }
 
 export interface CourseReviewsResponse {
   reviews: CourseReview[];
-  summary: {
-    average_rating: number;
-    total_reviews: number;
-    distribution?: Record<number, number>;
-  };
+  summary: CourseReviewsSummary;
   pagination?: {
     page: number;
     limit: number;
     total: number;
-    totalPages: number;
+    total_pages?: number;
+    totalPages?: number;
   };
 }
 

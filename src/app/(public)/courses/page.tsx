@@ -96,7 +96,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
     const [coursesRes, catRes] = await Promise.all([
       serverFetch<PaginatedResponse<CourseCardType>>(
         `${API_ENDPOINTS.courses.list}?${queryParts.toString()}`,
-        { revalidate: 60 }
+        { cache: 'no-store' }
       ),
       serverFetch<ApiResponse<Category[]>>(
         API_ENDPOINTS.categories.list,

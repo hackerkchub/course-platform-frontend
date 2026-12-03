@@ -80,7 +80,7 @@ export default async function InstructorDetailPage({ params }: InstructorDetailP
       ),
       serverFetch<PaginatedResponse<CourseCardType>>(
         `${API_ENDPOINTS.courses.list}?instructor_id=${instructorId}&limit=12`,
-        { revalidate: 60 }
+        { cache: 'no-store' }
       ),
     ]);
 

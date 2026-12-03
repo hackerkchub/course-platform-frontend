@@ -493,7 +493,7 @@ export default function AdminInstructorsPage() {
           resultCount={instructors.length}
           totalCount={totalCount}
           filters={
-            <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl max-w-full">
               {(['all', 'active', 'inactive'] as const).map((st) => (
                 <button
                   key={st}

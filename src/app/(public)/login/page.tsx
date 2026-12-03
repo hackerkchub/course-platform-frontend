@@ -114,6 +114,13 @@ function isGoogleClientIdValid(clientId: string | null | undefined): boolean {
   return googleClientIdRegex.test(trimmed);
 }
 
+function computeGoogleButtonWidth(containerWidth: number | undefined | null): number {
+  if (!containerWidth || !Number.isFinite(containerWidth) || containerWidth <= 0) {
+    return 380;
+  }
+  return Math.max(200, Math.min(380, Math.floor(containerWidth)));
+}
+
 function LoginForm() {
   const searchParams = useSearchParams();
   const rawTarget = searchParams.get('returnUrl') || searchParams.get('redirect') || '/';
@@ -129,6 +136,7 @@ function LoginForm() {
 
   const googleBtnContainerRef = useRef<HTMLDivElement>(null);
   const isGisInitialized = useRef(false);
+  const lastRenderedWidthRef = useRef<number>(0);
 
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || '';
   const isClientIdConfigured = isGoogleClientIdValid(clientId);
@@ -235,13 +243,31 @@ function LoginForm() {
     [redirectTarget, queryClient]
   );
 
-  // Initialize Google Identity Services once script is ready and Client ID is valid
-  useEffect(() => {
-    if (!scriptLoaded || !isClientIdConfigured || !clientId) {
+  const renderResponsiveGoogleButton = useCallback(() => {
+    const container = googleBtnContainerRef.current;
+    const googleAccountsId = window.google?.accounts?.id;
+    if (!container || !googleAccountsId) return;
+
+    const targetWidth = computeGoogleButtonWidth(container.clientWidth);
+    if (lastRenderedWidthRef.current === targetWidth && container.childElementCount > 0) {
       return;
     }
 
-    if (isGisInitialized.current) {
+    container.innerHTML = '';
+    googleAccountsId.renderButton(container, {
+      theme: 'outline',
+      size: 'large',
+      width: targetWidth,
+      text: 'continue_with',
+      shape: 'rectangular',
+      logo_alignment: 'left',
+    });
+    lastRenderedWidthRef.current = targetWidth;
+  }, []);
+
+  // Initialize Google Identity Services once script is ready and Client ID is valid
+  useEffect(() => {
+    if (!scriptLoaded || !isClientIdConfigured || !clientId) {
       return;
     }
 
@@ -250,31 +276,35 @@ function LoginForm() {
     }
 
     try {
-      window.google.accounts.id.initialize({
-        client_id: clientId,
-        callback: handleCredentialResponse,
-        auto_select: false,
-        cancel_on_tap_outside: true,
-      });
-
-      if (googleBtnContainerRef.current) {
-        googleBtnContainerRef.current.innerHTML = '';
-        window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
-          theme: 'outline',
-          size: 'large',
-          width: 380,
-          text: 'continue_with',
-          shape: 'rectangular',
-          logo_alignment: 'left',
+      if (!isGisInitialized.current) {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleCredentialResponse,
+          auto_select: false,
+          cancel_on_tap_outside: true,
         });
+        isGisInitialized.current = true;
       }
 
-      isGisInitialized.current = true;
+      renderResponsiveGoogleButton();
+
+      const container = googleBtnContainerRef.current;
+      let observer: ResizeObserver | null = null;
+      if (container && typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(() => renderResponsiveGoogleButton());
+        observer.observe(container);
+      }
+      window.addEventListener('resize', renderResponsiveGoogleButton);
+
+      return () => {
+        observer?.disconnect();
+        window.removeEventListener('resize', renderResponsiveGoogleButton);
+      };
     } catch (err) {
       console.error('Failed to initialize Google Identity Services:', err);
       setError('Failed to initialize Google Sign-In. Please reload the page.');
     }
-  }, [scriptLoaded, isClientIdConfigured, clientId, handleCredentialResponse]);
+  }, [scriptLoaded, isClientIdConfigured, clientId, handleCredentialResponse, renderResponsiveGoogleButton]);
 
   return (
     <>
@@ -285,7 +315,7 @@ function LoginForm() {
         onError={() => setScriptError(true)}
       />
 
-      <Card className="w-full max-w-md shadow-xl border-slate-200/80 dark:border-slate-800">
+      <Card className="w-full max-w-md min-w-0 overflow-hidden shadow-xl border-slate-200/80 dark:border-slate-800">
         <CardHeader className="text-center space-y-2 pb-6">
           <div className="mx-auto w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 mb-2">
             <GraduationCap className="w-6 h-6" />
@@ -340,11 +370,11 @@ function LoginForm() {
               <span>Authenticating with server...</span>
             </div>
           ) : isClientIdConfigured ? (
-            <div className="w-full flex flex-col items-center justify-center min-h-[44px]">
+            <div className="w-full max-w-full overflow-hidden flex flex-col items-center justify-center min-h-[44px]">
               <div
                 ref={googleBtnContainerRef}
                 id="google-signin-btn-container"
-                className="w-full flex justify-center"
+                className="w-full max-w-full overflow-hidden flex justify-center"
               />
               {!scriptLoaded && !scriptError && (
                 <div className="flex items-center gap-2 text-xs text-slate-400 py-2">

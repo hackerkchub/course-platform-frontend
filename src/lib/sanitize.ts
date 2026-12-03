@@ -20,16 +20,16 @@ const ALLOWED_TAGS = new Set([
 ]);
 
 const DANGEROUS_PATTERNS = [
-  /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-  /<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi,
-  /<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi,
-  /<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi,
-  /<embed\b[^>]*>/gi,
-  /<applet\b[^>]*>/gi,
-  /<meta\b[^>]*>/gi,
-  /<link\b[^>]*>/gi,
-  /<form\b[^<]*(?:(?!<\/form>)<[^<]*)*<\/form>/gi,
-  /on\w+\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, // Event handlers like onerror, onclick, onload
+  /<script\b[\s\S]*?<\/script>/gi,
+  /<style\b[\s\S]*?<\/style>/gi,
+  /<iframe\b[\s\S]*?<\/iframe>/gi,
+  /<object\b[\s\S]*?<\/object>/gi,
+  /<svg\b[\s\S]*?<\/svg>/gi,
+  /<math\b[\s\S]*?<\/math>/gi,
+  /<form\b[\s\S]*?<\/form>/gi,
+  /<(?:iframe|object|embed|applet|meta|link|base)\b[^>]*\/?>/gi,
+  /\s+on[a-z]+\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, // Event handlers like onerror, onclick, onload
+  /\s+(?:srcdoc|formaction)\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi,
   /javascript\s*:/gi,                          // javascript: pseudo-protocols
   /vbscript\s*:/gi,                            // vbscript: pseudo-protocols
 ];
@@ -43,6 +43,65 @@ function slugifyHeading(text: string): string {
     .replace(/\s+/g, '-');
 }
 
+function sanitizeCommonHtml(rawHtml: string): string {
+  let cleaned = rawHtml;
+  for (const pattern of DANGEROUS_PATTERNS) {
+    cleaned = cleaned.replace(pattern, '');
+  }
+
+  // Enforce safe link attributes and reject dangerous URL schemes
+  cleaned = cleaned.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, (_match, attrs, content) => {
+    const hrefMatch = attrs.match(/href\s*=\s*(?:'([^']*)'|"([^"]*)"|([^\s>]+))/i);
+    const href = (hrefMatch ? hrefMatch[1] || hrefMatch[2] || hrefMatch[3] : '').trim();
+
+    if (/^(?:javascript|data|vbscript)\s*:/i.test(href)) {
+      return content;
+    }
+
+    const isExternal = href.startsWith('http://') || href.startsWith('https://');
+    let cleanAttrs = attrs.replace(/\b(?:target|rel)\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '').trim();
+
+    if (isExternal) {
+      cleanAttrs += ' target="_blank" rel="noopener noreferrer"';
+    }
+
+    return `<a${cleanAttrs ? ' ' + cleanAttrs : ''}>${content}</a>`;
+  });
+
+  // Enforce safe image URLs and responsive styling
+  cleaned = cleaned.replace(/<img\b([^>]*)>/gi, (_match, attrs) => {
+    const srcMatch = attrs.match(/src\s*=\s*(?:'([^']*)'|"([^"]*)"|([^\s>]+))/i);
+    const src = (srcMatch ? srcMatch[1] || srcMatch[2] || srcMatch[3] : '').trim();
+
+    if (/^(?:javascript|vbscript)\s*:/i.test(src) || (src.startsWith('data:') && !src.startsWith('data:image/'))) {
+      return '';
+    }
+
+    let cleanAttrs = attrs.replace(/\bloading\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '').trim();
+    cleanAttrs += ' loading="lazy" class="rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 my-4 max-w-full h-auto"';
+
+    return `<img ${cleanAttrs}>`;
+  });
+
+  // Final tag allowlist check (strips any remaining unapproved tags)
+  cleaned = cleaned.replace(/<\/?([a-z0-9]+)\b([^>]*)>/gi, (match, tagName) => {
+    const lowerTag = tagName.toLowerCase();
+    if (!ALLOWED_TAGS.has(lowerTag)) {
+      return '';
+    }
+    return match;
+  });
+
+  return cleaned.trim();
+}
+
+export function sanitizeCourseHtml(rawHtml: string | null | undefined): string {
+  if (!rawHtml || typeof rawHtml !== 'string') {
+    return '';
+  }
+  return sanitizeCommonHtml(rawHtml);
+}
+
 export function sanitizeBlogHtml(rawHtml: string): {
   sanitizedHtml: string;
   headings: TableOfContentsItem[];
@@ -51,13 +110,9 @@ export function sanitizeBlogHtml(rawHtml: string): {
     return { sanitizedHtml: '', headings: [] };
   }
 
-  // 1. Strip dangerous tags and inline event handlers
-  let cleaned = rawHtml;
-  for (const pattern of DANGEROUS_PATTERNS) {
-    cleaned = cleaned.replace(pattern, '');
-  }
+  let cleaned = sanitizeCommonHtml(rawHtml);
 
-  // 2. Extract headings and inject IDs for Table of Contents
+  // Extract headings and inject IDs for Table of Contents
   const headings: TableOfContentsItem[] = [];
   const headingCounts: Record<string, number> = {};
 
@@ -78,56 +133,8 @@ export function sanitizeBlogHtml(rawHtml: string): {
 
     headings.push({ id, text: plainText, level });
 
-    // Clean existing id from attrs if any, then prepend new id
     const cleanAttrs = attrs.replace(/\bid\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '').trim();
     return `<${tag} id="${id}"${cleanAttrs ? ' ' + cleanAttrs : ''}>${content}</${tag}>`;
-  });
-
-  // 3. Process links to enforce safe external link attributes (noopener noreferrer target="_blank")
-  cleaned = cleaned.replace(/<a\b([^>]*)>(.*?)<\/a>/gi, (match, attrs, content) => {
-    // Extract href
-    const hrefMatch = attrs.match(/href\s*=\s*(?:'([^']*)'|"([^"]*)"|([^\s>]+))/i);
-    const href = (hrefMatch ? hrefMatch[1] || hrefMatch[2] || hrefMatch[3] : '').trim();
-
-    // Reject dangerous schemes
-    if (href.startsWith('javascript:') || href.startsWith('data:') || href.startsWith('vbscript:')) {
-      return content; // Strip the link, keep text
-    }
-
-    const isExternal = href.startsWith('http://') || href.startsWith('https://');
-    let cleanAttrs = attrs.replace(/\b(?:target|rel)\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '').trim();
-
-    if (isExternal) {
-      cleanAttrs += ' target="_blank" rel="noopener noreferrer"';
-    }
-
-    return `<a ${cleanAttrs}>${content}</a>`;
-  });
-
-  // 4. Process images to ensure fallback and safe attributes
-  cleaned = cleaned.replace(/<img\b([^>]*)>/gi, (match, attrs) => {
-    const srcMatch = attrs.match(/src\s*=\s*(?:'([^']*)'|"([^"]*)"|([^\s>]+))/i);
-    const src = (srcMatch ? srcMatch[1] || srcMatch[2] || srcMatch[3] : '').trim();
-
-    // Reject javascript or unsafe data URIs
-    if (src.startsWith('javascript:') || (src.startsWith('data:') && !src.startsWith('data:image/'))) {
-      return '';
-    }
-
-    // Ensure loading="lazy" and add responsive styling classes
-    let cleanAttrs = attrs.replace(/\bloading\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '').trim();
-    cleanAttrs += ' loading="lazy" class="rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 my-4 max-w-full h-auto"';
-
-    return `<img ${cleanAttrs}>`;
-  });
-
-  // 5. Final tag allowlist check (strips any remaining unapproved tags)
-  cleaned = cleaned.replace(/<\/?([a-z0-9]+)\b([^>]*)>/gi, (match, tagName, _attrs) => {
-    const lowerTag = tagName.toLowerCase();
-    if (!ALLOWED_TAGS.has(lowerTag)) {
-      return ''; // Strip tag
-    }
-    return match;
   });
 
   return {

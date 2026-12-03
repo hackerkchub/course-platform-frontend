@@ -177,13 +177,32 @@ export default function AdminCoursesPage() {
               >
                 {course.course_name}
               </Link>
-              <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
-                <span className="font-mono">{course.course_code}</span>
-                <span>•</span>
-                <span className="capitalize">{course.mode}</span>
-                <span>•</span>
-                <span className="capitalize">{course.course_level}</span>
-              </div>
+              {(() => {
+                const metadataItems = [
+                  course.course_code
+                    ? { key: 'code', value: course.course_code, className: 'font-mono' }
+                    : null,
+                  course.mode
+                    ? { key: 'mode', value: course.mode, className: 'capitalize' }
+                    : null,
+                  course.course_level
+                    ? { key: 'level', value: course.course_level, className: 'capitalize' }
+                    : null,
+                ].filter((item): item is { key: string; value: string; className: string } => item !== null);
+
+                if (metadataItems.length === 0) return null;
+
+                return (
+                  <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5 flex-wrap">
+                    {metadataItems.map((meta, idx) => (
+                      <React.Fragment key={meta.key}>
+                        {idx > 0 && <span aria-hidden="true">•</span>}
+                        <span className={meta.className}>{meta.value}</span>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
           </div>
         ),
