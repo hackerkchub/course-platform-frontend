@@ -15,8 +15,6 @@ export const API_ENDPOINTS = {
     logout: '/api/auth/logout',
     logoutAll: '/api/auth/logout-all',
     me: '/api/auth/me',
-    adminInviteVerify: '/api/auth/admin-invite/verify',
-    adminInviteAccept: '/api/auth/admin-invite/accept',
   },
 
   // 3. Categories (8)
@@ -70,17 +68,6 @@ export const API_ENDPOINTS = {
     adminById: (id: number) => `/api/admin/users/counsellors/${id}`,
     adminStatus: (id: number) => `/api/admin/users/counsellors/${id}/status`,
     adminPromote: '/api/admin/users/counsellors/promote',
-  },
-
-  // 5c. Administrator Management (Super Admin only)
-  administrators: {
-    adminList: '/api/admin/administrators',
-    adminCreate: '/api/admin/administrators',
-    adminById: (id: number) => `/api/admin/administrators/${id}`,
-    adminUpdate: (id: number) => `/api/admin/administrators/${id}`,
-    adminStatus: (id: number) => `/api/admin/administrators/${id}/status`,
-    adminPermissions: (id: number) => `/api/admin/administrators/${id}/permissions`,
-    adminInvite: (id: number) => `/api/admin/administrators/${id}/invite`,
   },
 
   // 6. Courses & Catalog (10)

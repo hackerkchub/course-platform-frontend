@@ -2,7 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import ts from 'typescript';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,28 +20,20 @@ async function loadCourseWizardModule() {
 
   const rawTs = await fs.readFile(path.join(frontendRoot, 'src/lib/courses/course-wizard.ts'), 'utf8');
 
-  // Strip TS-only syntax and replace path imports so Node executes the exact production functions
-  const jsBody = rawTs
-    .replace(/import\s+\{[^}]*\}\s+from\s+'@\/lib\/utils';/, slugifyMatch[0])
-    .replace(/import\s+type\s+\{[\s\S]*?\}\s+from\s+'[^']+';/g, '')
-    .replace(/export\s+interface\s+\w+\s*\{[\s\S]*?\n\}/g, '')
-    .replace(/export\s+type\s+\w+\s*=[\s\S]*?;/g, '')
-    .replace(/\(([^()]*)\)\s*:\s*[A-Za-z0-9_<>\[\]|\s]+(?=\s*\{)/g, (_, params) => {
-      const cleanedParams = params
-        .replace(/:\s*\{[^}]*\}(?=\s*[=,]|$)/g, '')
-        .replace(/:\s*[^=,){}]+(?=\s*[=,]|$)/g, '');
-      return `(${cleanedParams})`;
-    })
-    .replace(/:\s*FieldErrorMap\s*=\s*\{\}/g, '= {}')
-    .replace(/:\s*WizardStepMeta\[\]/g, '')
-    .replace(/:\s*CourseWizardValues\b/g, '')
-    .replace(/<HTMLElement>/g, '')
-    .replace(/\s+as\s+[A-Za-z0-9_<>\[\]|]+/g, '');
+  // Transpile TypeScript cleanly so Node executes the exact production functions cross-platform
+  const source = rawTs.replace(/import\s+\{[^}]*\}\s+from\s+'@\/lib\/utils';/, slugifyMatch[0]);
+  const jsBody = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ES2022,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+    },
+  }).outputText;
 
   const tempTestModule = path.join(__dirname, '.tmp_course_wizard_eval.mjs');
   await fs.writeFile(tempTestModule, jsBody, 'utf8');
   try {
-    const mod = await import(`file://${tempTestModule}?t=${Date.now()}`);
+    const mod = await import(`${pathToFileURL(tempTestModule).href}?t=${Date.now()}`);
     return mod;
   } finally {
     await fs.unlink(tempTestModule).catch(() => {});

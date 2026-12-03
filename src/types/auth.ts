@@ -10,7 +10,6 @@ export interface UserProfile {
   avatar_url?: string | null;
   email_verified?: boolean;
   phone_verified?: boolean;
-  permissions?: string[] | null;
   created_at?: string;
 }
 
