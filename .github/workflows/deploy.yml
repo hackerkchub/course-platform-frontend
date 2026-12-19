@@ -55,8 +55,8 @@ jobs:
       - name: Build Next.js Standalone Bundle
         env:
           NODE_ENV: production
-          NEXT_PUBLIC_SITE_URL: "https://guidexa.in"
-          BACKEND_URL: "https://api.guidexa.in"
+          NEXT_PUBLIC_SITE_URL: "https://vidyarthiwala.live"
+          BACKEND_URL: "https://api.vidyarthiwala.live"
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
         run: npx next build
 

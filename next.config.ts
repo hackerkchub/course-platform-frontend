@@ -1,29 +1,44 @@
 import type { NextConfig } from 'next';
 
-const backendUrl = (
+const isProd = process.env.NODE_ENV === 'production';
+const rawBackendUrl = (
   process.env.BACKEND_URL ||
   process.env.INTERNAL_BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_BASE_URL ||
-  'https://api.vidyarthiwala.live'
+  (isProd ? 'https://api.vidyarthiwala.live' : 'http://localhost:5000')
 )
   .trim()
   .replace(/\/+$/, '')
   .replace(/\/api$/, '');
 
+const backendUrl =
+  isProd && /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(rawBackendUrl)
+    ? 'https://api.vidyarthiwala.live'
+    : rawBackendUrl;
+
 const nextConfig: NextConfig = {
   output: 'standalone',
-  // Proxy API and static upload requests to the backend server
+  env: {
+    BACKEND_URL: backendUrl,
+    NEXT_PUBLIC_API_BASE_URL: backendUrl,
+  },
+  // Preserve dev /api proxy and static /files asset proxy; production API calls target BACKEND_URL directly
   async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${backendUrl}/api/:path*`,
-      },
+    const rules = [
       {
         source: '/files/:path*',
         destination: `${backendUrl}/files/:path*`,
       },
     ];
+
+    if (!isProd) {
+      rules.unshift({
+        source: '/api/:path*',
+        destination: `${backendUrl}/api/:path*`,
+      });
+    }
+
+    return rules;
   },
   images: {
     remotePatterns: [

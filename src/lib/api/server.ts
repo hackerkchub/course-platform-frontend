@@ -1,15 +1,8 @@
 import { cookies } from 'next/headers';
 import { ApiResponse } from '@/types/api';
+import { getServerBackendUrl } from './config';
 
-const backendUrl = (
-  process.env.BACKEND_URL ||
-  process.env.INTERNAL_BACKEND_URL ||
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  'https://api.vidyarthiwala.live'
-)
-  .trim()
-  .replace(/\/+$/, '')
-  .replace(/\/api$/, '');
+const backendUrl = getServerBackendUrl();
 
 interface ServerFetchOptions extends RequestInit {
   tags?: string[];

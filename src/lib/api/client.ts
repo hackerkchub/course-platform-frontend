@@ -1,30 +1,20 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { API_ENDPOINTS } from './endpoints';
+import { getClientApiBaseUrl } from './config';
 
 /**
- * In browser environments, use same-origin relative URLs ('') so requests route through
- * Next.js rewrite proxy (/api/* -> BACKEND_URL/api/*).
- * This ensures cookies (SameSite=Lax) are set and sent as first-party cookies without cross-origin rejection.
- * On server-side / build-time, use the canonical BACKEND_URL.
+ * In production browsers, points directly to https://api.vidyarthiwala.live (BACKEND_URL).
+ * In local development browsers, uses same-origin '' routed through Next.js dev /api/* proxy.
+ * On server-side, resolves BACKEND_URL directly.
  */
-export const apiBaseUrl =
-  typeof window !== 'undefined'
-    ? ''
-    : (
-        process.env.BACKEND_URL ||
-        process.env.INTERNAL_BACKEND_URL ||
-        process.env.NEXT_PUBLIC_API_BASE_URL ||
-        'https://api.vidyarthiwala.live'
-      )
-        .trim()
-        .replace(/\/+$/, '')
-        .replace(/\/api$/, '');
+export const apiBaseUrl = getClientApiBaseUrl();
 
 export const apiClient = axios.create({
   baseURL: apiBaseUrl,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
+    Accept: 'application/json',
   },
   timeout: 15000,
 });

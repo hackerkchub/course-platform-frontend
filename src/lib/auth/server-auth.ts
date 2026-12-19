@@ -1,19 +1,12 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { UserProfile, UserRole } from '@/types/auth';
+import { getServerBackendUrl } from '@/lib/api/config';
 import { normalizeUserProfile } from './normalize';
 
 export { normalizeUserProfile };
 
-const backendUrl = (
-  process.env.BACKEND_URL ||
-  process.env.INTERNAL_BACKEND_URL ||
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  'https://api.vidyarthiwala.live'
-)
-  .trim()
-  .replace(/\/+$/, '')
-  .replace(/\/api$/, '');
+const backendUrl = getServerBackendUrl();
 
 /**
  * Authoritative Server-Side Session Verification
