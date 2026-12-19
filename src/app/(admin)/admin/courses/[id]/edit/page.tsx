@@ -1755,7 +1755,7 @@ export default function CourseEditorPage() {
                 <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.slug}</p>
               ) : (
                 <span className="text-[11px] text-slate-500">
-                  Will be accessible at: https://guidexa.in/courses/{slug || '[slug]'}
+                  Will be accessible at: https://vidyarthiwala.live/courses/{slug || '[slug]'}
                 </span>
               )}
             </div>

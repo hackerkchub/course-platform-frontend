@@ -47,7 +47,7 @@ export function BlogPreviewModal({ isOpen, onClose, data }: BlogPreviewModalProp
   const instructor = {
     id: user?.id ? Number(user.id) : null,
     name: user?.name || 'Instructor',
-    designation: 'Guidexa Verified Instructor',
+    designation: 'Vidyarthiwala Verified Instructor',
     photo: user?.avatar_url,
   };
 
@@ -65,7 +65,7 @@ export function BlogPreviewModal({ isOpen, onClose, data }: BlogPreviewModalProp
             Instructor Draft Preview (Not Public)
           </Badge>
           <span className="text-xs text-slate-400 hidden sm:inline">
-            This preview simulates the live reader experience on Guidexa.
+            This preview simulates the live reader experience on Vidyarthiwala.
           </span>
         </div>
         <Button

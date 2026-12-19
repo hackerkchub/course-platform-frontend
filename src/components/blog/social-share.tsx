@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { apiClient } from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { Copy, Check, Share2 } from 'lucide-react';
+import { getSiteUrl } from '@/lib/site-url';
 import { cn } from '@/lib/utils';
 
 interface SocialShareProps {
@@ -19,7 +20,7 @@ export function SocialShare({ slug, title, className }: SocialShareProps) {
     if (typeof window !== 'undefined') {
       return window.location.href;
     }
-    return `https://guidexa.in/blog/${slug}`;
+    return `${getSiteUrl()}/blog/${slug}`;
   };
 
   const onShareClick = (platform: string) => {

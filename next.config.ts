@@ -4,7 +4,7 @@ const backendUrl = (
   process.env.BACKEND_URL ||
   process.env.INTERNAL_BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_BASE_URL ||
-  'https://api.guidexa.in'
+  'https://api.vidyarthiwala.live'
 )
   .trim()
   .replace(/\/+$/, '')
@@ -29,8 +29,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'api.guidexa.in',
+        hostname: 'api.vidyarthiwala.live',
         pathname: '/files/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'vidyarthiwala.live',
+        pathname: '/**',
       },
       {
         protocol: 'https',

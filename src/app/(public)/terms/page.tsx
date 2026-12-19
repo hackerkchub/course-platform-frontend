@@ -23,14 +23,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/terms`;
 
   return {
-    title: 'Terms of Service | Course Platform',
+    title: 'Terms of Service | Vidyarthiwala',
     description:
-      'Review the terms, student code of conduct, and acceptable use guidelines governing Course Platform cohorts, operated by Softmaxs Solution LLP.',
+      'Review the terms, student code of conduct, and acceptable use guidelines governing Vidyarthiwala cohorts, operated by Softmaxs Solution LLP.',
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: 'Terms of Service | Course Platform — Softmaxs Solution LLP',
+      title: 'Terms of Service | Vidyarthiwala — Softmaxs Solution LLP',
       description:
         'Official Terms of Service outlining account obligations, learning access, intellectual property, and community guidelines.',
       url: canonicalUrl,
@@ -67,7 +67,7 @@ export default function TermsOfServicePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-            Effective Date: November 2026 • Published by Softmaxs Solution LLP for Course Platform (
+            Effective Date: November 2026 • Published by Softmaxs Solution LLP for Vidyarthiwala (
             <span className="font-mono text-xs">{siteUrl}</span>)
           </p>
         </div>
@@ -82,7 +82,7 @@ export default function TermsOfServicePage() {
             <span>1. Platform Purpose & Agreement to Terms</span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Course Platform is an educational software development platform created and operated by Softmaxs Solution LLP.
+            Vidyarthiwala is an educational software development platform created and operated by Softmaxs Solution LLP.
             We provide structured engineering curricula, live cohort training, hands-on lab projects, and faculty mentorship.
             By signing in with Google, browsing our courses, submitting inquiries, or enrolling in cohort batches, you agree to
             comply with these Terms of Service.
@@ -238,7 +238,7 @@ export default function TermsOfServicePage() {
             <ul className="list-disc pl-5 space-y-2">
               <li>
                 <strong className="text-slate-800 dark:text-slate-200">Platform Availability:</strong> While we endeavor to provide
-                continuous service, Course Platform is delivered on an as-available basis. Maintenance windows, updates, or unforeseen
+                continuous service, Vidyarthiwala is delivered on an as-available basis. Maintenance windows, updates, or unforeseen
                 network disruptions may occasionally affect service availability.
               </li>
               <li>
@@ -296,7 +296,7 @@ export default function TermsOfServicePage() {
         {/* Operational Disclaimer */}
         <section className="border-t border-slate-200 dark:border-slate-800 pt-6 text-xs text-slate-500 leading-relaxed">
           <p>
-            <strong>Note on Company Review:</strong> These Terms of Service reflect the operational architecture and policies of Course Platform
+            <strong>Note on Company Review:</strong> These Terms of Service reflect the operational architecture and policies of Vidyarthiwala
             as implemented by Softmaxs Solution LLP. Formal legal terms, commercial payment agreements, and jurisdiction clauses should be
             reviewed and ratified by authorized company legal representatives prior to public commercial scaling.
           </p>

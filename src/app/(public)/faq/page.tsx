@@ -129,7 +129,7 @@ export default function FAQPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            Find answers about Guidexa courses, learning experience, enrollment and platform features.
+            Find answers about Vidyarthiwala courses, learning experience, enrollment and platform features.
           </p>
 
           {/* Search FAQ Input */}
@@ -375,7 +375,7 @@ export default function FAQPage() {
             {/* CTAs */}
             <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
               <Link href="/contact">
-                <Button size="lg" className="bg-white text-blue-700 hover:bg-blue-50 font-bold px-6 shadow-md gap-2">
+                <Button size="lg" className="bg-white dark:bg-white text-blue-700 dark:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-50 font-bold px-6 shadow-md gap-2">
                   <span>Contact Us</span>
                   <ArrowRight className="w-4 h-4" />
                 </Button>
@@ -385,7 +385,7 @@ export default function FAQPage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-white/30 text-white hover:bg-white/10 font-semibold px-6 gap-2"
+                  className="bg-transparent dark:bg-transparent border-white/30 text-white hover:bg-white/10 font-semibold px-6 gap-2"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Explore Courses</span>
@@ -395,7 +395,7 @@ export default function FAQPage() {
               {waNumber && (
                 <a
                   href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                    'Hello Guidexa Admissions Desk, I have a question regarding courses and enrollment.'
+                    'Hello Vidyarthiwala Admissions Desk, I have a question regarding courses and enrollment.'
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

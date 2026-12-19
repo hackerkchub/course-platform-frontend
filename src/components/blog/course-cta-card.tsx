@@ -24,7 +24,7 @@ export function CourseCtaCard({ categoryName, className }: CourseCtaCardProps) {
       </h3>
 
       <p className="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">
-        Join live interactive classes led by industry leaders, work on real production projects, and earn recognized credentials with Guidexa.
+        Join live interactive classes led by industry leaders, work on real production projects, and earn recognized credentials with Vidyarthiwala.
       </p>
 
       <div className="space-y-1.5 mb-5 text-xs text-slate-600 dark:text-slate-300">

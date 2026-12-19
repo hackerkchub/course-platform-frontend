@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/providers/auth-provider';
 import { DashboardNavLinks } from './DashboardNavLinks';
-import { resolveDashboardIcon } from './icons';
+import { BrandLogo } from '@/components/brand/brand-logo';
+import { BRAND_CONFIG } from '@/config/brand';
 import type { DashboardNavConfig } from '@/types/dashboard';
 import type { UserProfile } from '@/types/auth';
 
@@ -25,13 +26,12 @@ export function DashboardHeader({
 }: DashboardHeaderProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { logout, isLoggingOut } = useAuth();
-  const BrandIcon = resolveDashboardIcon(navConfig.brandIcon);
 
   return (
     <>
       {/* Mobile Topbar (< 1024px) */}
-      <header className="lg:hidden h-14 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 flex items-center justify-between select-none shrink-0 z-30">
-        <div className="flex items-center gap-3">
+      <header className="lg:hidden h-14 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 sm:px-4 flex items-center justify-between gap-2 select-none shrink-0 z-30">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setIsMobileOpen(true)}
@@ -44,15 +44,10 @@ export function DashboardHeader({
 
           <Link
             href={navConfig.brandHref}
-            className="flex items-center gap-2 focus-ring rounded-md"
-            aria-label={`${navConfig.title} Home`}
+            className="flex items-center focus-ring rounded-md min-w-0"
+            aria-label={`${BRAND_CONFIG.name} ${navConfig.title}`}
           >
-            <div className="w-7 h-7 rounded-md bg-[#173D70] flex items-center justify-center text-white shrink-0">
-              <BrandIcon className="w-4 h-4" />
-            </div>
-            <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-white">
-              {navConfig.title}
-            </span>
+            <BrandLogo variant="compact" subtitle={navConfig.title} />
           </Link>
         </div>
 

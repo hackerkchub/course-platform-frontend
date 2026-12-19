@@ -38,25 +38,25 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/about`;
 
   return {
-    title: 'About Guidexa — Learn With Purpose. Build With Confidence.',
+    title: 'About Vidyarthiwala — Learn With Purpose. Build With Confidence.',
     description:
-      'Guidexa is a learning platform developed under Softmaxs Solution LLP, focused on helping individuals build practical skills and deep technical knowledge through structured education.',
+      'Vidyarthiwala is a learning platform developed under Softmaxs Solution LLP, focused on helping individuals build practical skills and deep technical knowledge through structured education.',
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: 'About Guidexa — Learn With Purpose. Build With Confidence.',
+      title: 'About Vidyarthiwala — Learn With Purpose. Build With Confidence.',
       description:
-        'Guidexa is a learning platform focused on helping individuals develop technical knowledge, strengthen practical skills and move forward through structured learning and hands-on experience.',
+        'Vidyarthiwala is a learning platform focused on helping individuals develop technical knowledge, strengthen practical skills and move forward through structured learning and hands-on experience.',
       url: canonicalUrl,
-      siteName: 'Guidexa',
+      siteName: 'Vidyarthiwala',
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'About Guidexa — Learn With Purpose. Build With Confidence.',
+      title: 'About Vidyarthiwala — Learn With Purpose. Build With Confidence.',
       description:
-        'Guidexa is a learning platform focused on helping individuals develop technical knowledge, strengthen practical skills and move forward through structured learning and hands-on experience.',
+        'Vidyarthiwala is a learning platform focused on helping individuals develop technical knowledge, strengthen practical skills and move forward through structured learning and hands-on experience.',
     },
   };
 }
@@ -65,9 +65,9 @@ export default function AboutPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: 'About Guidexa',
+    name: 'About Vidyarthiwala',
     description:
-      'Guidexa is a learning platform developed under Softmaxs Solution LLP, focused on delivering structured technology education and practical learning experiences.',
+      'Vidyarthiwala is a learning platform developed under Softmaxs Solution LLP, focused on delivering structured technology education and practical learning experiences.',
     url: `${siteUrl}/about`,
     publisher: {
       '@type': 'Organization',
@@ -76,7 +76,7 @@ export default function AboutPage() {
     },
     mainEntity: {
       '@type': 'EducationalOrganization',
-      name: 'Guidexa',
+      name: 'Vidyarthiwala',
       parentOrganization: {
         '@type': 'Organization',
         name: 'Softmaxs Solution LLP',
@@ -297,7 +297,7 @@ export default function AboutPage() {
           <div className="max-w-3xl mx-auto text-center space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xs font-semibold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-              <span>About Guidexa</span>
+              <span>About Vidyarthiwala</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white">
@@ -305,7 +305,7 @@ export default function AboutPage() {
             </h1>
 
             <p className="text-base sm:text-lg md:text-xl text-slate-300 leading-relaxed max-w-2xl mx-auto">
-              Guidexa is a learning platform focused on helping individuals develop technical knowledge, strengthen practical skills and move forward through structured learning and hands-on experience.
+              Vidyarthiwala is a learning platform focused on helping individuals develop technical knowledge, strengthen practical skills and move forward through structured learning and hands-on experience.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
@@ -316,7 +316,7 @@ export default function AboutPage() {
                 </Button>
               </Link>
               <Link href="/contact">
-                <Button size="lg" variant="outline" className="gap-2 font-semibold text-slate-200 border-slate-700 hover:bg-slate-800 px-6">
+                <Button size="lg" variant="outline" className="gap-2 font-semibold bg-transparent dark:bg-transparent text-slate-200 border-slate-700 hover:bg-slate-800 px-6">
                   <span>Contact Us</span>
                   <ArrowRight className="w-4 h-4" />
                 </Button>
@@ -336,7 +336,7 @@ export default function AboutPage() {
             </div>
 
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Why Guidexa Exists
+              Why Vidyarthiwala Exists
             </h2>
 
             <div className="space-y-4 text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed text-left sm:text-center">
@@ -347,7 +347,7 @@ export default function AboutPage() {
                 Too often, technical education is either overly abstract or fragmented into disjointed snippets that leave learners uncertain about how systems truly function together.
               </p>
               <p>
-                Guidexa aims to make technical education more structured, practical and accessible by connecting conceptual learning with exercises, projects and continuous improvement. We focus on bridging the space between understanding a concept and developing the practical capability to apply it with confidence.
+                Vidyarthiwala aims to make technical education more structured, practical and accessible by connecting conceptual learning with exercises, projects and continuous improvement. We focus on bridging the space between understanding a concept and developing the practical capability to apply it with confidence.
               </p>
             </div>
           </div>
@@ -595,7 +595,7 @@ export default function AboutPage() {
               <span>Platform Capabilities</span>
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              The Guidexa Learning Ecosystem
+              The Vidyarthiwala Learning Ecosystem
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
               An integrated learning suite designed to keep you focused, organized, and supported throughout your course.
@@ -637,15 +637,15 @@ export default function AboutPage() {
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Guidexa & Softmaxs Solution LLP
+                Vidyarthiwala & Softmaxs Solution LLP
               </h2>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Guidexa is a learning platform developed under Softmaxs Solution LLP, focused on delivering structured technology education and practical learning experiences.
+                Vidyarthiwala is a learning platform developed under Softmaxs Solution LLP, focused on delivering structured technology education and practical learning experiences.
               </p>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                As an enterprise organization dedicated to software engineering and digital capabilities, Softmaxs Solution LLP created Guidexa to address the critical need for hands-on, verifiable technical training. The platform operates under standard quality guidelines, delivering trustworthy curricula and transparent learning experiences.
+                As an enterprise organization dedicated to software engineering and digital capabilities, Softmaxs Solution LLP created Vidyarthiwala to address the critical need for hands-on, verifiable technical training. The platform operates under standard quality guidelines, delivering trustworthy curricula and transparent learning experiences.
               </p>
             </div>
 
@@ -657,7 +657,7 @@ export default function AboutPage() {
                 </Button>
               </Link>
               <Link href="/courses">
-                <Button variant="outline" size="sm" className="border-slate-700 text-slate-200 hover:bg-slate-800 font-semibold">
+                <Button variant="outline" size="sm" className="bg-transparent dark:bg-transparent border-slate-700 text-slate-200 hover:bg-slate-800 font-semibold">
                   <span>Browse Available Courses</span>
                 </Button>
               </Link>
@@ -678,7 +678,7 @@ export default function AboutPage() {
               A Better Way to Keep Learning
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              Our pledge to every learner who invests their time and energy on Guidexa.
+              Our pledge to every learner who invests their time and energy on Vidyarthiwala.
             </p>
           </div>
 
@@ -715,7 +715,7 @@ export default function AboutPage() {
                 Your Next Learning Journey Starts Here.
               </h2>
               <p className="text-slate-300 text-sm sm:text-base md:text-lg leading-relaxed max-w-xl mx-auto">
-                Explore technology programs, strengthen your skills and take the next step in your learning journey with Guidexa.
+                Explore technology programs, strengthen your skills and take the next step in your learning journey with Vidyarthiwala.
               </p>
             </div>
 
@@ -730,7 +730,7 @@ export default function AboutPage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-white/20 text-white hover:bg-white/10 font-semibold px-6"
+                  className="bg-transparent dark:bg-transparent border-white/20 text-white hover:bg-white/10 font-semibold px-6"
                 >
                   <span>Get in Touch</span>
                   <ArrowRight className="w-4 h-4" />

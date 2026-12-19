@@ -295,7 +295,7 @@ describe('Guidexa Phase 4: Instructor Blog Management Module Tests', () => {
       assert.ok(content.includes('ContentRenderer'), 'Must use ContentRenderer for safe sanitized HTML');
       assert.ok(content.includes('TableOfContents'), 'Must render TableOfContents component in preview');
       assert.ok(content.includes('Instructor Draft Preview'), 'Must display preview indicator badge');
-      assert.ok(content.includes('This preview simulates the live reader experience on Guidexa'), 'Must inform instructor of preview nature');
+      assert.ok(content.includes('This preview simulates the live reader experience on Vidyarthiwala'), 'Must inform instructor of preview nature');
     });
   });
 

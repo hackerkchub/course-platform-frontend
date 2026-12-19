@@ -107,7 +107,7 @@ export default function AdminBlogReviewDetailPage() {
         publish_now: true,
       });
       setBlog(updated);
-      showToast('Article approved and published live on Guidexa!');
+      showToast('Article approved and published live on Vidyarthiwala!');
       loadBlog();
     } catch (err: any) {
       alert(err?.response?.data?.message || 'Failed to approve article');
@@ -169,7 +169,7 @@ export default function AdminBlogReviewDetailPage() {
       const updated = await publishAdminBlog(blog.id);
       setBlog(updated);
       setConfirmPublishOpen(false);
-      showToast('Article published live on Guidexa!');
+      showToast('Article published live on Vidyarthiwala!');
       loadBlog();
     } catch (err: any) {
       alert(err?.response?.data?.message || 'Failed to publish article');
@@ -358,7 +358,7 @@ export default function AdminBlogReviewDetailPage() {
             {blog.status === 'pending_review'
               ? 'Instructor submitted this article for review. Please inspect quality, technical accuracy, and formatting before deciding.'
               : blog.status === 'published'
-              ? `Published live on Guidexa since ${new Date(blog.published_at || blog.updated_at).toLocaleString()}`
+              ? `Published live on Vidyarthiwala since ${new Date(blog.published_at || blog.updated_at).toLocaleString()}`
               : blog.status === 'scheduled'
               ? `Scheduled to automatically publish on ${new Date(blog.scheduled_publish_at || '').toLocaleString()}`
               : blog.status === 'rejected'
@@ -761,7 +761,7 @@ export default function AdminBlogReviewDetailPage() {
       <ConfirmDialog
         isOpen={confirmPublishOpen}
         title="Publish Article Now"
-        description="Are you sure you want to publish this article immediately? It will become publicly visible on Guidexa with active SEO indexing."
+        description="Are you sure you want to publish this article immediately? It will become publicly visible on Vidyarthiwala with active SEO indexing."
         confirmLabel="Publish Live"
         variant="default"
         isLoading={isProcessingAction}

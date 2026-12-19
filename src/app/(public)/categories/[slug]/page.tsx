@@ -29,7 +29,7 @@ export async function generateMetadata({
     if (!category) return { title: 'Category Not Found' };
 
     return {
-      title: `${category.name} Courses & Cohorts | Course Platform`,
+      title: `${category.name} Courses & Cohorts | Vidyarthiwala`,
       description:
         category.description ||
         `Explore industry-grade live courses and cohorts in ${category.name}.`,

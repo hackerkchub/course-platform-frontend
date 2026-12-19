@@ -23,7 +23,7 @@ export function FeaturedBlog({ blog }: FeaturedBlogProps) {
       })
     : 'Featured';
 
-  const authorName = blog.instructor?.name || blog.author?.name || 'Guidexa Editorial';
+  const authorName = blog.instructor?.name || blog.author?.name || 'Vidyarthiwala Editorial';
 
   return (
     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-primary/20 text-white p-6 sm:p-8 lg:p-10 border border-slate-800 shadow-xl mb-12">
@@ -109,7 +109,7 @@ export function FeaturedBlog({ blog }: FeaturedBlogProps) {
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center bg-slate-800 p-8 text-center">
                 <BookOpen className="w-16 h-16 text-primary/40 mb-3" />
-                <span className="text-sm font-semibold text-slate-400">{blog.category?.name || 'Guidexa Insights'}</span>
+                <span className="text-sm font-semibold text-slate-400">{blog.category?.name || 'Vidyarthiwala Insights'}</span>
               </div>
             )}
           </Link>

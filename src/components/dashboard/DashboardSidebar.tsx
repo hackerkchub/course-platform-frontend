@@ -4,7 +4,8 @@ import Image from 'next/image';
 import { ArrowLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DashboardNavLinks } from './DashboardNavLinks';
-import { resolveDashboardIcon } from './icons';
+import { BrandLogo } from '@/components/brand/brand-logo';
+import { BRAND_CONFIG } from '@/config/brand';
 import type { DashboardNavConfig } from '@/types/dashboard';
 import type { UserProfile } from '@/types/auth';
 
@@ -18,26 +19,19 @@ export function DashboardSidebar({
   user,
   navConfig,
 }: DashboardSidebarProps) {
-  const BrandIcon = resolveDashboardIcon(navConfig.brandIcon);
-
   return (
     <aside
       className="hidden lg:flex w-64 flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 select-none"
       aria-label="Desktop sidebar"
     >
       {/* Brand Header */}
-      <div className="h-16 flex items-center px-6 border-b border-slate-100 dark:border-slate-800">
+      <div className="h-16 flex items-center px-5 border-b border-slate-100 dark:border-slate-800">
         <Link
           href={navConfig.brandHref}
-          className="flex items-center gap-2.5 focus-ring rounded-lg"
-          aria-label={`${navConfig.title} Home`}
+          className="flex items-center focus-ring rounded-lg min-w-0"
+          aria-label={`${BRAND_CONFIG.name} ${navConfig.title}`}
         >
-          <div className="w-8 h-8 rounded-lg bg-[#173D70] flex items-center justify-center text-white shadow-xs">
-            <BrandIcon className="w-4 h-4" />
-          </div>
-          <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">
-            {navConfig.title}
-          </span>
+          <BrandLogo variant="compact" subtitle={navConfig.title} />
         </Link>
       </div>
 

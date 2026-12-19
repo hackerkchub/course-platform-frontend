@@ -8,7 +8,7 @@ export interface FAQItem {
 
 export const FAQ_CATEGORIES = [
   'All',
-  'General About Guidexa',
+  'General About Vidyarthiwala',
   'Courses & Programs',
   'Enrollment & Registration',
   'Payments & Pricing',
@@ -33,37 +33,37 @@ export const POPULAR_TOPICS = [
 ];
 
 export const FAQ_ITEMS: FAQItem[] = [
-  // 1. General About Guidexa
+  // 1. General About Vidyarthiwala
   {
     id: 'gen-1',
-    category: 'General About Guidexa',
-    question: 'What is Guidexa?',
+    category: 'General About Vidyarthiwala',
+    question: 'What is Vidyarthiwala?',
     answer:
-      'Guidexa is a modern technology education platform developed under Softmaxs Solution LLP. We provide structured learning paths, practical hands-on exercises, real-world project evaluations, and mentor guidance to help learners build production-ready engineering skills.',
+      'Vidyarthiwala is a modern technology education platform developed under Softmaxs Solution LLP. We provide structured learning paths, practical hands-on exercises, real-world project evaluations, and mentor guidance to help learners build production-ready engineering skills.',
     tags: ['general', 'about', 'softmaxs', 'platform'],
   },
   {
     id: 'gen-2',
-    category: 'General About Guidexa',
-    question: 'Who can learn on Guidexa?',
+    category: 'General About Vidyarthiwala',
+    question: 'Who can learn on Vidyarthiwala?',
     answer:
-      'Guidexa is built for anyone serious about mastering technology—including university students seeking practical coding skills, career switchers building strong software foundations, and experienced engineers upskilling in distributed systems, full-stack architecture, or AI.',
+      'Vidyarthiwala is built for anyone serious about mastering technology—including university students seeking practical coding skills, career switchers building strong software foundations, and experienced engineers upskilling in distributed systems, full-stack architecture, or AI.',
     tags: ['general', 'students', 'beginners', 'professionals'],
   },
   {
     id: 'gen-3',
-    category: 'General About Guidexa',
-    question: 'Which technology domains are covered on Guidexa?',
+    category: 'General About Vidyarthiwala',
+    question: 'Which technology domains are covered on Vidyarthiwala?',
     answer:
       'Our catalog spans Computer Science & Algorithms, Full Stack Web Development (React, Next.js, Node.js), Backend & Distributed Systems, Cloud Architecture & DevOps (Docker, Linux), and Applied Data Science & AI.',
     tags: ['general', 'topics', 'full stack', 'backend', 'ai', 'cloud'],
   },
   {
     id: 'gen-4',
-    category: 'General About Guidexa',
-    question: 'Is Guidexa affiliated with an organization?',
+    category: 'General About Vidyarthiwala',
+    question: 'Is Vidyarthiwala affiliated with an organization?',
     answer:
-      'Yes, Guidexa is an educational initiative developed and operated under Softmaxs Solution LLP, dedicated to delivering honest, high-quality technical education and industry-aligned skills training.',
+      'Yes, Vidyarthiwala is an educational initiative developed and operated under Softmaxs Solution LLP, dedicated to delivering honest, high-quality technical education and industry-aligned skills training.',
     tags: ['general', 'organization', 'softmaxs'],
   },
 
@@ -79,7 +79,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'crs-2',
     category: 'Courses & Programs',
-    question: 'Are Guidexa courses beginner-friendly?',
+    question: 'Are Vidyarthiwala courses beginner-friendly?',
     answer:
       'Yes. We offer courses tailored to all skill levels. Beginner-level courses start from fundamental syntax and core computational thinking without assuming prior programming knowledge. Each course clearly displays its intended skill level (Beginner, Intermediate, or Advanced).',
     tags: ['courses', 'beginner', 'skill level'],
@@ -97,7 +97,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     category: 'Courses & Programs',
     question: 'Are courses self-paced or cohort-based?',
     answer:
-      'Guidexa combines self-paced video lessons and reading materials with scheduled cohort batches and live mentor workshops, giving you the flexibility to learn on your own schedule while enjoying structured guidance and peer accountability.',
+      'Vidyarthiwala combines self-paced video lessons and reading materials with scheduled cohort batches and live mentor workshops, giving you the flexibility to learn on your own schedule while enjoying structured guidance and peer accountability.',
     tags: ['courses', 'self-paced', 'cohort', 'format'],
   },
 
@@ -105,7 +105,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'enr-1',
     category: 'Enrollment & Registration',
-    question: 'How do I create a student account on Guidexa?',
+    question: 'How do I create a student account on Vidyarthiwala?',
     answer:
       'You can create a student account in seconds by clicking "Sign In" or "Enroll Now" and choosing either one-click Google Authentication or entering your email and password.',
     tags: ['enrollment', 'register', 'account', 'sign up'],
@@ -173,7 +173,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'lrn-1',
     category: 'Learning Experience',
-    question: 'How are lessons delivered on Guidexa?',
+    question: 'How are lessons delivered on Vidyarthiwala?',
     answer:
       'Lessons are delivered through dual-format modules featuring high-definition video walkthroughs and companion technical reading notes. You can watch step-by-step code demonstrations and copy reference snippets directly.',
     tags: ['learning', 'video', 'reading notes', 'delivery'],
@@ -183,7 +183,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     category: 'Learning Experience',
     question: 'Can I pause and resume lessons where I left off?',
     answer:
-      'Yes. Guidexa automatically saves your playback timestamp and lesson completion state across all devices. When you return to a course, click "Resume Learning" to pick up exactly where you paused.',
+      'Yes. Vidyarthiwala automatically saves your playback timestamp and lesson completion state across all devices. When you return to a course, click "Resume Learning" to pick up exactly where you paused.',
     tags: ['learning', 'resume', 'playback', 'tracking'],
   },
   {
@@ -199,7 +199,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     category: 'Learning Experience',
     question: 'Can I access course materials on mobile devices?',
     answer:
-      'Yes. The Guidexa learning platform is fully responsive and optimized for smartphones, tablets, laptops, and desktop computers.',
+      'Yes. The Vidyarthiwala learning platform is fully responsive and optimized for smartphones, tablets, laptops, and desktop computers.',
     tags: ['learning', 'mobile', 'responsive', 'tablet'],
   },
 
@@ -209,7 +209,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     category: 'Curriculum & Projects',
     question: 'Will I build real projects during my course?',
     answer:
-      'Yes. Hands-on projects are central to Guidexa pedagogy. Depending on your track, you will build full-stack web applications, RESTful APIs, relational databases, distributed systems, or AI-integrated software that reflect real industry standards.',
+      'Yes. Hands-on projects are central to Vidyarthiwala pedagogy. Depending on your track, you will build full-stack web applications, RESTful APIs, relational databases, distributed systems, or AI-integrated software that reflect real industry standards.',
     tags: ['curriculum', 'projects', 'capstone', 'portfolio'],
   },
   {
@@ -261,13 +261,13 @@ export const FAQ_ITEMS: FAQItem[] = [
     category: 'Certificates & Verification',
     question: 'What are the criteria to earn a certificate?',
     answer:
-      'To earn an official Guidexa course completion certificate, students must achieve 100% curriculum completion, complete all module quizzes, and successfully pass evaluated project assignments.',
+      'To earn an official Vidyarthiwala course completion certificate, students must achieve 100% curriculum completion, complete all module quizzes, and successfully pass evaluated project assignments.',
     tags: ['certificates', 'criteria', 'completion', 'eligibility'],
   },
   {
     id: 'cer-2',
     category: 'Certificates & Verification',
-    question: 'How can employers verify my Guidexa certificate?',
+    question: 'How can employers verify my Vidyarthiwala certificate?',
     answer:
       'Every certificate features a tamper-resistant, cryptographically verifiable Certificate ID and a public verification link. Employers and recruiters can verify credential authenticity online at any time.',
     tags: ['certificates', 'verification', 'credential id', 'employers'],

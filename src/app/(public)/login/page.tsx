@@ -11,7 +11,9 @@ import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { normalizeUserProfile } from '@/lib/auth/normalize';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { GraduationCap, ShieldCheck, AlertCircle, Loader2, AlertTriangle } from 'lucide-react';
+import { BrandLogo } from '@/components/brand/brand-logo';
+import { BRAND_CONFIG } from '@/config/brand';
+import { ShieldCheck, AlertCircle, Loader2, AlertTriangle } from 'lucide-react';
 
 declare global {
   interface Window {
@@ -316,13 +318,13 @@ function LoginForm() {
       />
 
       <Card className="w-full max-w-md min-w-0 overflow-hidden shadow-xl border-slate-200/80 dark:border-slate-800">
-        <CardHeader className="text-center space-y-2 pb-6">
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 mb-2">
-            <GraduationCap className="w-6 h-6" />
+        <CardHeader className="text-center space-y-3 pb-6">
+          <div className="mx-auto flex justify-center mb-1">
+            <BrandLogo variant="full" />
           </div>
-          <CardTitle className="text-2xl font-bold">Sign In to Your Account</CardTitle>
+          <CardTitle className="text-2xl font-bold">Sign In to {BRAND_CONFIG.name}</CardTitle>
           <CardDescription>
-            Access your courses, live cohorts, and verified certificates.
+            {BRAND_CONFIG.tagline} Access your courses, live cohorts, and verified certificates.
           </CardDescription>
         </CardHeader>
 

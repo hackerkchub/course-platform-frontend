@@ -25,7 +25,7 @@ export function ShareButton({ courseId, courseTitle, className }: ShareButtonPro
       try {
         await navigator.share({
           title: courseTitle,
-          text: `Check out ${courseTitle} on our Course Platform!`,
+          text: `Check out ${courseTitle} on Vidyarthiwala!`,
           url,
         });
         return;

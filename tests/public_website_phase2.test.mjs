@@ -143,7 +143,7 @@ describe('Phase 2: Complete Public Website Implementation Verification', () => {
       );
 
       const expectedCategories = [
-        'General About Guidexa',
+        'General About Vidyarthiwala',
         'Courses & Programs',
         'Enrollment & Registration',
         'Payments & Pricing',
@@ -285,7 +285,7 @@ describe('Phase 2: Complete Public Website Implementation Verification', () => {
 
       assert.ok(content.includes("'@type': 'WebSite'"), 'Homepage must include WebSite JSON-LD');
       assert.ok(content.includes("'@type': 'Organization'"), 'Homepage must include Organization JSON-LD');
-      assert.ok(content.includes("name: 'Guidexa'"), 'Organization must reference Guidexa');
+      assert.ok(content.includes("name: 'Vidyarthiwala'"), 'Organization must reference Vidyarthiwala');
     });
   });
 

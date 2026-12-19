@@ -5,7 +5,7 @@ import { DashboardShell } from '@/components/dashboard/DashboardShell';
 import type { DashboardNavConfig } from '@/types/dashboard';
 
 export const metadata: Metadata = {
-  title: 'Instructor Portal | SoftMaxs',
+  title: 'Instructor Portal',
   robots: { index: false, follow: false },
 };
 

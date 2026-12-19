@@ -42,19 +42,19 @@ export async function generateMetadata({
 
   if (!blog) {
     return {
-      title: 'Article Not Found | Guidexa Blog',
+      title: 'Article Not Found | Vidyarthiwala Blog',
       robots: { index: false, follow: false },
     };
   }
 
-  const title = blog.seo?.title || `${blog.title} | Guidexa Blog`;
+  const title = blog.seo?.title || `${blog.title} | Vidyarthiwala Blog`;
   const description =
     blog.seo?.description ||
     blog.excerpt ||
-    'Read insightful tutorials, systems engineering guides, and career advice from Guidexa.';
+    'Read insightful tutorials, systems engineering guides, and career advice from Vidyarthiwala.';
   const canonical = blog.seo?.canonical_url || `${siteUrl}/blog/${slug}`;
   const ogImage =
-    blog.seo?.og_image_url || blog.featured_image || `${siteUrl}/images/og-default.jpg`;
+    blog.seo?.og_image_url || blog.featured_image || `${siteUrl}/brand/vidyarthiwala-og.png`;
 
   return {
     title,
@@ -67,11 +67,11 @@ export async function generateMetadata({
       title,
       description,
       url: canonical,
-      siteName: 'Guidexa',
+      siteName: 'Vidyarthiwala',
       type: 'article',
       publishedTime: blog.published_at || undefined,
       modifiedTime: blog.updated_at || undefined,
-      authors: [blog.instructor?.name || blog.author?.name || 'Guidexa Editorial'],
+      authors: [blog.instructor?.name || blog.author?.name || 'Vidyarthiwala Editorial'],
       images: [
         {
           url: ogImage,
@@ -130,7 +130,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
   const showUpdatedDate =
     formattedUpdatedDate && formattedUpdatedDate !== formattedPublishedDate;
 
-  const authorName = blog.instructor?.name || blog.author?.name || 'Guidexa Editorial';
+  const authorName = blog.instructor?.name || blog.author?.name || 'Vidyarthiwala Editorial';
 
   // Schema.org BlogPosting Structured Data
   const blogPostingSchema = {
@@ -152,10 +152,10 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Guidexa',
+      name: 'Vidyarthiwala',
       logo: {
         '@type': 'ImageObject',
-        url: `${siteUrl}/logo.png`,
+        url: `${siteUrl}/brand/vidyarthiwala-mark.png`,
       },
     },
     keywords: blog.seo?.keywords,

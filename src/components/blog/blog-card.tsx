@@ -25,7 +25,7 @@ export function BlogCard({ blog, priority = false, className }: BlogCardProps) {
       })
     : 'Recently';
 
-  const authorName = blog.instructor?.name || blog.author?.name || 'Guidexa Editorial';
+  const authorName = blog.instructor?.name || blog.author?.name || 'Vidyarthiwala Editorial';
 
   return (
     <article
@@ -50,7 +50,7 @@ export function BlogCard({ blog, priority = false, className }: BlogCardProps) {
           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-slate-100 to-slate-200 dark:from-primary/20 dark:via-slate-800 dark:to-slate-900 p-6 text-center">
             <BookOpen className="w-10 h-10 text-primary/40 mb-2" />
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 line-clamp-1">
-              {blog.category?.name || 'Guidexa Insights'}
+              {blog.category?.name || 'Vidyarthiwala Insights'}
             </span>
           </div>
         )}

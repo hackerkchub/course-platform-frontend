@@ -30,7 +30,7 @@ export async function generateMetadata({
     if (!sub) return { title: 'Subcategory Not Found' };
 
     return {
-      title: `${sub.name} Courses & Cohorts | Course Platform`,
+      title: `${sub.name} Courses & Cohorts | Vidyarthiwala`,
       description: sub.description || `Master ${sub.name} with live practitioner-led cohorts.`,
     };
   } catch {

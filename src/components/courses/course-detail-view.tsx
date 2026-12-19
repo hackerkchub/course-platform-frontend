@@ -192,7 +192,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
       verifiedFaqs.push({
         id: 3,
         question: 'Will I receive an official certificate upon completion?',
-        answer: 'Yes. Upon completing 100% of the lessons and successfully submitting the required assessments and course projects, you will receive an official, verifiable Guidexa digital certificate.',
+        answer: 'Yes. Upon completing 100% of the lessons and successfully submitting the required assessments and course projects, you will receive an official, verifiable Vidyarthiwala digital certificate.',
       });
     }
     if (pricing.refund_days > 0) {
@@ -401,7 +401,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   variant="outline"
                   size="lg"
                   onClick={handleScrollToCurriculum}
-                  className="font-semibold text-slate-200 border-slate-700 hover:bg-slate-800 gap-2 text-base"
+                  className="font-semibold bg-transparent dark:bg-transparent text-slate-200 border-slate-700 hover:bg-slate-800 gap-2 text-base"
                 >
                   <BookOpen className="w-5 h-5 text-blue-400" />
                   Explore Curriculum
@@ -578,7 +578,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   {benefits?.certificate_enabled && (
                     <div className="flex items-center gap-2">
                       <Award className="w-4 h-4 text-emerald-500 shrink-0" />
-                      <span>Verifiable Guidexa digital certificate</span>
+                      <span>Verifiable Vidyarthiwala digital certificate</span>
                     </div>
                   )}
                   {benefits?.placement_assistance && (
@@ -951,7 +951,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                     Earn Your Certificate
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
-                    Demonstrate your competence with an official, tamper-proof Guidexa digital certificate recognized across modern technology organizations.
+                    Demonstrate your competence with an official, tamper-proof Vidyarthiwala digital certificate recognized across modern technology organizations.
                   </p>
                 </div>
 
@@ -1133,7 +1133,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
               Ready to Start Your Learning Journey?
             </h2>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Take the next step towards developing practical skills and building your knowledge with Guidexa.
+              Take the next step towards developing practical skills and building your knowledge with Vidyarthiwala.
             </p>
           </div>
           <div className="pt-2 relative z-10">

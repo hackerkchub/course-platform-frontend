@@ -35,6 +35,7 @@ const adminNavConfig: DashboardNavConfig = {
     { label: 'WhatsApp Desk', href: '/admin/whatsapp', icon: 'MessageCircle' },
     { label: 'Notifications Hub', href: '/admin/notifications', icon: 'Bell' },
     { label: 'Media Library', href: '/admin/media', icon: 'Image' },
+    { label: 'Homepage CMS', href: '/admin/homepage', icon: 'Layers' },
     { label: 'System Health', href: '/admin/system', icon: 'Activity' },
     { label: 'Admin Management', href: '/admin/administrators', icon: 'ShieldAlert' },
   ],

@@ -35,18 +35,18 @@ import {
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: 'Find the Skills That Move You Forward | Guidexa Courses',
+  title: 'Find the Skills That Move You Forward | Vidyarthiwala Courses',
   description:
     'Explore learning programs designed to help you strengthen your technical skills, build practical experience and move towards your goals.',
   alternates: {
     canonical: `${siteUrl}/courses`,
   },
   openGraph: {
-    title: 'Find the Skills That Move You Forward | Guidexa Courses',
+    title: 'Find the Skills That Move You Forward | Vidyarthiwala Courses',
     description:
       'Explore learning programs designed to help you strengthen your technical skills, build practical experience and move towards your goals.',
     url: `${siteUrl}/courses`,
-    siteName: 'Guidexa',
+    siteName: 'Vidyarthiwala',
     type: 'website',
   },
 };
@@ -137,7 +137,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
   const jsonLdData = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Guidexa Course Catalog',
+    name: 'Vidyarthiwala Course Catalog',
     description: 'Explore learning programs designed to strengthen engineering capabilities.',
     url: `${siteUrl}/courses`,
     numberOfItems: courses.length,
@@ -168,13 +168,13 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
       },
       ...(resolvedParams.category
         ? [
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: resolvedParams.category.replace(/-/g, ' '),
-              item: `${siteUrl}/courses?category=${resolvedParams.category}`,
-            },
-          ]
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: resolvedParams.category.replace(/-/g, ' '),
+            item: `${siteUrl}/courses?category=${resolvedParams.category}`,
+          },
+        ]
         : []),
     ],
   };
@@ -265,11 +265,10 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
             <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-thin">
               <Link
                 href="/courses"
-                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shrink-0 transition-all ${
-                  !resolvedParams.category
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                }`}
+                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shrink-0 transition-all ${!resolvedParams.category
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
               >
                 All Programs ({totalCourses})
               </Link>
@@ -279,20 +278,18 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
                   <Link
                     key={cat.id}
                     href={`/courses?category=${cat.slug}`}
-                    className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shrink-0 transition-all flex items-center gap-2 ${
-                      isSelected
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                    }`}
+                    className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shrink-0 transition-all flex items-center gap-2 ${isSelected
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }`}
                   >
                     <span>{cat.name}</span>
                     {cat.course_count !== undefined && (
                       <span
-                        className={`text-[11px] px-1.5 py-0.5 rounded-md ${
-                          isSelected
-                            ? 'bg-blue-700 text-white'
-                            : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
-                        }`}
+                        className={`text-[11px] px-1.5 py-0.5 rounded-md ${isSelected
+                          ? 'bg-blue-700 text-white'
+                          : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
+                          }`}
                       >
                         {cat.course_count}
                       </span>
@@ -629,7 +626,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
           <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-semibold border border-blue-400/30">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>The Guidexa Standard</span>
+              <span>The Vidyarthiwala Standard</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
               Learn More Than Just Theory.

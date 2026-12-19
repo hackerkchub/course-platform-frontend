@@ -23,14 +23,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/privacy`;
 
   return {
-    title: 'Privacy Policy | Course Platform',
+    title: 'Privacy Policy | Vidyarthiwala',
     description:
-      'Learn how Course Platform (Softmaxs Solution LLP) collects, manages, and protects your account details, learning progress, and platform data.',
+      'Learn how Vidyarthiwala (Softmaxs Solution LLP) collects, manages, and protects your account details, learning progress, and platform data.',
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: 'Privacy Policy | Course Platform — Softmaxs Solution LLP',
+      title: 'Privacy Policy | Vidyarthiwala — Softmaxs Solution LLP',
       description:
         'Official Privacy Policy explaining our verified authentication, data protection, course progress tracking, and session handling practices.',
       url: canonicalUrl,
@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-            Effective Date: November 2026 • Published by Softmaxs Solution LLP for Course Platform (
+            Effective Date: November 2026 • Published by Softmaxs Solution LLP for Vidyarthiwala (
             <span className="font-mono text-xs">{siteUrl}</span>)
           </p>
         </div>
@@ -82,7 +82,7 @@ export default function PrivacyPolicyPage() {
             <span>Platform Commitment to Transparent Data Practices</span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Softmaxs Solution LLP operates Course Platform to provide software engineering certification cohorts,
+            Softmaxs Solution LLP operates Vidyarthiwala to provide software engineering certification cohorts,
             curriculum learning modules, and instructor mentorship. This policy reflects our actual technical implementation
             and architecture regarding authentication, course progress, secure materials, and inquiry communication.
           </p>
@@ -166,7 +166,7 @@ export default function PrivacyPolicyPage() {
           </h2>
           <div className="space-y-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             <p>
-              Course Platform utilizes secure, HTTP-only cookie architecture to protect student sessions:
+              Vidyarthiwala utilizes secure, HTTP-only cookie architecture to protect student sessions:
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
@@ -301,7 +301,7 @@ export default function PrivacyPolicyPage() {
         <section className="border-t border-slate-200 dark:border-slate-800 pt-6 text-xs text-slate-500 leading-relaxed">
           <p>
             <strong>Note on Company Review:</strong> This privacy policy document articulates the current operational and technical
-            mechanisms in Course Platform as built by Softmaxs Solution LLP. Future statutory requirements, regional regulatory disclosures,
+            mechanisms in Vidyarthiwala as built by Softmaxs Solution LLP. Future statutory requirements, regional regulatory disclosures,
             or external legal reviews may prompt updates to this document.
           </p>
         </section>

@@ -44,25 +44,25 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/why-choose-us`;
 
   return {
-    title: 'Why Choose Guidexa — Structured Learning & Practical Tech Skills',
+    title: 'Why Choose Vidyarthiwala — Structured Learning & Practical Tech Skills',
     description:
-      'Discover why learners choose Guidexa: structured curricula, real-world project assignments, measurable learning progress, instructor support, and honest tech education.',
+      'Discover why learners choose Vidyarthiwala: structured curricula, real-world project assignments, measurable learning progress, instructor support, and honest tech education.',
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: 'Why Choose Guidexa — Structured Learning & Practical Tech Skills',
+      title: 'Why Choose Vidyarthiwala — Structured Learning & Practical Tech Skills',
       description:
-        'Discover why learners choose Guidexa: structured curricula, hands-on project assignments, continuous progress tracking, and honest tech education.',
+        'Discover why learners choose Vidyarthiwala: structured curricula, hands-on project assignments, continuous progress tracking, and honest tech education.',
       url: canonicalUrl,
-      siteName: 'Guidexa',
+      siteName: 'Vidyarthiwala',
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'Why Choose Guidexa — Structured Learning & Practical Tech Skills',
+      title: 'Why Choose Vidyarthiwala — Structured Learning & Practical Tech Skills',
       description:
-        'Discover why learners choose Guidexa: structured curricula, hands-on project assignments, continuous progress tracking, and honest tech education.',
+        'Discover why learners choose Vidyarthiwala: structured curricula, hands-on project assignments, continuous progress tracking, and honest tech education.',
     },
   };
 }
@@ -71,13 +71,13 @@ export default function WhyChooseUsPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Why Choose Guidexa',
+    name: 'Why Choose Vidyarthiwala',
     description:
-      'Learn about Guidexa educational philosophy, structured curricula, practical project evaluations, and transparent student-first learning ecosystem.',
+      'Learn about Vidyarthiwala educational philosophy, structured curricula, practical project evaluations, and transparent student-first learning ecosystem.',
     url: `${siteUrl}/why-choose-us`,
     isPartOf: {
       '@type': 'WebSite',
-      name: 'Guidexa',
+      name: 'Vidyarthiwala',
       url: siteUrl,
     },
     publisher: {
@@ -456,7 +456,7 @@ export default function WhyChooseUsPage() {
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 text-xs font-semibold uppercase tracking-wider mb-6">
               <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>Why Choose Guidexa</span>
+              <span>Why Choose Vidyarthiwala</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white max-w-4xl mx-auto leading-[1.12]">
@@ -467,7 +467,7 @@ export default function WhyChooseUsPage() {
             </h1>
 
             <p className="mt-6 text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
-              Guidexa offers structured technology education built around clarity, real code execution,
+              Vidyarthiwala offers structured technology education built around clarity, real code execution,
               rigorous project evaluations, and measurable learning progression. Learn concepts thoroughly
               and build the confidence to create real software.
             </p>
@@ -544,7 +544,7 @@ export default function WhyChooseUsPage() {
                 Designed for Deep Understanding, Not Just Passive Watching
               </h2>
               <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400">
-                Most online platforms focus solely on delivering video hours. Guidexa focuses on whether
+                Most online platforms focus solely on delivering video hours. Vidyarthiwala focuses on whether
                 you can actually design, implement, and debug working software systems.
               </p>
             </div>
@@ -590,7 +590,7 @@ export default function WhyChooseUsPage() {
                 The Pedagogy
               </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                The 5-Step Guidexa Learning Framework
+                The 5-Step Vidyarthiwala Learning Framework
               </h2>
               <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400">
                 A predictable, proven progression that transforms raw concepts into practical engineering capabilities.
@@ -644,7 +644,7 @@ export default function WhyChooseUsPage() {
                 Hands-on Delivery
               </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                How You Actually Learn on Guidexa
+                How You Actually Learn on Vidyarthiwala
               </h2>
               <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400">
                 A multi-dimensional learning environment combining focused instruction, detailed documentation,
@@ -776,11 +776,11 @@ export default function WhyChooseUsPage() {
                 Audience Fit
               </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                Who Is Guidexa Built For?
+                Who Is Vidyarthiwala Built For?
               </h2>
               <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400">
                 Whether you are stepping into coding for the first time or leveling up your existing engineering
-                toolkit, Guidexa provides the structured path to succeed.
+                toolkit, Vidyarthiwala provides the structured path to succeed.
               </p>
             </div>
 
@@ -931,7 +931,7 @@ export default function WhyChooseUsPage() {
               <Link href="/courses">
                 <Button
                   size="lg"
-                  className="bg-white text-blue-700 hover:bg-blue-50 rounded-xl px-8 text-base font-bold shadow-md"
+                  className="bg-white dark:bg-white text-blue-700 dark:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-50 rounded-xl px-8 text-base font-bold shadow-md"
                 >
                   <span>Browse All Courses</span>
                   <ArrowRight className="w-4 h-4 ml-2" />
@@ -941,7 +941,7 @@ export default function WhyChooseUsPage() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="border-white/40 text-white hover:bg-white/10 rounded-xl px-8 text-base font-semibold"
+                  className="bg-transparent dark:bg-transparent border-white/40 text-white hover:bg-white/10 rounded-xl px-8 text-base font-semibold"
                 >
                   <span>View Faculty & Instructors</span>
                 </Button>
@@ -949,7 +949,7 @@ export default function WhyChooseUsPage() {
             </div>
 
             <p className="mt-8 text-xs text-blue-200">
-              Guidexa is operated under Softmaxs Solution LLP • Built for Serious Learners
+              Vidyarthiwala is operated under Softmaxs Solution LLP • Built for Serious Learners
             </p>
           </div>
         </section>

@@ -14,7 +14,7 @@ export function AuthorCard({ author, instructor, className }: AuthorCardProps) {
   const isInstructor = author.type === 'instructor' && instructor?.id;
   const authorName = instructor?.name || author.name || 'Editorial Team';
   const authorPhoto = instructor?.photo || author.avatar;
-  const designation = instructor?.designation || (author.type === 'admin' ? 'Guidexa Editorial Team' : 'Expert Instructor');
+  const designation = instructor?.designation || (author.type === 'admin' ? 'Vidyarthiwala Editorial Team' : 'Expert Instructor');
 
   const content = (
     <div className="flex items-center gap-3">

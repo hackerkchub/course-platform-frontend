@@ -489,7 +489,7 @@ export function BlogEditor({
               {isEditMode
                 ? `Last modified: ${new Date(initialBlog?.updated_at || Date.now()).toLocaleDateString()}`
                 : isAdmin
-                ? 'Create, manage, and publish articles directly to Guidexa.'
+                ? 'Create, manage, and publish articles directly to Vidyarthiwala.'
                 : 'Draft articles are saved privately until submitted for review.'}
             </p>
           </div>
@@ -631,8 +631,8 @@ export function BlogEditor({
             </h3>
             <p>
               {currentStatus === 'published'
-                ? 'This article is published and live on Guidexa. To maintain public integrity and avoid SEO regressions, published articles cannot be directly modified by instructors. Please contact an editorial administrator if updates or corrections are required.'
-                : 'This article was submitted for review and is currently being evaluated by the Guidexa editorial team. Editing is temporarily disabled. You will be notified once it is approved or if revisions are requested.'}
+                ? 'This article is published and live on Vidyarthiwala. To maintain public integrity and avoid SEO regressions, published articles cannot be directly modified by instructors. Please contact an editorial administrator if updates or corrections are required.'
+                : 'This article was submitted for review and is currently being evaluated by the Vidyarthiwala editorial team. Editing is temporarily disabled. You will be notified once it is approved or if revisions are requested.'}
             </p>
           </div>
         </div>
@@ -682,7 +682,7 @@ export function BlogEditor({
                 URL Slug
               </label>
               <span className="text-slate-400 text-[11px]">
-                https://guidexa.in/blog/<strong>{slug || 'article-slug'}</strong>
+                https://vidyarthiwala.live/blog/<strong>{slug || 'article-slug'}</strong>
               </span>
             </div>
             <input
@@ -967,7 +967,7 @@ export function BlogEditor({
                 </label>
               </div>
               <p className="text-[11px] text-slate-400">
-                Pin this article as a hero featured story at the top of the Guidexa blog.
+                Pin this article as a hero featured story at the top of the Vidyarthiwala blog.
               </p>
             </div>
           )}

@@ -15,6 +15,7 @@ export type AdminPermissionKey =
   | 'whatsapp'
   | 'notifications'
   | 'media'
+  | 'homepage'
   | 'system_health'
   | 'admin_management';
 
@@ -97,6 +98,11 @@ export const ADMIN_PERMISSION_DESCRIPTORS: AdminPermissionDescriptor[] = [
     description: 'Upload and manage course and blog media assets',
   },
   {
+    key: 'homepage',
+    label: 'Homepage CMS',
+    description: 'Manage homepage sections, hero, banners, testimonials, stories & FAQs',
+  },
+  {
     key: 'system_health',
     label: 'System Health',
     description: 'Monitor application and database health diagnostics',
@@ -129,6 +135,7 @@ export const ADMIN_NAV_PERMISSION_BY_HREF: Record<string, AdminPermissionKey> = 
   '/admin/whatsapp': 'whatsapp',
   '/admin/notifications': 'notifications',
   '/admin/media': 'media',
+  '/admin/homepage': 'homepage',
   '/admin/system': 'system_health',
   '/admin/administrators': 'admin_management',
 };

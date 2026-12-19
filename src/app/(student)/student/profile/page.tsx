@@ -220,9 +220,8 @@ export default function StudentProfilePage() {
                     </div>
                   )}
                   <span
-                    className={`absolute bottom-0 right-0 w-5 h-5 rounded-full border-2 border-white dark:border-slate-900 ${
-                      isAccountActive ? 'bg-emerald-500' : 'bg-red-500'
-                    }`}
+                    className={`absolute bottom-0 right-0 w-5 h-5 rounded-full border-2 border-white dark:border-slate-900 ${isAccountActive ? 'bg-emerald-500' : 'bg-red-500'
+                      }`}
                     title={isAccountActive ? 'Active Account' : 'Inactive Account'}
                   />
                 </div>
@@ -302,7 +301,7 @@ export default function StudentProfilePage() {
                 <p className="font-semibold">Single Sign-On Protected</p>
                 <p className="text-blue-700 dark:text-blue-300 leading-relaxed">
                   Your primary authentication is secured via Google OAuth 2.0. No password is stored on
-                  Softmaxs servers.
+                  Vidyarthiwala servers.
                 </p>
               </div>
             </CardContent>

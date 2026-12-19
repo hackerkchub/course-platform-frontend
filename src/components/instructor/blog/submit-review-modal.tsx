@@ -41,7 +41,7 @@ export function SubmitReviewModal({
       isOpen={isOpen}
       onClose={isSubmitting ? () => {} : onClose}
       title="Submit Article for Editorial Review"
-      description="Send your article to the Guidexa editorial team for quality check and publication approval."
+      description="Send your article to the Vidyarthiwala editorial team for quality check and publication approval."
       className="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4 pt-2">

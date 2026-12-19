@@ -20,23 +20,23 @@ import { BookOpen, Sparkles, Newspaper } from 'lucide-react';
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: 'Blog & Engineering Insights | Guidexa',
+  title: 'Blog & Engineering Insights | Vidyarthiwala',
   description:
-    'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps published by industry experts and the Guidexa editorial team.',
+    'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps published by industry experts and the Vidyarthiwala editorial team.',
   alternates: {
     canonical: `${siteUrl}/blog`,
   },
   openGraph: {
-    title: 'Blog & Engineering Insights | Guidexa',
+    title: 'Blog & Engineering Insights | Vidyarthiwala',
     description:
-      'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps published by industry experts and the Guidexa editorial team.',
+      'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps published by industry experts and the Vidyarthiwala editorial team.',
     url: `${siteUrl}/blog`,
-    siteName: 'Guidexa',
+    siteName: 'Vidyarthiwala',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blog & Engineering Insights | Guidexa',
+    title: 'Blog & Engineering Insights | Vidyarthiwala',
     description:
       'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps.',
   },
@@ -132,7 +132,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-4">
                 <Newspaper className="w-3.5 h-3.5" />
-                <span>Guidexa Knowledge Base</span>
+                <span>Vidyarthiwala Knowledge Base</span>
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight mb-4">
                 Insights, Tutorials & Engineering Perspectives

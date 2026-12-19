@@ -564,7 +564,7 @@ export default function AdminWhatsAppDeskPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Senior Admissions Line or SoftMax Desk"
+                  placeholder="e.g. Senior Admissions Line or Vidyarthiwala Desk"
                   value={formData.display_name}
                   onChange={e => setFormData({ ...formData, display_name: e.target.value })}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
@@ -653,7 +653,7 @@ export default function AdminWhatsAppDeskPage() {
 
                 <textarea
                   rows={3}
-                  placeholder="Hi SoftMax Admissions, I would like more information about {{course_name}} (Code: {{course_code}}). Link: {{course_url}}"
+                  placeholder="Hi Vidyarthiwala Admissions, I would like more information about {{course_name}} (Code: {{course_code}}). Link: {{course_url}}"
                   value={formData.custom_message_template || ''}
                   onChange={e => setFormData({ ...formData, custom_message_template: e.target.value })}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"

@@ -90,7 +90,7 @@ describe('Phase 8 - Task B2: Privacy Policy Page Implementation', () => {
     const content = fs.readFileSync(privacyPath, 'utf8');
 
     assert.ok(content.includes('generateMetadata'), 'Must export generateMetadata');
-    assert.ok(content.includes('Privacy Policy | Course Platform'), 'Title must identify Privacy Policy');
+    assert.ok(content.includes('Privacy Policy | Vidyarthiwala'), 'Title must identify Privacy Policy');
     assert.ok(content.includes('canonical: canonicalUrl'), 'Must set canonical URL');
     assert.ok(content.includes('${siteUrl}/privacy'), 'Canonical URL must use siteUrl/privacy');
     assert.ok(content.includes('openGraph:'), 'Must include Open Graph metadata');
@@ -135,7 +135,7 @@ describe('Phase 8 - Task B3: Terms of Service Page Implementation', () => {
     const content = fs.readFileSync(termsPath, 'utf8');
 
     assert.ok(content.includes('generateMetadata'), 'Must export generateMetadata');
-    assert.ok(content.includes('Terms of Service | Course Platform'), 'Title must identify Terms of Service');
+    assert.ok(content.includes('Terms of Service | Vidyarthiwala'), 'Title must identify Terms of Service');
     assert.ok(content.includes('canonical: canonicalUrl'), 'Must set canonical URL');
     assert.ok(content.includes('${siteUrl}/terms'), 'Canonical URL must use siteUrl/terms');
     assert.ok(content.includes('openGraph:'), 'Must include Open Graph metadata');

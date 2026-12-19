@@ -177,7 +177,7 @@ export default function InstructorBlogsPage() {
             Blog Articles
           </h1>
           <p className="text-xs sm:text-sm text-slate-500">
-            Draft technical tutorials, share architectural perspectives, and submit articles for Guidexa publication.
+            Draft technical tutorials, share architectural perspectives, and submit articles for Vidyarthiwala publication.
           </p>
         </div>
         <Link
@@ -213,7 +213,7 @@ export default function InstructorBlogsPage() {
           title="Published"
           value={stats.published}
           icon={CheckCircle2}
-          description="Live on Guidexa"
+          description="Live on Vidyarthiwala"
         />
         <StatCard
           title="Needs Revision"
@@ -406,7 +406,7 @@ export default function InstructorBlogsPage() {
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             {searchQuery || statusFilter !== 'all'
               ? 'Try modifying your search keywords or clear your active status filter.'
-              : 'Share your industry expertise and architectural insights with the Guidexa community.'}
+              : 'Share your industry expertise and architectural insights with the Vidyarthiwala community.'}
           </p>
           <div className="pt-2">
             <Link

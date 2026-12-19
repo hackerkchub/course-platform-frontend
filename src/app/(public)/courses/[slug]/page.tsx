@@ -30,16 +30,16 @@ export async function generateMetadata({
     const course = res?.data as unknown as CourseDetailPayload;
     if (!course || !course.basic) {
       return {
-        title: 'Course Not Found | Guidexa',
+        title: 'Course Not Found | Vidyarthiwala',
       };
     }
 
-    const title = course.seo?.seo_title || `${course.basic.course_name} | Guidexa`;
+    const title = course.seo?.seo_title || `${course.basic.course_name} | Vidyarthiwala`;
     const description =
       course.seo?.seo_description ||
       course.basic.short_description ||
-      'Master modern software engineering with verified curriculum and veteran mentorship on Guidexa.';
-    const ogImage = course.seo?.og_image_url || course.media?.thumbnail_url || `${siteUrl}/images/og-default.jpg`;
+      'Master modern software engineering with verified curriculum and veteran mentorship on Vidyarthiwala.';
+    const ogImage = course.seo?.og_image_url || course.media?.thumbnail_url || `${siteUrl}/brand/vidyarthiwala-og.png`;
     const canonical = `${siteUrl}/courses/${slug}`;
 
     return {
@@ -52,7 +52,7 @@ export async function generateMetadata({
         title,
         description,
         url: canonical,
-        siteName: 'Guidexa',
+        siteName: 'Vidyarthiwala',
         images: [
           {
             url: ogImage,
@@ -72,7 +72,7 @@ export async function generateMetadata({
     };
   } catch {
     return {
-      title: 'Guidexa — Engineering Courses & Cohorts',
+      title: 'Vidyarthiwala — Engineering Courses & Cohorts',
     };
   }
 }
@@ -137,7 +137,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     description: course.basic.short_description || course.basic.description,
     provider: {
       '@type': 'Organization',
-      name: 'Guidexa',
+      name: 'Vidyarthiwala',
       url: siteUrl,
     },
     ...(resolvedPricing.status !== 'invalid' && resolvedPricing.effectivePrice !== null

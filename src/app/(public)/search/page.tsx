@@ -21,7 +21,7 @@ export async function generateMetadata({
 }: SearchPageProps): Promise<Metadata> {
   const { q } = await searchParams;
   return {
-    title: q ? `Search Results for "${q}" | Course Platform` : 'Search Courses & Topics',
+    title: q ? `Search Results for "${q}" | Vidyarthiwala` : 'Search Courses & Topics',
     description: 'Find online live cohorts, modules, and instructors.',
   };
 }

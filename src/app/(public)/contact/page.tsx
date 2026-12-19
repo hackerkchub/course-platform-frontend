@@ -35,7 +35,7 @@ import {
 } from 'lucide-react';
 
 const rawSiteUrl = getSiteUrl();
-const siteUrl = rawSiteUrl && !rawSiteUrl.includes('localhost') ? rawSiteUrl : 'https://guidexa.in';
+const siteUrl = rawSiteUrl && !rawSiteUrl.includes('localhost') ? rawSiteUrl : 'https://vidyarthiwala.live';
 
 const INQUIRY_CATEGORIES = [
   'General Inquiry',
@@ -135,7 +135,7 @@ function ContactFormInner() {
       : cleanDigits;
 
   const prefilledWaMessage = encodeURIComponent(
-    'Hello Guidexa Admissions Desk, I would like more information regarding course programs, cohort batches, and curriculum details.'
+    'Hello Vidyarthiwala Admissions Desk, I would like more information regarding course programs, cohort batches, and curriculum details.'
   );
   const waUrl = waNumber ? `https://wa.me/${waNumber}?text=${prefilledWaMessage}` : null;
 
@@ -192,9 +192,9 @@ function ContactFormInner() {
   const contactSchema = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
-    name: 'Contact Guidexa',
+    name: 'Contact Vidyarthiwala',
     description:
-      'Contact Softmaxs Solution LLP for Guidexa course inquiries, admissions guidance, and technical learning support.',
+      'Contact Softmaxs Solution LLP for Vidyarthiwala course inquiries, admissions guidance, and technical learning support.',
     url: `${siteUrl}/contact`,
     publisher: {
       '@type': 'Organization',
@@ -261,7 +261,7 @@ function ContactFormInner() {
               </div>
 
               {supportEmail ? (
-                <a href={`mailto:${supportEmail}?subject=Guidexa%20Inquiry`}>
+                <a href={`mailto:${supportEmail}?subject=Vidyarthiwala%20Inquiry`}>
                   <Button size="sm" variant="outline" className="w-full gap-2 font-semibold truncate">
                     <Mail className="w-4 h-4 shrink-0" />
                     <span className="truncate">{supportEmail}</span>
@@ -422,7 +422,7 @@ function ContactFormInner() {
               <div className="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
                 <p className="font-bold text-slate-900 dark:text-white">Institutional Stewardship</p>
                 <p className="leading-relaxed">
-                  Guidexa is developed and operated under Softmaxs Solution LLP. We are committed to honest education and transparent communication.
+                  Vidyarthiwala is developed and operated under Softmaxs Solution LLP. We are committed to honest education and transparent communication.
                 </p>
               </div>
             </div>
@@ -753,7 +753,7 @@ function ContactFormInner() {
 
               <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
                 <Link href="/faq">
-                  <Button size="lg" className="bg-white text-blue-700 hover:bg-blue-50 font-bold px-6 shadow-md gap-2">
+                  <Button size="lg" className="bg-white dark:bg-white text-blue-700 dark:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-50 font-bold px-6 shadow-md gap-2">
                     <HelpCircle className="w-4 h-4" />
                     <span>Browse All FAQs</span>
                   </Button>
@@ -763,7 +763,7 @@ function ContactFormInner() {
                   <Button
                     size="lg"
                     variant="outline"
-                    className="border-white/30 text-white hover:bg-white/10 font-semibold px-6 gap-2"
+                    className="bg-transparent dark:bg-transparent border-white/30 text-white hover:bg-white/10 font-semibold px-6 gap-2"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>Explore Courses</span>

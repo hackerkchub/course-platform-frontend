@@ -366,7 +366,7 @@ export default function AdminBlogsDashboardPage() {
         <StatCard
           title="Published"
           value={stats.published}
-          description="Live on Guidexa"
+          description="Live on Vidyarthiwala"
           icon={CheckCircle2}
         />
         <StatCard

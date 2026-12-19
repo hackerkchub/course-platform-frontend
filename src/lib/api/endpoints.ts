@@ -320,4 +320,18 @@ export const API_ENDPOINTS = {
     tagById: (id: number | string) => `/api/admin/blogs/tags/${id}`,
     authors: '/api/admin/blogs/authors',
   },
+
+  // 25. Homepage CMS Module
+  homepage: {
+    public: '/api/homepage',
+    adminOverview: '/api/admin/homepage',
+    adminSettings: '/api/admin/homepage/settings',
+    adminSections: '/api/admin/homepage/sections',
+    adminTestimonials: '/api/admin/homepage/testimonials',
+    adminTestimonialById: (id: number) => `/api/admin/homepage/testimonials/${id}`,
+    adminSuccessStories: '/api/admin/homepage/success-stories',
+    adminSuccessStoryById: (id: number) => `/api/admin/homepage/success-stories/${id}`,
+    adminFaqs: '/api/admin/homepage/faqs',
+    adminFaqById: (id: number) => `/api/admin/homepage/faqs/${id}`,
+  },
 } as const;

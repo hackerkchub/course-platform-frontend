@@ -17,7 +17,7 @@ import {
 import { LinkedinIcon, TwitterIcon, GithubIcon } from '@/components/ui/social-icons';
 
 export const metadata: Metadata = {
-  title: 'Faculty & Industry Mentors | Course Platform',
+  title: 'Faculty & Industry Mentors | Vidyarthiwala',
   description:
     'Meet the seasoned engineers, architects, and industry practitioners leading our live interactive cohorts.',
 };

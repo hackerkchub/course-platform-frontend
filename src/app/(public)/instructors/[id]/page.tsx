@@ -37,7 +37,7 @@ export async function generateMetadata({
     const title = `${instructor.name} | Faculty & Mentor Profile`;
     const description = instructor.bio || `Explore live cohorts and engineering mentorship led by ${instructor.name}.`;
     const canonical = `${siteUrl}/instructors/${id}`;
-    const ogImage = instructor.photo_url || `${siteUrl}/images/og-default.jpg`;
+    const ogImage = instructor.photo_url || `${siteUrl}/brand/vidyarthiwala-og.png`;
 
     return {
       title,
@@ -49,7 +49,7 @@ export async function generateMetadata({
         title,
         description,
         url: canonical,
-        siteName: 'Course Platform',
+        siteName: 'Vidyarthiwala',
         images: [{ url: ogImage, alt: instructor.name }],
         type: 'profile',
       },

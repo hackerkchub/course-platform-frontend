@@ -4,7 +4,7 @@
  * Production Safety Rules:
  * 1. If NEXT_PUBLIC_SITE_URL is explicitly set to a valid non-localhost domain, use it (stripping trailing slash).
  * 2. In production (NODE_ENV === 'production'):
- *    - Strictly enforces canonical production domain 'https://guidexa.in' if NEXT_PUBLIC_SITE_URL is missing
+ *    - Strictly enforces canonical production domain 'https://vidyarthiwala.live' if NEXT_PUBLIC_SITE_URL is missing
  *      or contains localhost, ensuring no localhost URL can ever appear in production metadata or sitemaps.
  * 3. In local development / test (NODE_ENV !== 'production'):
  *    - Uses configured value or falls back to 'http://localhost:3000'.
@@ -18,7 +18,7 @@ export function getSiteUrl(): string {
   }
 
   if (isProd) {
-    return 'https://guidexa.in';
+    return 'https://vidyarthiwala.live';
   }
 
   return (configured || 'http://localhost:3000').replace(/\/+$/, '');
