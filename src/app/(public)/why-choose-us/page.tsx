@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/why-choose-us`;
 
   return {
-    title: 'Why Choose Vidyarthiwala — Structured Learning & Practical Tech Skills',
+    title: 'Why Choose Us — Structured Learning & Practical Tech Skills',
     description:
       'Discover why learners choose Vidyarthiwala: structured curricula, real-world project assignments, measurable learning progress, instructor support, and honest tech education.',
     alternates: {
@@ -460,7 +460,7 @@ export default function WhyChooseUsPage() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white max-w-4xl mx-auto leading-[1.12]">
-              More Than Learning.{' '}
+              <span>More Than Learning. </span>
               <span className="text-blue-600 dark:text-blue-400">
                 A Path Towards Practical Skills.
               </span>

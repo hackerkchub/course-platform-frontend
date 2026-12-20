@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getSiteUrl } from '@/lib/site-url';
+import { getSiteUrl, stripBrandTitleSuffix } from '@/lib/site-url';
 import { getServerPublicBlogBySlug, getServerRelatedBlogs } from '@/lib/api/blog';
 import { sanitizeBlogHtml } from '@/lib/sanitize';
 import { ContentRenderer } from '@/components/blog/content-renderer';
@@ -42,12 +42,14 @@ export async function generateMetadata({
 
   if (!blog) {
     return {
-      title: 'Article Not Found | Vidyarthiwala Blog',
+      title: 'Article Not Found — Blog',
       robots: { index: false, follow: false },
     };
   }
 
-  const title = blog.seo?.title || `${blog.title} | Vidyarthiwala Blog`;
+  const cleanSeoTitle = stripBrandTitleSuffix(blog.seo?.title);
+  const title = cleanSeoTitle || `${blog.title} — Blog`;
+  const socialTitle = `${title} | Vidyarthiwala`;
   const description =
     blog.seo?.description ||
     blog.excerpt ||
@@ -64,7 +66,7 @@ export async function generateMetadata({
       canonical,
     },
     openGraph: {
-      title,
+      title: socialTitle,
       description,
       url: canonical,
       siteName: 'Vidyarthiwala',
@@ -83,7 +85,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: socialTitle,
       description,
       images: [ogImage],
     },
@@ -209,11 +211,11 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
       {/* Schema.org BlogPosting & Breadcrumb Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingSchema).replace(/</g, '\\u003c') }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
       />
 
       <article className="min-h-screen bg-white dark:bg-slate-950 pb-20">

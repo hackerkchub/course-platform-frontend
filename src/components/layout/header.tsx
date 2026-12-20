@@ -143,6 +143,7 @@ export function Header({ initialCategories }: HeaderProps = {}) {
     { href: '/', label: 'Home' },
     { href: '/courses', label: 'All Courses' },
     { href: '/instructors', label: 'Faculty' },
+    { href: '/blog', label: 'Blog' },
     { href: '/about', label: 'About Us' },
     { href: '/contact', label: 'Contact Us' },
   ];
@@ -151,7 +152,7 @@ export function Header({ initialCategories }: HeaderProps = {}) {
     { href: '/', label: 'Home', icon: Home },
     { href: '/courses', label: 'All Courses', icon: BookOpen },
     { href: '/instructors', label: 'Faculty & Mentors', icon: Users },
-    { href: '/blog', label: 'Blog & Guides', icon: FileText },
+    { href: '/blog', label: 'Blog', icon: FileText },
     { href: '/about', label: 'About Us', icon: Info },
     { href: '/faq', label: 'FAQ', icon: HelpCircle },
     { href: '/contact', label: 'Contact Us', icon: Mail },
@@ -314,7 +315,7 @@ export function Header({ initialCategories }: HeaderProps = {}) {
                 href={link.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'px-3 py-2 rounded-lg text-sm font-semibold transition-colors focus-ring whitespace-nowrap',
+                  'px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold transition-colors focus-ring whitespace-nowrap',
                   isActive
                     ? 'text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/60'
                     : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/70'

@@ -22,7 +22,6 @@ export function MobileFilterDrawer({ categories, totalCourses }: MobileFilterDra
     searchParams.get('search'),
     searchParams.get('category'),
     searchParams.get('level') && searchParams.get('level') !== 'all' ? searchParams.get('level') : null,
-    searchParams.get('price') && searchParams.get('price') !== 'all' ? searchParams.get('price') : null,
   ].filter(Boolean).length;
 
   // Handle Escape key and body lock

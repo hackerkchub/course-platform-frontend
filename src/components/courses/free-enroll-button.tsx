@@ -83,7 +83,7 @@ export function FreeEnrollButton({
         ) : (
           <>
             <Sparkles className="w-5 h-5 text-amber-300" />
-            <span>Enroll For Free</span>
+            <span>Enroll Now</span>
           </>
         )}
       </Button>

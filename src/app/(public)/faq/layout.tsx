@@ -4,7 +4,7 @@ import { getSiteUrl } from '@/lib/site-url';
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: 'Frequently Asked Questions | Vidyarthiwala — Help & Student Support',
+  title: 'Frequently Asked Questions — Help & Student Support',
   description:
     'Find clear answers to common questions about Vidyarthiwala technology courses, curriculum, enrollment, payments, hands-on projects, certificates, and student support.',
   alternates: {

@@ -28,7 +28,7 @@ export const POPULAR_TOPICS = [
   { label: 'Enrollment', tag: 'enroll', category: 'Enrollment & Registration' },
   { label: 'Prerequisites', tag: 'prerequisites', category: 'Courses & Programs' },
   { label: 'Projects', tag: 'project', category: 'Curriculum & Projects' },
-  { label: 'Free Courses', tag: 'free', category: 'Payments & Pricing' },
+  { label: 'Fee & Admissions', tag: 'admissions', category: 'Payments & Pricing' },
   { label: 'Live Sessions', tag: 'live', category: 'Live Classes & Mentorship' },
 ];
 
@@ -113,10 +113,10 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'enr-2',
     category: 'Enrollment & Registration',
-    question: 'How do I enroll in a free course?',
+    question: 'How do I join a self-paced or open-access course?',
     answer:
-      'Courses marked with the "FREE" badge can be joined instantly. Simply log into your student account, open the course page, and click "Enroll for Free". You will receive immediate access to all lessons and materials.',
-    tags: ['enrollment', 'free', 'instant access'],
+      'Eligible open-access courses can be joined directly. Log into your student account, open the course page, and click "Enroll Now" to receive immediate access to all included lessons and materials.',
+    tags: ['enrollment', 'instant access', 'open access'],
   },
   {
     id: 'enr-3',
@@ -139,18 +139,18 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'pay-1',
     category: 'Payments & Pricing',
-    question: 'Where can I check course pricing?',
+    question: 'How can I learn about course fees and cohort admission details?',
     answer:
-      'All course tuition fees are transparently published in the pricing card on each course page. We believe in upfront pricing with zero hidden registration fees or unexpected charges.',
-    tags: ['pricing', 'tuition', 'cost', 'fees'],
+      'For program fee schedules, cohort availability, and installment or scholarship options, click "Enquire About Course" on any course page or contact our admissions counseling desk directly via /contact.',
+    tags: ['admissions', 'tuition', 'counseling', 'fees'],
   },
   {
     id: 'pay-2',
     category: 'Payments & Pricing',
-    question: 'Are free courses genuinely 100% free?',
+    question: 'Are selected programs available for direct enrollment without waiting for a callback?',
     answer:
-      'Yes. Courses labeled "FREE" provide complete access to all included modules, videos, reading materials, and quizzes without requiring any credit card details or commitments.',
-    tags: ['pricing', 'free courses', 'no credit card'],
+      'Yes. Selected open-access programs allow signed-in students to click "Enroll Now" on the course page for immediate access to included modules, videos, reading materials, and quizzes.',
+    tags: ['enrollment', 'open access', 'direct access'],
   },
   {
     id: 'pay-3',

@@ -20,7 +20,7 @@ import { BookOpen, Sparkles, Newspaper } from 'lucide-react';
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: 'Blog & Engineering Insights | Vidyarthiwala',
+  title: 'Blog & Engineering Insights',
   description:
     'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps published by industry experts and the Vidyarthiwala editorial team.',
   alternates: {
@@ -33,12 +33,21 @@ export const metadata: Metadata = {
     url: `${siteUrl}/blog`,
     siteName: 'Vidyarthiwala',
     type: 'website',
+    images: [
+      {
+        url: `${siteUrl}/brand/vidyarthiwala-og.png`,
+        width: 1200,
+        height: 630,
+        alt: 'Vidyarthiwala Blog & Engineering Insights',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Blog & Engineering Insights | Vidyarthiwala',
     description:
       'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps.',
+    images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
   },
 };
 
@@ -111,7 +120,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       {/* Schema.org Breadcrumbs */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
       />
 
       <main className="min-h-screen bg-slate-50/50 dark:bg-slate-950/40 pb-20">

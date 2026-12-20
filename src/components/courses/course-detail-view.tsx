@@ -13,7 +13,7 @@ import { sanitizeCourseHtml } from '@/lib/sanitize';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { formatCurrency, formatDuration } from '@/lib/utils';
+import { formatDuration } from '@/lib/utils';
 import {
   Star,
   Clock,
@@ -73,16 +73,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
   const batches = course.batches || [];
   const benefits = course.benefits;
 
-  const resolvedPricing = resolveCoursePricing(pricing);
-  const {
-    isFree,
-    hasOffer,
-    originalPrice,
-    effectivePrice,
-    discountPercentage,
-    currency,
-    status: pricingStatus,
-  } = resolvedPricing;
+  const { isFree } = resolveCoursePricing(pricing);
   const isDemoAvailable = Boolean(course.demo?.demo_enabled && course.demo?.demo_request_enabled);
   const isEnrolled = Boolean(course.user_state?.is_enrolled ?? course.user_state?.enrolled);
   const initialWishlistedHint = Boolean(
@@ -393,7 +384,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                     className="font-bold gap-2 text-base shadow-lg shadow-blue-500/25"
                   >
                     <ArrowRight className="w-5 h-5" />
-                    {pricingStatus === 'invalid' ? 'Contact Admissions' : 'Enquire About Course'}
+                    Enquire About Course
                   </Button>
                 )}
 
@@ -433,45 +424,6 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   )}
                 </div>
 
-                {/* Pricing Display */}
-                <div className="space-y-1">
-                  {isFree ? (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
-                        FREE
-                      </span>
-                      <span className="text-xs font-semibold text-slate-500">100% Free Access</span>
-                    </div>
-                  ) : pricingStatus === 'invalid' || effectivePrice === null ? (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-lg font-bold text-amber-700 dark:text-amber-400">
-                        Price Unavailable
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-baseline gap-3 flex-wrap">
-                      <span className="text-3xl font-extrabold text-slate-900 dark:text-white">
-                        {formatCurrency(effectivePrice, currency)}
-                      </span>
-                      {hasOffer && originalPrice !== null && (
-                        <>
-                          <span className="text-base text-slate-400 line-through">
-                            {formatCurrency(originalPrice, currency)}
-                          </span>
-                          <Badge variant="success" className="text-xs font-bold bg-emerald-600 text-white">
-                            {discountPercentage}% OFF
-                          </Badge>
-                        </>
-                      )}
-                    </div>
-                  )}
-                  {!isFree && pricingStatus !== 'invalid' && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {pricing.tax_inclusive ? 'Inclusive of all taxes' : '+ Applicable GST'}
-                    </p>
-                  )}
-                </div>
-
                 {/* Primary Action Buttons */}
                 <div className="space-y-3">
                   {isEnrolled ? (
@@ -490,16 +442,6 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                       courseSlug={basic.slug}
                       isAlreadyEnrolled={isEnrolled}
                     />
-                  ) : pricingStatus === 'invalid' ? (
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      onClick={() => router.push(`/contact?course=${basic.slug}`)}
-                      className="w-full font-bold gap-2 text-base"
-                    >
-                      <HelpCircle className="w-5 h-5" />
-                      Contact Admissions for Pricing
-                    </Button>
                   ) : isDemoAvailable ? (
                     <Button
                       variant="primary"
@@ -1180,51 +1122,38 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
 
       {/* 15. MOBILE FLOATING ENROLLMENT BAR (< lg) */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 p-4 shadow-2xl">
-        <div className="flex items-center justify-between gap-4 max-w-md mx-auto">
-          <div>
-            <span className="text-xs text-slate-500 block">Tuition</span>
-            <span className="text-xl font-extrabold text-slate-900 dark:text-white">
-              {isFree
-                ? 'FREE'
-                : pricingStatus === 'invalid' || effectivePrice === null
-                  ? 'Price Unavailable'
-                  : formatCurrency(effectivePrice, currency)}
-            </span>
-          </div>
-
-          <div className="w-1/2">
-            {isEnrolled ? (
-              <Button
-                variant="success"
-                onClick={() => router.push('/student/dashboard')}
-                className="w-full font-bold"
-              >
-                Go to Dashboard
-              </Button>
-            ) : isFree ? (
-              <FreeEnrollButton
-                courseId={basic.id}
-                courseSlug={basic.slug}
-                isAlreadyEnrolled={isEnrolled}
-              />
-            ) : isDemoAvailable ? (
-              <Button
-                variant="primary"
-                onClick={handleOpenDemoModal}
-                className="w-full font-bold shadow-md shadow-blue-500/20"
-              >
-                Book Demo
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
-                onClick={() => router.push(`/contact?course=${basic.slug}`)}
-                className="w-full font-bold shadow-md shadow-blue-500/20"
-              >
-                Enroll Now
-              </Button>
-            )}
-          </div>
+        <div className="max-w-md mx-auto">
+          {isEnrolled ? (
+            <Button
+              variant="success"
+              onClick={() => router.push('/student/dashboard')}
+              className="w-full font-bold"
+            >
+              Go to Dashboard
+            </Button>
+          ) : isFree ? (
+            <FreeEnrollButton
+              courseId={basic.id}
+              courseSlug={basic.slug}
+              isAlreadyEnrolled={isEnrolled}
+            />
+          ) : isDemoAvailable ? (
+            <Button
+              variant="primary"
+              onClick={handleOpenDemoModal}
+              className="w-full font-bold shadow-md shadow-blue-500/20"
+            >
+              Book Demo
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              onClick={() => router.push(`/contact?course=${basic.slug}`)}
+              className="w-full font-bold shadow-md shadow-blue-500/20"
+            >
+              Enquire Now
+            </Button>
+          )}
         </div>
       </div>
 

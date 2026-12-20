@@ -6,8 +6,7 @@ import { CourseCard as CourseCardType } from '@/types/course';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { formatCurrency, formatDuration } from '@/lib/utils';
-import { resolveCoursePricing } from '@/lib/courses/pricing';
+import { formatDuration } from '@/lib/utils';
 import { normalizeCourseCard } from '@/lib/courses/normalizer';
 import { useWishlist } from '@/providers/wishlist-provider';
 import {
@@ -32,17 +31,6 @@ export function CourseCard({ course: rawCourse }: CourseCardProps) {
 
   const wishlisted = checkWishlisted(course.id, Boolean(course.is_wishlisted));
   const isTogglingWishlist = isToggling(course.id);
-
-  const pricing = resolveCoursePricing(course);
-  const {
-    isFree,
-    hasOffer,
-    originalPrice,
-    effectivePrice,
-    discountPercentage,
-    currency,
-    status: pricingStatus,
-  } = pricing;
 
   const categoryName = course.category?.name || course.category_name;
   const categorySlug = course.category?.slug || course.category_slug;
@@ -228,38 +216,14 @@ export function CourseCard({ course: rawCourse }: CourseCardProps) {
           </div>
         )}
 
-        {/* Price & Action Row */}
-        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex flex-col">
-            {isFree ? (
-              <span className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
-                FREE
-              </span>
-            ) : pricingStatus === 'invalid' || effectivePrice === null ? (
-              <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-                Price Unavailable
-              </span>
-            ) : (
-              <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="text-xl font-extrabold text-slate-900 dark:text-white">
-                  {formatCurrency(effectivePrice, currency)}
-                </span>
-                {hasOffer && originalPrice !== null && (
-                  <>
-                    <span className="text-xs text-slate-400 line-through">
-                      {formatCurrency(originalPrice, currency)}
-                    </span>
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                      {discountPercentage}% OFF
-                    </span>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+        {/* Action Row (Pricing intentionally hidden from public discovery cards) */}
+        <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 gap-3">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 capitalize truncate">
+            {(course.mode || 'online').replace(/_/g, ' ')} Cohort
+          </span>
 
-          <Link href={`/courses/${course.slug}`}>
-            <Button size="sm" variant="primary" className="rounded-xl px-3.5 font-semibold">
+          <Link href={`/courses/${course.slug}`} className="shrink-0">
+            <Button size="sm" variant="primary" className="rounded-xl px-4 font-semibold">
               Explore
             </Button>
           </Link>

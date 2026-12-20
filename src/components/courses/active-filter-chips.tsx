@@ -25,7 +25,6 @@ export function ActiveFilterChips({
   const currentSearch = searchParams.get('search');
   const currentCategorySlug = searchParams.get('category');
   const currentLevel = searchParams.get('level');
-  const currentPrice = searchParams.get('price');
 
   const categoryName = currentCategorySlug
     ? categories.find((c) => c.slug === currentCategorySlug)?.name ||
@@ -51,8 +50,7 @@ export function ActiveFilterChips({
   const hasActiveFilters = Boolean(
     currentSearch ||
     currentCategorySlug ||
-    (currentLevel && currentLevel !== 'all') ||
-    (currentPrice && currentPrice !== 'all')
+    (currentLevel && currentLevel !== 'all')
   );
 
   return (
@@ -99,20 +97,6 @@ export function ActiveFilterChips({
               disabled={isPending}
               className="hover:text-rose-600 transition-colors"
               aria-label="Remove level filter"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </span>
-        )}
-
-        {currentPrice && currentPrice !== 'all' && (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 capitalize">
-            <span>Tuition: {currentPrice}</span>
-            <button
-              onClick={() => removeFilter('price')}
-              disabled={isPending}
-              className="hover:text-rose-600 transition-colors"
-              aria-label="Remove tuition filter"
             >
               <X className="w-3.5 h-3.5" />
             </button>

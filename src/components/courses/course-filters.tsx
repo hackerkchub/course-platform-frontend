@@ -28,7 +28,6 @@ export function CourseFilters({
   const currentSearch = searchParams.get('search') || '';
   const currentCategory = searchParams.get('category') || '';
   const currentLevel = searchParams.get('level') || 'all';
-  const currentPrice = searchParams.get('price') || 'all';
   const currentSort = searchParams.get('sort') || 'popular';
 
   // Local state for smooth search input without router thrashing
@@ -75,16 +74,14 @@ export function CourseFilters({
   const hasActiveFilters =
     Boolean(currentSearch) ||
     Boolean(currentCategory) ||
-    currentLevel !== 'all' ||
-    currentPrice !== 'all';
+    currentLevel !== 'all';
 
   return (
     <div
-      className={`flex flex-col space-y-6 ${
-        isDrawer
-          ? 'p-0 bg-transparent border-0 shadow-none'
-          : 'p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm'
-      }`}
+      className={`flex flex-col space-y-6 ${isDrawer
+        ? 'p-0 bg-transparent border-0 shadow-none'
+        : 'p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm'
+        }`}
     >
       {/* Header */}
       {!isDrawer && (
@@ -152,11 +149,10 @@ export function CourseFilters({
         <div className="flex flex-col space-y-1 max-h-48 overflow-y-auto pr-1">
           <button
             onClick={() => updateFilters('category', null)}
-            className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm text-left transition-colors ${
-              !currentCategory
-                ? 'bg-blue-50 text-blue-700 font-semibold dark:bg-blue-950/60 dark:text-blue-300'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-            }`}
+            className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm text-left transition-colors ${!currentCategory
+              ? 'bg-blue-50 text-blue-700 font-semibold dark:bg-blue-950/60 dark:text-blue-300'
+              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+              }`}
           >
             <span>All Categories</span>
           </button>
@@ -166,11 +162,10 @@ export function CourseFilters({
               <button
                 key={cat.id}
                 onClick={() => updateFilters('category', isSelected ? null : cat.slug)}
-                className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm text-left transition-colors ${
-                  isSelected
-                    ? 'bg-blue-50 text-blue-700 font-semibold dark:bg-blue-950/60 dark:text-blue-300'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                }`}
+                className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm text-left transition-colors ${isSelected
+                  ? 'bg-blue-50 text-blue-700 font-semibold dark:bg-blue-950/60 dark:text-blue-300'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
               >
                 <span className="truncate">{cat.name}</span>
                 {cat.course_count !== undefined && (
@@ -197,11 +192,10 @@ export function CourseFilters({
                 <button
                   key={lvl}
                   onClick={() => updateFilters('level', lvl)}
-                  className={`px-3 py-2 rounded-lg text-xs font-medium capitalize text-center transition-all ${
-                    isSelected
-                      ? 'bg-blue-600 text-white shadow-sm font-semibold'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-                  }`}
+                  className={`px-3 py-2 rounded-lg text-xs font-medium capitalize text-center transition-all ${isSelected
+                    ? 'bg-blue-600 text-white shadow-sm font-semibold'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                    }`}
                 >
                   {lvl === 'all' ? 'All Levels' : lvl}
                 </button>
@@ -211,50 +205,19 @@ export function CourseFilters({
         </div>
       </div>
 
-      {/* Price Filter */}
-      <div className="space-y-2">
-        <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Tuition & Fee
-        </label>
-        <div className="grid grid-cols-3 gap-1.5">
-          {[
-            { id: 'all', label: 'All' },
-            { id: 'free', label: 'Free' },
-            { id: 'paid', label: 'Paid' },
-          ].map((item) => {
-            const isSelected = currentPrice === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => updateFilters('price', item.id)}
-                className={`px-2 py-2 rounded-lg text-xs font-medium text-center transition-all ${
-                  isSelected
-                    ? 'bg-blue-600 text-white shadow-sm font-semibold'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Sort Filter */}
       <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
         <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Sort By
         </label>
         <select
-          value={currentSort}
+          value={currentSort === 'rating' || currentSort === 'newest' ? currentSort : 'popular'}
           onChange={(e) => updateFilters('sort', e.target.value)}
           className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         >
           <option value="popular">Most Popular</option>
           <option value="rating">Highest Rated</option>
           <option value="newest">Newly Published</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
         </select>
       </div>
 

@@ -6,7 +6,7 @@ const rawSiteUrl = getSiteUrl();
 const siteUrl = rawSiteUrl && !rawSiteUrl.includes('localhost') ? rawSiteUrl : 'https://vidyarthiwala.live';
 
 export const metadata: Metadata = {
-  title: 'Contact Vidyarthiwala | Student Support & Admissions',
+  title: 'Contact Us — Student Support & Admissions',
   description:
     'Get in touch with Vidyarthiwala for course inquiries, admissions guidance, curriculum details, and technical learning support. Operated under Softmaxs Solution LLP.',
   alternates: {

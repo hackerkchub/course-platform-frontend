@@ -24,4 +24,16 @@ export function getSiteUrl(): string {
   return (configured || 'http://localhost:3000').replace(/\/+$/, '');
 }
 
+/**
+ * Strips trailing "| Vidyarthiwala" (or dash variants) from child/CMS titles
+ * so the RootLayout title.template ("%s | Vidyarthiwala") never doubles it.
+ */
+export function stripBrandTitleSuffix(rawTitle?: string | null): string {
+  if (!rawTitle || typeof rawTitle !== 'string') return '';
+  return rawTitle
+    .trim()
+    .replace(/\s*(?:\||—|–|-)\s*Vidyarthiwala(?:\s+Blog)?$/i, '')
+    .trim();
+}
+
 export default getSiteUrl;

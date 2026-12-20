@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { BlogEditor } from '@/components/instructor/blog/blog-editor';
 
 export const metadata: Metadata = {
-  title: 'Create New Article | Admin Center — Vidyarthiwala',
+  title: 'Create New Article | Admin Center',
   description: 'Create, author, and directly publish new blog articles on Vidyarthiwala.',
 };
 

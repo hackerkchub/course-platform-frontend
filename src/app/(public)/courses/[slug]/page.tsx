@@ -7,8 +7,7 @@ import { CourseDetailPayload, CourseCard as CourseCardType } from '@/types/cours
 import { ApiResponse, PaginatedResponse } from '@/types/api';
 import { CourseDetailView } from '@/components/courses/course-detail-view';
 import { normalizeCourseCard } from '@/lib/courses/normalizer';
-import { resolveCoursePricing } from '@/lib/courses/pricing';
-import { getSiteUrl } from '@/lib/site-url';
+import { getSiteUrl, stripBrandTitleSuffix } from '@/lib/site-url';
 
 const siteUrl = getSiteUrl();
 
@@ -30,11 +29,13 @@ export async function generateMetadata({
     const course = res?.data as unknown as CourseDetailPayload;
     if (!course || !course.basic) {
       return {
-        title: 'Course Not Found | Vidyarthiwala',
+        title: 'Course Not Found',
       };
     }
 
-    const title = course.seo?.seo_title || `${course.basic.course_name} | Vidyarthiwala`;
+    const cleanSeoTitle = stripBrandTitleSuffix(course.seo?.seo_title);
+    const title = cleanSeoTitle || course.basic.course_name;
+    const fullSocialTitle = `${title} | Vidyarthiwala`;
     const description =
       course.seo?.seo_description ||
       course.basic.short_description ||
@@ -49,7 +50,7 @@ export async function generateMetadata({
         canonical,
       },
       openGraph: {
-        title,
+        title: fullSocialTitle,
         description,
         url: canonical,
         siteName: 'Vidyarthiwala',
@@ -65,14 +66,14 @@ export async function generateMetadata({
       },
       twitter: {
         card: 'summary_large_image',
-        title,
+        title: fullSocialTitle,
         description,
         images: [ogImage],
       },
     };
   } catch {
     return {
-      title: 'Vidyarthiwala — Engineering Courses & Cohorts',
+      title: 'Engineering Courses & Cohorts',
     };
   }
 }
@@ -125,8 +126,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     relatedCourses = [];
   }
 
-  // Structured Data (JSON-LD)
-  const resolvedPricing = resolveCoursePricing(course.pricing);
+  // Structured Data (JSON-LD — pricing/offers omitted intentionally while prices are hidden publicly)
   const reviewCount = Number(course.social_proof?.reviews_summary?.review_count || 0);
   const averageRating = Number(course.social_proof?.reviews_summary?.average_rating || 0);
 
@@ -135,25 +135,15 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     '@type': 'Course',
     name: course.basic.course_name,
     description: course.basic.short_description || course.basic.description,
+    url: `${siteUrl}/courses/${course.basic.slug}`,
     provider: {
       '@type': 'Organization',
       name: 'Vidyarthiwala',
       url: siteUrl,
     },
-    ...(resolvedPricing.status !== 'invalid' && resolvedPricing.effectivePrice !== null
-      ? {
-          offers: {
-            '@type': 'Offer',
-            price: resolvedPricing.isFree ? 0 : resolvedPricing.effectivePrice,
-            priceCurrency: resolvedPricing.currency || 'INR',
-            availability: 'https://schema.org/InStock',
-            url: `${siteUrl}/courses/${course.basic.slug}`,
-          },
-        }
-      : {}),
     hasCourseInstance: {
       '@type': 'CourseInstance',
-      courseMode: 'Online',
+      courseMode: course.basic.mode || 'Online',
       courseWorkload: `${course.basic.duration_hours} Hours`,
     },
   };
@@ -191,7 +181,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
               '@type': 'ListItem',
               position: 3,
               name: course.basic.category.name,
-              item: `${siteUrl}/courses?category=${course.basic.category.slug}`,
+              item: `${siteUrl}/categories/${course.basic.category.slug}`,
             },
             {
               '@type': 'ListItem',
@@ -216,11 +206,11 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
       {/* Inject JSON-LD Scripts */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd).replace(/</g, '\\u003c') }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
       />
 
       <CourseDetailView course={course} relatedCourses={relatedCourses} />

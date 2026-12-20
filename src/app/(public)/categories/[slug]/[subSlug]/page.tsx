@@ -8,6 +8,7 @@ import { Subcategory, CourseCard as CourseCardType } from '@/types/course';
 import { ApiResponse, PaginatedResponse } from '@/types/api';
 import { CourseCard } from '@/components/courses/course-card';
 import { Button } from '@/components/ui/button';
+import { getSiteUrl } from '@/lib/site-url';
 import { ChevronRight, ArrowRight } from 'lucide-react';
 
 interface SubcategoryPageProps {
@@ -17,21 +18,58 @@ interface SubcategoryPageProps {
   }>;
 }
 
+function unwrapSubcategory(data: unknown): { subcategory: Subcategory | null; courses?: CourseCardType[] } {
+  if (!data || typeof data !== 'object') return { subcategory: null };
+  const record = data as { subcategory?: Subcategory; courses?: CourseCardType[] } & Partial<Subcategory>;
+  if (record.subcategory && typeof record.subcategory === 'object') {
+    return { subcategory: record.subcategory, courses: record.courses };
+  }
+  return { subcategory: record.name ? (record as Subcategory) : null };
+}
+
 export async function generateMetadata({
   params,
 }: SubcategoryPageProps): Promise<Metadata> {
   const { slug, subSlug } = await params;
   try {
-    const res = await serverFetch<ApiResponse<Subcategory>>(
+    const res = await serverFetch<ApiResponse<Subcategory | { subcategory: Subcategory }>>(
       API_ENDPOINTS.subcategories.detail(slug, subSlug),
       { revalidate: 3600 }
     );
-    const sub = res?.data as unknown as Subcategory;
+    const { subcategory: sub } = unwrapSubcategory(res?.data);
     if (!sub) return { title: 'Subcategory Not Found' };
 
+    const siteUrl = getSiteUrl();
+    const title = `${sub.name} Courses & Cohorts`;
+    const socialTitle = `${title} | Vidyarthiwala`;
+    const description = sub.description || `Master ${sub.name} with live practitioner-led cohorts.`;
+    const canonical = `${siteUrl}/categories/${slug}/${subSlug}`;
+
     return {
-      title: `${sub.name} Courses & Cohorts | Vidyarthiwala`,
-      description: sub.description || `Master ${sub.name} with live practitioner-led cohorts.`,
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: {
+        title: socialTitle,
+        description,
+        url: canonical,
+        siteName: 'Vidyarthiwala',
+        type: 'website',
+        images: [
+          {
+            url: `${siteUrl}/brand/vidyarthiwala-og.png`,
+            width: 1200,
+            height: 630,
+            alt: sub.name,
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: socialTitle,
+        description,
+        images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
+      },
     };
   } catch {
     return { title: 'Specialized Courses' };
@@ -56,9 +94,12 @@ export default async function SubcategoryPage({ params }: SubcategoryPageProps) 
       ),
     ]);
 
-    subcategory = (subRes?.data as unknown as Subcategory) || null;
+    const unwrapped = unwrapSubcategory(subRes?.data);
+    subcategory = unwrapped.subcategory;
     const raw = coursesRes?.data;
-    courses = Array.isArray(raw) ? raw : ((raw as unknown as { data?: CourseCardType[] })?.data || []);
+    courses = Array.isArray(raw)
+      ? raw
+      : ((raw as unknown as { data?: CourseCardType[] })?.data || unwrapped.courses || []);
   } catch (err: unknown) {
     const status = (err as { status?: number })?.status;
     if (status === 404) {
@@ -71,8 +112,24 @@ export default async function SubcategoryPage({ params }: SubcategoryPageProps) 
     notFound();
   }
 
+  const siteUrl = getSiteUrl();
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Categories', item: `${siteUrl}/categories` },
+      { '@type': 'ListItem', position: 3, name: slug.replace(/-/g, ' '), item: `${siteUrl}/categories/${slug}` },
+      { '@type': 'ListItem', position: 4, name: subcategory.name, item: `${siteUrl}/categories/${slug}/${subSlug}` },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
+      />
       {/* Subcategory Header */}
       <div className="bg-gradient-to-b from-blue-50/80 via-white to-transparent dark:from-blue-950/20 dark:via-slate-900 dark:to-transparent border-b border-slate-200/80 dark:border-slate-800 py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

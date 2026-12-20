@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/terms`;
 
   return {
-    title: 'Terms of Service | Vidyarthiwala',
+    title: 'Terms of Service',
     description:
       'Review the terms, student code of conduct, and acceptable use guidelines governing Vidyarthiwala cohorts, operated by Softmaxs Solution LLP.',
     alternates: {
@@ -34,7 +34,16 @@ export async function generateMetadata(): Promise<Metadata> {
       description:
         'Official Terms of Service outlining account obligations, learning access, intellectual property, and community guidelines.',
       url: canonicalUrl,
+      siteName: 'Vidyarthiwala',
       type: 'website',
+      images: [{ url: `${siteUrl}/brand/vidyarthiwala-og.png`, width: 1200, height: 630, alt: 'Vidyarthiwala Terms of Service' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Terms of Service | Vidyarthiwala',
+      description:
+        'Review the terms, student code of conduct, and acceptable use guidelines governing Vidyarthiwala cohorts, operated by Softmaxs Solution LLP.',
+      images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
     },
   };
 }

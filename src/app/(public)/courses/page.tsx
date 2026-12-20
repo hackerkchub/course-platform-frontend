@@ -35,7 +35,7 @@ import {
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: 'Find the Skills That Move You Forward | Vidyarthiwala Courses',
+  title: 'Courses — Find the Skills That Move You Forward',
   description:
     'Explore learning programs designed to help you strengthen your technical skills, build practical experience and move towards your goals.',
   alternates: {
@@ -48,6 +48,21 @@ export const metadata: Metadata = {
     url: `${siteUrl}/courses`,
     siteName: 'Vidyarthiwala',
     type: 'website',
+    images: [
+      {
+        url: `${siteUrl}/brand/vidyarthiwala-og.png`,
+        width: 1200,
+        height: 630,
+        alt: 'Vidyarthiwala Courses',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Find the Skills That Move You Forward | Vidyarthiwala Courses',
+    description:
+      'Explore learning programs designed to help you strengthen your technical skills, build practical experience and move towards your goals.',
+    images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
   },
 };
 
@@ -184,11 +199,11 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
       {/* Schema.org Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdData).replace(/</g, '\\u003c') }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
       />
 
       {/* 1. COURSES HERO SECTION */}

@@ -121,13 +121,27 @@ export default async function InstructorDetailPage({ params }: InstructorDetailP
   };
 
   const serializedJsonLd = JSON.stringify(personJsonLd).replace(/</g, '\\u003c');
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Faculty', item: `${siteUrl}/instructors` },
+      { '@type': 'ListItem', position: 3, name: instructor.name, item: `${siteUrl}/instructors/${instructor.id}` },
+    ],
+  };
+  const serializedBreadcrumbJsonLd = JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c');
 
   return (
     <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 pb-20">
-      {/* Schema.org Person JSON-LD */}
+      {/* Schema.org Person & BreadcrumbList JSON-LD */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializedJsonLd }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializedBreadcrumbJsonLd }}
       />
       {/* Breadcrumbs Banner */}
       <div className="bg-slate-900 text-white border-b border-slate-800 py-12 md:py-16">

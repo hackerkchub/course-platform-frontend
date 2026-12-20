@@ -1,0 +1,17 @@
+# Vidyarthiwala
+> Vidyarthiwala (Seekho. Badho.) is a structured technology education and cohort-based learning platform.
+
+## Primary Public Sections
+- [Homepage](https://vidyarthiwala.live/): Platform overview, featured programs, learning methodology, and FAQs.
+- [All Courses](https://vidyarthiwala.live/courses): Complete public course catalog across engineering tracks.
+- [Course Categories](https://vidyarthiwala.live/categories): Structured curriculum tracks and specializations.
+- [Faculty & Mentors](https://vidyarthiwala.live/instructors): Profiles of industry practitioners and instructors.
+- [Engineering Blog](https://vidyarthiwala.live/blog): Technical guides, architecture articles, and career roadmaps.
+- [About Vidyarthiwala](https://vidyarthiwala.live/about): Educational mission and platform background.
+- [Why Choose Us](https://vidyarthiwala.live/why-choose-us): Curriculum approach and project-based learning model.
+- [FAQ](https://vidyarthiwala.live/faq): Common learner questions on cohorts, certificates, and support.
+- [Contact & Admissions](https://vidyarthiwala.live/contact): Program guidance, admissions, and technical support inquiries.
+
+## Usage Notes
+- Private portals (`/student/`, `/instructor/`, `/counsellor/`, `/admin/`, `/login`, `/api/`) are restricted and not public knowledge sources.
+- Course fee and admissions consultation details are handled directly through Vidyarthiwala admissions and counselling channels.

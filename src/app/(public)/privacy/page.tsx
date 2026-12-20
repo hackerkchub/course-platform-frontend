@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/privacy`;
 
   return {
-    title: 'Privacy Policy | Vidyarthiwala',
+    title: 'Privacy Policy',
     description:
       'Learn how Vidyarthiwala (Softmaxs Solution LLP) collects, manages, and protects your account details, learning progress, and platform data.',
     alternates: {
@@ -34,7 +34,16 @@ export async function generateMetadata(): Promise<Metadata> {
       description:
         'Official Privacy Policy explaining our verified authentication, data protection, course progress tracking, and session handling practices.',
       url: canonicalUrl,
+      siteName: 'Vidyarthiwala',
       type: 'website',
+      images: [{ url: `${siteUrl}/brand/vidyarthiwala-og.png`, width: 1200, height: 630, alt: 'Vidyarthiwala Privacy Policy' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Privacy Policy | Vidyarthiwala',
+      description:
+        'Learn how Vidyarthiwala (Softmaxs Solution LLP) collects, manages, and protects your account details, learning progress, and platform data.',
+      images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
     },
   };
 }

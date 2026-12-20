@@ -6,12 +6,31 @@ import { getSiteUrl } from '@/lib/site-url';
 
 export function generateMetadata(): Metadata {
   const siteUrl = getSiteUrl();
+  const canonicalUrl = `${siteUrl}/refund-policy`;
+  const title = 'Refund Policy';
+  const socialTitle = 'Refund Policy | Vidyarthiwala';
+  const description =
+    'Transparent course enrollment refund eligibility, cohort cancellation terms, and request process for Vidyarthiwala programs.';
+
   return {
-    title: 'Refund Policy — Vidyarthiwala',
-    description:
-      'Transparent course enrollment refund eligibility, cohort cancellation terms, and request process for Vidyarthiwala programs.',
+    title,
+    description,
     alternates: {
-      canonical: `${siteUrl}/refund-policy`,
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: socialTitle,
+      description,
+      url: canonicalUrl,
+      siteName: 'Vidyarthiwala',
+      type: 'website',
+      images: [{ url: `${siteUrl}/brand/vidyarthiwala-og.png`, width: 1200, height: 630, alt: 'Vidyarthiwala Refund Policy' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: socialTitle,
+      description,
+      images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
     },
   };
 }
@@ -46,9 +65,10 @@ export default function RefundPolicyPage() {
             <span>Clear Evaluation Before Enrolling</span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Every Vidyarthiwala program clearly publishes syllabus outlines, prerequisites, instructor credentials, and
-            pricing details prior to enrollment. Eligible courses also provide demo class requests so learners can
-            review curriculum alignment before committing.
+            Every Vidyarthiwala program clearly outlines syllabus modules, prerequisites, instructor credentials,
+            and enrollment terms prior to registration (with applicable fee details communicated transparently by our
+            admissions counseling team). Eligible courses also provide demo class requests so learners can review
+            curriculum alignment before committing.
           </p>
         </Card>
 

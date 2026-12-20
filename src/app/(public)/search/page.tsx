@@ -7,6 +7,7 @@ import { CourseCard as CourseCardType, Category, Subcategory } from '@/types/cou
 import { ApiResponse } from '@/types/api';
 import { CourseCard } from '@/components/courses/course-card';
 import { normalizeCourseCard } from '@/lib/courses/normalizer';
+import { getSiteUrl } from '@/lib/site-url';
 import { Button } from '@/components/ui/button';
 import { Search, Sparkles, Layers, BookOpen } from 'lucide-react';
 
@@ -20,9 +21,17 @@ export async function generateMetadata({
   searchParams,
 }: SearchPageProps): Promise<Metadata> {
   const { q } = await searchParams;
+  const siteUrl = getSiteUrl();
   return {
-    title: q ? `Search Results for "${q}" | Vidyarthiwala` : 'Search Courses & Topics',
+    title: q ? `Search Results for "${q}"` : 'Search Courses & Topics',
     description: 'Find online live cohorts, modules, and instructors.',
+    alternates: {
+      canonical: `${siteUrl}/search`,
+    },
+    robots: {
+      index: false,
+      follow: true,
+    },
   };
 }
 

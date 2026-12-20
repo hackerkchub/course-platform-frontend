@@ -10,7 +10,7 @@ import apiClient from '@/lib/api/client';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { normalizeUserProfile } from '@/lib/auth/normalize';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardDescription, CardContent } from '@/components/ui/card';
 import { BrandLogo } from '@/components/brand/brand-logo';
 import { BRAND_CONFIG } from '@/config/brand';
 import { ShieldCheck, AlertCircle, Loader2, AlertTriangle } from 'lucide-react';
@@ -322,7 +322,9 @@ function LoginForm() {
           <div className="mx-auto flex justify-center mb-1">
             <BrandLogo variant="full" />
           </div>
-          <CardTitle className="text-2xl font-bold">Sign In to {BRAND_CONFIG.name}</CardTitle>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Sign In to {BRAND_CONFIG.name}
+          </h1>
           <CardDescription>
             {BRAND_CONFIG.tagline} Access your courses, live cohorts, and verified certificates.
           </CardDescription>

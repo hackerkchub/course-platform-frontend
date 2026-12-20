@@ -21,7 +21,7 @@ import {
   selfEnrollFreeCourse,
 } from '@/lib/api/student';
 import type { WishlistCourse } from '@/types/student';
-import { formatCurrency, getErrorMessage } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils';
 import { resolveCoursePricing } from '@/lib/courses/pricing';
 import { useWishlist } from '@/providers/wishlist-provider';
 import {
@@ -261,33 +261,6 @@ export default function StudentWishlistPage() {
                         <BookOpen className="w-12 h-12 opacity-80" />
                       </div>
                     )}
-
-                    {/* Price or Free Badge */}
-                    {(() => {
-                      const pricing = resolveCoursePricing(item);
-                      return (
-                        <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                          {pricing.isFree ? (
-                            <Badge variant="success" className="font-bold">
-                              Free Course
-                            </Badge>
-                          ) : pricing.status === 'invalid' || pricing.effectivePrice === null ? (
-                            <Badge variant="warning" className="font-bold">
-                              Price Unavailable
-                            </Badge>
-                          ) : (
-                            <Badge variant="primary" className="font-bold">
-                              {formatCurrency(pricing.effectivePrice, pricing.currency)}
-                              {pricing.hasOffer && pricing.originalPrice !== null && (
-                                <span className="ml-1.5 line-through opacity-75 text-[10px]">
-                                  {formatCurrency(pricing.originalPrice, pricing.currency)}
-                                </span>
-                              )}
-                            </Badge>
-                          )}
-                        </div>
-                      );
-                    })()}
                   </div>
 
                   {/* Course Details Content */}
@@ -349,7 +322,7 @@ export default function StudentWishlistPage() {
                       className="text-xs font-semibold h-8"
                     >
                       <Sparkles className="w-3.5 h-3.5 mr-1" />
-                      Enroll Free
+                      Enroll Now
                     </Button>
                   ) : (
                     <Link href={courseUrl}>

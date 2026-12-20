@@ -7,6 +7,7 @@ import { InstructorProfile } from '@/types/course';
 import { ApiResponse } from '@/types/api';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { getSiteUrl } from '@/lib/site-url';
 import {
   GraduationCap,
   Sparkles,
@@ -16,10 +17,38 @@ import {
 } from 'lucide-react';
 import { LinkedinIcon, TwitterIcon, GithubIcon } from '@/components/ui/social-icons';
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  title: 'Faculty & Industry Mentors | Vidyarthiwala',
+  title: 'Faculty & Industry Mentors',
   description:
     'Meet the seasoned engineers, architects, and industry practitioners leading our live interactive cohorts.',
+  alternates: {
+    canonical: `${siteUrl}/instructors`,
+  },
+  openGraph: {
+    title: 'Faculty & Industry Mentors | Vidyarthiwala',
+    description:
+      'Meet the seasoned engineers, architects, and industry practitioners leading our live interactive cohorts.',
+    url: `${siteUrl}/instructors`,
+    siteName: 'Vidyarthiwala',
+    type: 'website',
+    images: [
+      {
+        url: `${siteUrl}/brand/vidyarthiwala-og.png`,
+        width: 1200,
+        height: 630,
+        alt: 'Vidyarthiwala Faculty & Mentors',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Faculty & Industry Mentors | Vidyarthiwala',
+    description:
+      'Meet the seasoned engineers, architects, and industry practitioners leading our live interactive cohorts.',
+    images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
+  },
 };
 
 export default async function InstructorsPage() {
@@ -35,8 +64,21 @@ export default async function InstructorsPage() {
     instructors = [];
   }
 
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Faculty', item: `${siteUrl}/instructors` },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
+      />
       {/* Header Banner */}
       <section className="bg-gradient-to-b from-blue-50/80 via-white to-transparent dark:from-blue-950/20 dark:via-slate-900 dark:to-transparent border-b border-slate-200/80 dark:border-slate-800 py-12 md:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">

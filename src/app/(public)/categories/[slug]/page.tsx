@@ -8,6 +8,7 @@ import { Category, Subcategory, CourseCard as CourseCardType } from '@/types/cou
 import { ApiResponse, PaginatedResponse } from '@/types/api';
 import { CourseCard } from '@/components/courses/course-card';
 import { Button } from '@/components/ui/button';
+import { getSiteUrl } from '@/lib/site-url';
 import { ChevronRight, Sparkles, Layers, ArrowRight } from 'lucide-react';
 
 interface CategoryPageProps {
@@ -16,23 +17,60 @@ interface CategoryPageProps {
   }>;
 }
 
+function unwrapCategory(data: unknown): { category: Category | null; subcategories?: Subcategory[] } {
+  if (!data || typeof data !== 'object') return { category: null };
+  const record = data as { category?: Category; subcategories?: Subcategory[] } & Partial<Category>;
+  if (record.category && typeof record.category === 'object') {
+    return { category: record.category, subcategories: record.subcategories };
+  }
+  return { category: record.name ? (record as Category) : null };
+}
+
 export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const res = await serverFetch<ApiResponse<Category>>(
+    const res = await serverFetch<ApiResponse<Category | { category: Category }>>(
       API_ENDPOINTS.categories.bySlug(slug),
       { revalidate: 3600 }
     );
-    const category = res?.data as unknown as Category;
+    const { category } = unwrapCategory(res?.data);
     if (!category) return { title: 'Category Not Found' };
 
+    const siteUrl = getSiteUrl();
+    const title = `${category.name} Courses & Cohorts`;
+    const socialTitle = `${title} | Vidyarthiwala`;
+    const description =
+      category.description ||
+      `Explore industry-grade live courses and cohorts in ${category.name}.`;
+    const canonical = `${siteUrl}/categories/${slug}`;
+
     return {
-      title: `${category.name} Courses & Cohorts | Vidyarthiwala`,
-      description:
-        category.description ||
-        `Explore industry-grade live courses and cohorts in ${category.name}.`,
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: {
+        title: socialTitle,
+        description,
+        url: canonical,
+        siteName: 'Vidyarthiwala',
+        type: 'website',
+        images: [
+          {
+            url: `${siteUrl}/brand/vidyarthiwala-og.png`,
+            width: 1200,
+            height: 630,
+            alt: category.name,
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: socialTitle,
+        description,
+        images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
+      },
     };
   } catch {
     return { title: 'Category Courses' };
@@ -62,8 +100,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       ),
     ]);
 
-    category = (catRes?.data as unknown as Category) || null;
-    subcategories = (subRes?.data as unknown as Subcategory[]) || [];
+    const unwrapped = unwrapCategory(catRes?.data);
+    category = unwrapped.category;
+    const rawSubs = subRes?.data;
+    subcategories = Array.isArray(rawSubs) && rawSubs.length > 0 ? rawSubs : (unwrapped.subcategories || []);
     const raw = coursesRes?.data;
     courses = Array.isArray(raw) ? raw : ((raw as unknown as { data?: CourseCardType[] })?.data || []);
   } catch (err: unknown) {
@@ -78,8 +118,23 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     notFound();
   }
 
+  const siteUrl = getSiteUrl();
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Categories', item: `${siteUrl}/categories` },
+      { '@type': 'ListItem', position: 3, name: category.name, item: `${siteUrl}/categories/${slug}` },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
+      />
       {/* Category Header */}
       <div className="bg-gradient-to-b from-blue-50/80 via-white to-transparent dark:from-blue-950/20 dark:via-slate-900 dark:to-transparent border-b border-slate-200/80 dark:border-slate-800 py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

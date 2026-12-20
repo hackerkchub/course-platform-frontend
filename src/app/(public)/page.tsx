@@ -5,6 +5,7 @@ import { serverFetch } from '@/lib/api/server';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { getServerHomepage } from '@/lib/api/homepage.server';
 import { getSiteUrl } from '@/lib/site-url';
+import { BRAND_CONFIG } from '@/config/brand';
 import { Button } from '@/components/ui/button';
 import { HomepageSectionRenderer } from '@/components/home/homepage-section-renderer';
 import { FaqAccordion } from '@/components/home/faq-accordion';
@@ -30,17 +31,19 @@ export async function generateMetadata(): Promise<Metadata> {
   const homepage = await getServerHomepage();
   const seo = homepage.settings.seo;
 
-  const title = seo.meta_title || 'Vidyarthiwala — Seekho. Badho. | Modern Technology Education';
+  const rawTitle = seo.meta_title?.trim() || BRAND_CONFIG.metaTitleDefault;
   const description =
     seo.meta_description ||
     'Learn in-demand technology skills, build real-world projects and prepare yourself for the opportunities of tomorrow with Vidyarthiwala.';
   const canonical = seo.canonical_url || siteUrl;
-  const ogTitle = seo.og_title || title;
+  const ogTitle = seo.og_title || rawTitle;
   const ogDescription = seo.og_description || description;
   const ogImage = seo.og_image_url || '/brand/vidyarthiwala-og.png';
 
   return {
-    title,
+    title: {
+      absolute: rawTitle,
+    },
     description,
     alternates: {
       canonical,

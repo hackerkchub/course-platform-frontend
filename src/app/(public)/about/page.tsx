@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/about`;
 
   return {
-    title: 'About Vidyarthiwala — Learn With Purpose. Build With Confidence.',
+    title: 'About Us — Learn With Purpose. Build With Confidence.',
     description:
       'Vidyarthiwala is a learning platform developed under Softmaxs Solution LLP, focused on helping individuals build practical skills and deep technical knowledge through structured education.',
     alternates: {
