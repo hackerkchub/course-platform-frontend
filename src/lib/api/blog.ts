@@ -31,6 +31,7 @@ export async function getServerPublicBlogs(params: BlogListParams = {}): Promise
 
   try {
     const res = await serverFetch<PaginatedResponse<BlogPost>>(endpoint, {
+      publicCache: true,
       revalidate: 60, // Revalidate every minute
     });
     const raw = res?.data;
@@ -66,6 +67,7 @@ export async function getServerPublicBlogs(params: BlogListParams = {}): Promise
 export async function getServerPublicFeaturedBlogs(): Promise<BlogPost[]> {
   try {
     const res = await serverFetch<ApiResponse<BlogPost[]>>(API_ENDPOINTS.blogs.featured, {
+      publicCache: true,
       revalidate: 300,
     });
     const raw = res?.data;
@@ -83,6 +85,7 @@ export async function getServerPublicFeaturedBlogs(): Promise<BlogPost[]> {
 export async function getServerPublicBlogBySlug(slug: string): Promise<BlogPost | null> {
   try {
     const res = await serverFetch<ApiResponse<BlogPost>>(API_ENDPOINTS.blogs.bySlug(slug), {
+      publicCache: true,
       revalidate: 60,
     });
     const raw = res?.data;
@@ -102,6 +105,7 @@ export async function getServerPublicBlogBySlug(slug: string): Promise<BlogPost 
 export async function getServerPublicCategories(): Promise<BlogCategory[]> {
   try {
     const res = await serverFetch<ApiResponse<BlogCategory[]>>(API_ENDPOINTS.blogs.categories, {
+      publicCache: true,
       revalidate: 3600,
     });
     const raw = res?.data;
@@ -119,6 +123,7 @@ export async function getServerPublicCategories(): Promise<BlogCategory[]> {
 export async function getServerPublicTags(): Promise<BlogTag[]> {
   try {
     const res = await serverFetch<ApiResponse<BlogTag[]>>(API_ENDPOINTS.blogs.tags, {
+      publicCache: true,
       revalidate: 3600,
     });
     const raw = res?.data;
@@ -136,6 +141,7 @@ export async function getServerPublicTags(): Promise<BlogTag[]> {
 export async function getServerRelatedBlogs(slug: string): Promise<BlogPost[]> {
   try {
     const res = await serverFetch<ApiResponse<BlogPost[]>>(API_ENDPOINTS.blogs.related(slug), {
+      publicCache: true,
       revalidate: 300,
     });
     const raw = res?.data;

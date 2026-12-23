@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { serverFetch } from '@/lib/api/server';
-import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { getServerHomepage } from '@/lib/api/homepage.server';
+import {
+  getServerHomepageCourses,
+  getServerHomepageDiscovery,
+} from '@/lib/api/public-catalog.server';
 import { getSiteUrl } from '@/lib/site-url';
 import { BRAND_CONFIG } from '@/config/brand';
 import { Button } from '@/components/ui/button';
 import { HomepageSectionRenderer } from '@/components/home/homepage-section-renderer';
 import { FaqAccordion } from '@/components/home/faq-accordion';
 import type { CourseCard as CourseCardType } from '@/types/course';
-import type { PaginatedResponse } from '@/types/api';
 import {
   Search,
   Sparkles,
@@ -24,7 +25,7 @@ import {
   Award,
 } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getSiteUrl();
@@ -65,34 +66,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-interface DiscoveryFeedData {
-  recommended_for_you?: CourseCardType[];
-}
-
 export default async function HomePage() {
   const siteUrl = getSiteUrl();
 
-  const [homepage, fallbackCoursesRes, discoveryRes] = await Promise.all([
+  const [homepage, fallbackCourses, recommendedPrograms] = await Promise.all([
     getServerHomepage(),
-    serverFetch<PaginatedResponse<CourseCardType>>(`${API_ENDPOINTS.courses.list}?limit=9`, {
-      cache: 'no-store',
-    }).catch(() => null),
-    serverFetch<DiscoveryFeedData>(
-      '/api/discovery?featuredLimit=6&recommendedLimit=4',
-      { cache: 'no-store' }
-    ).catch(() => null),
+    getServerHomepageCourses(),
+    getServerHomepageDiscovery(),
   ]);
 
-  const fallbackCoursesRaw = fallbackCoursesRes?.data;
   const featuredCourses: CourseCardType[] =
     homepage.popular_courses && homepage.popular_courses.length > 0
       ? homepage.popular_courses
-      : Array.isArray(fallbackCoursesRaw)
-        ? fallbackCoursesRaw
-        : (fallbackCoursesRaw as { data?: CourseCardType[] } | undefined)?.data || [];
-
-  const recommendedPrograms: CourseCardType[] =
-    discoveryRes?.data?.recommended_for_you || [];
+      : fallbackCourses;
 
   const mergedHomepage = {
     ...homepage,

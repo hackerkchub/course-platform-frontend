@@ -92,7 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const coursesRes = await serverFetch<PaginatedResponse<CourseCard>>(
       `${API_ENDPOINTS.courses.list}?limit=100`,
-      { revalidate: 3600 }
+      { publicCache: true, revalidate: 3600 }
     );
     const raw = coursesRes?.data;
     const courses = Array.isArray(raw) ? raw : ((raw as unknown as { data?: CourseCard[] })?.data || []);
@@ -111,7 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const catRes = await serverFetch<ApiResponse<HomepageCategory[]>>(
       `${API_ENDPOINTS.categories.list}?include=subcategories`,
-      { revalidate: 86400 }
+      { publicCache: true, revalidate: 86400 }
     );
     const categories = (catRes?.data as unknown as HomepageCategory[]) || [];
     if (Array.isArray(categories)) {
@@ -144,7 +144,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const insRes = await serverFetch<ApiResponse<InstructorProfile[]>>(
       API_ENDPOINTS.instructors.list,
-      { revalidate: 86400 }
+      { publicCache: true, revalidate: 86400 }
     );
     const instructors = (insRes?.data as unknown as InstructorProfile[]) || [];
     if (Array.isArray(instructors)) {
@@ -163,7 +163,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const blogsRes = await serverFetch<PaginatedResponse<BlogPost>>(
       `${API_ENDPOINTS.blogs.list}?limit=100`,
-      { revalidate: 3600 }
+      { publicCache: true, revalidate: 3600 }
     );
     const raw = blogsRes?.data;
     const blogs = Array.isArray(raw)

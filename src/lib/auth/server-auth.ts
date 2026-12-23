@@ -9,6 +9,18 @@ export { normalizeUserProfile };
 const backendUrl = getServerBackendUrl();
 
 /**
+ * Lightweight check for presence of auth session cookies without performing an API roundtrip.
+ */
+export async function hasServerAuthCookies(): Promise<boolean> {
+  try {
+    const cookieStore = await cookies();
+    return cookieStore.has('access_token') || cookieStore.has('refresh_token');
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Authoritative Server-Side Session Verification
  * Forwards HTTP-only cookies to backend GET /api/auth/me
  */

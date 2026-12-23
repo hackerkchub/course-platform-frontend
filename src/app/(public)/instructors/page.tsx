@@ -1,10 +1,10 @@
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { serverFetch } from '@/lib/api/server';
-import { API_ENDPOINTS } from '@/lib/api/endpoints';
+import {
+  getServerInstructorsList,
+} from '@/lib/api/public-catalog.server';
 import { InstructorProfile } from '@/types/course';
-import { ApiResponse } from '@/types/api';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { getSiteUrl } from '@/lib/site-url';
@@ -52,17 +52,7 @@ export const metadata: Metadata = {
 };
 
 export default async function InstructorsPage() {
-  let instructors: InstructorProfile[] = [];
-
-  try {
-    const res = await serverFetch<ApiResponse<InstructorProfile[]>>(
-      API_ENDPOINTS.instructors.list,
-      { revalidate: 3600 }
-    );
-    instructors = (res?.data as unknown as InstructorProfile[]) || [];
-  } catch {
-    instructors = [];
-  }
+  const instructors: InstructorProfile[] = await getServerInstructorsList();
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',

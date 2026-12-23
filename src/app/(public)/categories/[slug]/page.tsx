@@ -2,10 +2,12 @@ import React from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { serverFetch } from '@/lib/api/server';
-import { API_ENDPOINTS } from '@/lib/api/endpoints';
+import {
+  getServerCategoryBySlug,
+  getServerSubcategoriesByCategorySlug,
+  getServerCategoryCourses,
+} from '@/lib/api/public-catalog.server';
 import { Category, Subcategory, CourseCard as CourseCardType } from '@/types/course';
-import { ApiResponse, PaginatedResponse } from '@/types/api';
 import { CourseCard } from '@/components/courses/course-card';
 import { Button } from '@/components/ui/button';
 import { getSiteUrl } from '@/lib/site-url';
@@ -17,25 +19,12 @@ interface CategoryPageProps {
   }>;
 }
 
-function unwrapCategory(data: unknown): { category: Category | null; subcategories?: Subcategory[] } {
-  if (!data || typeof data !== 'object') return { category: null };
-  const record = data as { category?: Category; subcategories?: Subcategory[] } & Partial<Category>;
-  if (record.category && typeof record.category === 'object') {
-    return { category: record.category, subcategories: record.subcategories };
-  }
-  return { category: record.name ? (record as Category) : null };
-}
-
 export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const res = await serverFetch<ApiResponse<Category | { category: Category }>>(
-      API_ENDPOINTS.categories.bySlug(slug),
-      { revalidate: 3600 }
-    );
-    const { category } = unwrapCategory(res?.data);
+    const { category } = await getServerCategoryBySlug(slug);
     if (!category) return { title: 'Category Not Found' };
 
     const siteUrl = getSiteUrl();
@@ -85,27 +74,15 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   let courses: CourseCardType[] = [];
 
   try {
-    const [catRes, subRes, coursesRes] = await Promise.all([
-      serverFetch<ApiResponse<Category>>(
-        API_ENDPOINTS.categories.bySlug(slug),
-        { revalidate: 3600 }
-      ),
-      serverFetch<ApiResponse<Subcategory[]>>(
-        API_ENDPOINTS.subcategories.byCategorySlug(slug),
-        { revalidate: 3600 }
-      ),
-      serverFetch<PaginatedResponse<CourseCardType>>(
-        `${API_ENDPOINTS.courses.list}?category=${slug}&limit=24`,
-        { cache: 'no-store' }
-      ),
+    const [unwrapped, rawSubs, fetchedCourses] = await Promise.all([
+      getServerCategoryBySlug(slug),
+      getServerSubcategoriesByCategorySlug(slug),
+      getServerCategoryCourses(slug, 24),
     ]);
 
-    const unwrapped = unwrapCategory(catRes?.data);
     category = unwrapped.category;
-    const rawSubs = subRes?.data;
     subcategories = Array.isArray(rawSubs) && rawSubs.length > 0 ? rawSubs : (unwrapped.subcategories || []);
-    const raw = coursesRes?.data;
-    courses = Array.isArray(raw) ? raw : ((raw as unknown as { data?: CourseCardType[] })?.data || []);
+    courses = fetchedCourses;
   } catch (err: unknown) {
     const status = (err as { status?: number })?.status;
     if (status === 404) {

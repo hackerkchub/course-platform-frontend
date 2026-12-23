@@ -2,10 +2,11 @@ import React from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { serverFetch } from '@/lib/api/server';
-import { API_ENDPOINTS } from '@/lib/api/endpoints';
+import {
+  getServerInstructorById,
+  getServerInstructorCourses,
+} from '@/lib/api/public-catalog.server';
 import { InstructorProfile, CourseCard as CourseCardType } from '@/types/course';
-import { ApiResponse, PaginatedResponse } from '@/types/api';
 import { CourseCard } from '@/components/courses/course-card';
 import { getSiteUrl } from '@/lib/site-url';
 import {
@@ -27,11 +28,7 @@ export async function generateMetadata({
   const { id } = await params;
   const siteUrl = getSiteUrl();
   try {
-    const res = await serverFetch<ApiResponse<InstructorProfile>>(
-      API_ENDPOINTS.instructors.byId(Number(id)),
-      { revalidate: 3600 }
-    );
-    const instructor = res?.data as unknown as InstructorProfile;
+    const instructor = await getServerInstructorById(Number(id));
     if (!instructor) return { title: 'Instructor Not Found' };
 
     const title = `${instructor.name} | Faculty & Mentor Profile`;
@@ -73,20 +70,13 @@ export default async function InstructorDetailPage({ params }: InstructorDetailP
   let courses: CourseCardType[] = [];
 
   try {
-    const [insRes, coursesRes] = await Promise.all([
-      serverFetch<ApiResponse<InstructorProfile>>(
-        API_ENDPOINTS.instructors.byId(instructorId),
-        { revalidate: 3600 }
-      ),
-      serverFetch<PaginatedResponse<CourseCardType>>(
-        `${API_ENDPOINTS.courses.list}?instructor_id=${instructorId}&limit=12`,
-        { cache: 'no-store' }
-      ),
+    const [fetchedInstructor, fetchedCourses] = await Promise.all([
+      getServerInstructorById(instructorId),
+      getServerInstructorCourses(instructorId, 12),
     ]);
 
-    instructor = (insRes?.data as unknown as InstructorProfile) || null;
-    const raw = coursesRes?.data;
-    courses = Array.isArray(raw) ? raw : ((raw as unknown as { data?: CourseCardType[] })?.data || []);
+    instructor = fetchedInstructor;
+    courses = fetchedCourses;
   } catch (err: unknown) {
     const status = (err as { status?: number })?.status;
     if (status === 404) {

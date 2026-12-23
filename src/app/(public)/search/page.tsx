@@ -55,7 +55,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     try {
       const res = await serverFetch<ApiResponse<SearchCatalogResult>>(
         `${API_ENDPOINTS.courses.search}?q=${encodeURIComponent(query)}&limit=20`,
-        { cache: 'no-store' }
+        { publicCache: true, revalidate: 30 }
       );
       if (res?.data) {
         const raw = res.data as unknown as SearchCatalogResult;

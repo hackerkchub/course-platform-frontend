@@ -1,6 +1,9 @@
 import { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
 
+// Render dynamically at request time so standalone deployments never serve a stale prerendered robots.txt.body cache
+export const dynamic = 'force-dynamic';
+
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
   const publicAllow = [

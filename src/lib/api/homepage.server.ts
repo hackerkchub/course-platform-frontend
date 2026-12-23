@@ -1,13 +1,14 @@
+import { cache } from 'react';
 import { serverFetch } from './server';
 import { API_ENDPOINTS } from './endpoints';
 import { DEFAULT_HOMEPAGE_PAYLOAD } from './homepage';
 import type { PublicHomepagePayload } from '@/types/homepage';
 
-export async function getServerHomepage(): Promise<PublicHomepagePayload> {
+export const getServerHomepage = cache(async (): Promise<PublicHomepagePayload> => {
   try {
     const res = await serverFetch<PublicHomepagePayload>(
       API_ENDPOINTS.homepage.public,
-      { cache: 'no-store' }
+      { publicCache: true, revalidate: 60, tags: ['homepage'] }
     );
     if (res?.data) {
       return {
@@ -40,8 +41,8 @@ export async function getServerHomepage(): Promise<PublicHomepagePayload> {
       };
     }
   } catch {
-    // Fall back safely to neutral defaults + live catalog endpoints
+    // Fall back safely to cached defaults if backend is unreachable on cold start
   }
 
   return DEFAULT_HOMEPAGE_PAYLOAD;
-}
+});

@@ -1,10 +1,11 @@
 import React, { Suspense } from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { serverFetch } from '@/lib/api/server';
-import { API_ENDPOINTS } from '@/lib/api/endpoints';
+import {
+  getServerCoursesCatalog,
+  getServerCategoriesList,
+} from '@/lib/api/public-catalog.server';
 import { CourseCard as CourseCardType, Category } from '@/types/course';
-import { PaginatedResponse, ApiResponse } from '@/types/api';
 import { CourseCard } from '@/components/courses/course-card';
 import { CourseFilters } from '@/components/courses/course-filters';
 import { MobileFilterDrawer } from '@/components/courses/mobile-filter-drawer';
@@ -101,41 +102,15 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
     queryParts.set('min_price', '1');
   }
 
-  // Fetch courses and categories in parallel
-  let courses: CourseCardType[] = [];
-  let totalCourses = 0;
-  let totalPages = 1;
-  let categories: Category[] = [];
-
-  try {
-    const [coursesRes, catRes] = await Promise.all([
-      serverFetch<PaginatedResponse<CourseCardType>>(
-        `${API_ENDPOINTS.courses.list}?${queryParts.toString()}`,
-        { cache: 'no-store' }
-      ),
-      serverFetch<ApiResponse<Category[]>>(
-        API_ENDPOINTS.categories.list,
-        { revalidate: 3600 }
-      ),
-    ]);
-
-    const rawCourses = coursesRes?.data;
-    courses = Array.isArray(rawCourses)
-      ? rawCourses
-      : ((rawCourses as unknown as { data?: CourseCardType[] })?.data || []);
-    totalCourses = coursesRes?.pagination?.total ?? courses.length;
-    totalPages =
-      coursesRes?.pagination?.total_pages ??
-      coursesRes?.pagination?.totalPages ??
-      Math.ceil(totalCourses / limit) ??
-      1;
-    categories = (catRes?.data as unknown as Category[]) || [];
-  } catch {
-    courses = [];
-    totalCourses = 0;
-    totalPages = 1;
-    categories = [];
-  }
+  // Fetch courses and categories in parallel via cached public catalog helpers
+  const [catalogRes, categories] = await Promise.all([
+    getServerCoursesCatalog(queryParts.toString(), limit),
+    getServerCategoriesList(),
+  ]);
+  const courses: CourseCardType[] = catalogRes.courses;
+  const totalCourses = catalogRes.totalCourses;
+  const totalPages = catalogRes.totalPages;
+  const catalogUnavailable = catalogRes.unavailable;
 
   const isFilteredOrSearched = Boolean(
     resolvedParams.search ||
@@ -423,6 +398,22 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
                     )}
                   </div>
                 )}
+              </div>
+            ) : catalogUnavailable ? (
+              /* Graceful Transient Backend / Rate-Limit Fallback State */
+              <div className="flex flex-col items-center justify-center text-center p-12 bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/60 rounded-3xl shadow-sm min-h-[420px]">
+                <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 flex items-center justify-center mb-4">
+                  <Sparkles className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                  Catalog Temporarily Refreshing
+                </h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
+                  Our course directory is momentarily busy. Please refresh in a few seconds to load all live courses.
+                </p>
+                <Link href="/courses">
+                  <Button variant="primary">Reload Courses</Button>
+                </Link>
               </div>
             ) : resolvedParams.search ? (
               /* Search No Results State */

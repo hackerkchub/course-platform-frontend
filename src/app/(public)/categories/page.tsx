@@ -2,9 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getSiteUrl } from '@/lib/site-url';
-import { serverFetch } from '@/lib/api/server';
-import { API_ENDPOINTS } from '@/lib/api/endpoints';
-import type { ApiResponse } from '@/types/api';
+import { getServerCategoriesWithSubcategories } from '@/lib/api/public-catalog.server';
 import type { HomepageCategory } from '@/types/homepage';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -46,20 +44,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesDirectoryPage() {
-  let categories: HomepageCategory[] = [];
-
-  try {
-    const res = await serverFetch<ApiResponse<HomepageCategory[]>>(
-      `${API_ENDPOINTS.categories.list}?include=subcategories`,
-      { revalidate: 3600 }
-    );
-    const list = res?.data;
-    if (Array.isArray(list)) {
-      categories = list;
-    }
-  } catch {
-    categories = [];
-  }
+  const categories: HomepageCategory[] = await getServerCategoriesWithSubcategories();
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',

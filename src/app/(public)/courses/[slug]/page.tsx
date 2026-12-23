@@ -3,8 +3,13 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { serverFetch } from '@/lib/api/server';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
+import { hasServerAuthCookies } from '@/lib/auth/server-auth';
+import {
+  getServerCoursePublicBySlug,
+  getServerRelatedCourses,
+} from '@/lib/api/public-catalog.server';
 import { CourseDetailPayload, CourseCard as CourseCardType } from '@/types/course';
-import { ApiResponse, PaginatedResponse } from '@/types/api';
+import { ApiResponse } from '@/types/api';
 import { CourseDetailView } from '@/components/courses/course-detail-view';
 import { normalizeCourseCard } from '@/lib/courses/normalizer';
 import { getSiteUrl, stripBrandTitleSuffix } from '@/lib/site-url';
@@ -22,11 +27,7 @@ export async function generateMetadata({
 }: CourseDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const res = await serverFetch<ApiResponse<CourseDetailPayload>>(
-      API_ENDPOINTS.courses.bySlug(slug),
-      { cache: 'no-store' }
-    );
-    const course = res?.data as unknown as CourseDetailPayload;
+    const course = await getServerCoursePublicBySlug(slug);
     if (!course || !course.basic) {
       return {
         title: 'Course Not Found',
@@ -82,12 +83,29 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
   const { slug } = await params;
 
   let course: CourseDetailPayload | null = null;
+  const hasAuthCookie = await hasServerAuthCookies();
+
   try {
-    const res = await serverFetch<ApiResponse<CourseDetailPayload>>(
-      API_ENDPOINTS.courses.bySlug(slug),
-      { cache: 'no-store' }
-    );
-    course = (res?.data as unknown as CourseDetailPayload) || null;
+    if (hasAuthCookie) {
+      // Logged-in request: fetch personalized enrollment/wishlist flags uncached;
+      // fall back to public cached course details only if a transient backend/429 error occurs.
+      try {
+        const res = await serverFetch<ApiResponse<CourseDetailPayload>>(
+          API_ENDPOINTS.courses.bySlug(slug),
+          { cache: 'no-store' }
+        );
+        course = (res?.data as unknown as CourseDetailPayload) || null;
+      } catch (authErr: unknown) {
+        const authStatus = (authErr as { status?: number })?.status;
+        if (authStatus === 404) {
+          notFound();
+        }
+        course = await getServerCoursePublicBySlug(slug);
+      }
+    } else {
+      // Public/crawler request: deduplicated with generateMetadata via React cache() + ISR TTL
+      course = await getServerCoursePublicBySlug(slug);
+    }
   } catch (err: unknown) {
     const status = (err as { status?: number })?.status;
     if (status === 404) {
@@ -101,30 +119,12 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     notFound();
   }
 
-  // Fetch related courses from the same category, or popular catalog
-  let relatedCourses: CourseCardType[] = [];
-  try {
-    const categorySlug = course.basic.category?.slug;
-    const fetchUrl = categorySlug
-      ? `${API_ENDPOINTS.courses.list}?category=${encodeURIComponent(categorySlug)}&limit=6`
-      : `${API_ENDPOINTS.courses.list}?limit=6`;
-
-    const relRes = await serverFetch<PaginatedResponse<CourseCardType>>(fetchUrl, {
-      cache: 'no-store',
-    });
-    const raw = relRes?.data;
-    const list = Array.isArray(raw)
-      ? raw
-      : ((raw as unknown as { data?: CourseCardType[] })?.data || []);
-
-    // Filter out current course and limit to max 3 items
-    relatedCourses = list
-      .filter((c) => c.id !== course?.basic.id && c.slug !== course?.basic.slug)
-      .slice(0, 3)
-      .map((c) => normalizeCourseCard(c));
-  } catch {
-    relatedCourses = [];
-  }
+  // Fetch related courses from the same category, or popular catalog (ISR cached)
+  const list = await getServerRelatedCourses(course.basic.category?.slug);
+  const relatedCourses: CourseCardType[] = list
+    .filter((c) => c.id !== course?.basic.id && c.slug !== course?.basic.slug)
+    .slice(0, 3)
+    .map((c) => normalizeCourseCard(c));
 
   // Structured Data (JSON-LD — pricing/offers omitted intentionally while prices are hidden publicly)
   const reviewCount = Number(course.social_proof?.reviews_summary?.review_count || 0);

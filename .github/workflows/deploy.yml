@@ -67,6 +67,18 @@ jobs:
           mkdir -p .next/standalone/.next
           cp -r .next/static .next/standalone/.next/static
 
+          # Ensure dynamic /robots.txt does not ship any stale prerendered static body or old domain
+          if [ -f .next/standalone/.next/server/app/robots.txt.body ]; then
+            if grep -qi "guidexa\.in" .next/standalone/.next/server/app/robots.txt.body; then
+              echo "::error::CRITICAL: Generated standalone robots.txt.body contains stale guidexa.in reference!"
+              exit 1
+            fi
+          fi
+          if [ -f .next/standalone/public/robots.txt ]; then
+            echo "::error::CRITICAL: Static public/robots.txt would shadow Next.js robots.ts route!"
+            exit 1
+          fi
+
           # Create LiteSpeed / Phusion Passenger restart trigger
           mkdir -p .next/standalone/tmp
           echo "deploy-${{ github.sha }}-$(date +%s)" > .next/standalone/tmp/restart.txt
