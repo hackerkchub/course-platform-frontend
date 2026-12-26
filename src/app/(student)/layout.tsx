@@ -18,6 +18,7 @@ const studentNavConfig: DashboardNavConfig = {
   items: [
     { label: 'Overview', href: '/student/dashboard', icon: 'LayoutDashboard', exact: true },
     { label: 'My Courses', href: '/student/courses', icon: 'BookOpen' },
+    { label: 'Certificates', href: '/student/certificates', icon: 'FileCheck2' },
     { label: 'Wishlist', href: '/student/wishlist', icon: 'Heart' },
     { label: 'Demo Classes', href: '/student/demo-classes', icon: 'Calendar' },
     { label: 'Eligibility', href: '/student/eligibility', icon: 'Award' },

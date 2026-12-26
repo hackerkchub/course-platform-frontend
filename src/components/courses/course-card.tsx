@@ -6,7 +6,11 @@ import { CourseCard as CourseCardType } from '@/types/course';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { formatDuration } from '@/lib/utils';
+import {
+  formatCourseDurationLabel,
+  hasPositiveLessons,
+  shouldShowCourseRating,
+} from '@/lib/courses/metrics';
 import { normalizeCourseCard } from '@/lib/courses/normalizer';
 import { useWishlist } from '@/providers/wishlist-provider';
 import {
@@ -37,6 +41,10 @@ export function CourseCard({ course: rawCourse }: CourseCardProps) {
   const instructorId = course.instructor?.id;
   const instructorName = course.instructor?.name;
   const instructorPhoto = course.instructor?.photo_url;
+  const showRating = shouldShowCourseRating(course.rating_avg, course.rating_count);
+  const durationLabel = formatCourseDurationLabel(course.duration_hours, course.duration_days);
+  const showLessons = hasPositiveLessons(course.total_lessons);
+  const hasStatsRow = Boolean(durationLabel || showLessons);
 
   const handleWishlistToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -125,13 +133,15 @@ export function CourseCard({ course: rawCourse }: CourseCardProps) {
             <span>Course</span>
           )}
 
-          <div className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-            <span>{Number(course.rating_avg || 0).toFixed(1)}</span>
-            {course.rating_count > 0 && (
-              <span className="text-slate-400 font-normal">({course.rating_count})</span>
-            )}
-          </div>
+          {showRating && (
+            <div className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
+              <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+              <span>{Number(course.rating_avg).toFixed(1)}</span>
+              {course.rating_count > 0 && (
+                <span className="text-slate-400 font-normal">({course.rating_count})</span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Course Title */}
@@ -147,18 +157,22 @@ export function CourseCard({ course: rawCourse }: CourseCardProps) {
         </p>
 
         {/* Meta Stats Row (Duration & Lessons) */}
-        <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800/80">
-          <div className="flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-slate-400" />
-            <span>{formatDuration(course.duration_hours)}</span>
+        {hasStatsRow && (
+          <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+            {durationLabel && (
+              <div className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                <span>{durationLabel}</span>
+              </div>
+            )}
+            {showLessons && (
+              <div className="flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+                <span>{course.total_lessons} Lessons</span>
+              </div>
+            )}
           </div>
-          {course.total_lessons > 0 && (
-            <div className="flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-slate-400" />
-              <span>{course.total_lessons} Lessons</span>
-            </div>
-          )}
-        </div>
+        )}
 
         {/* Instructor Summary */}
         {instructorName && (

@@ -5,6 +5,7 @@ import {
   getServerCoursesCatalog,
   getServerCategoriesList,
 } from '@/lib/api/public-catalog.server';
+import { resolveCoursesQuerySeo } from '@/lib/seo/listing-metadata';
 import { CourseCard as CourseCardType, Category } from '@/types/course';
 import { CourseCard } from '@/components/courses/course-card';
 import { CourseFilters } from '@/components/courses/course-filters';
@@ -35,38 +36,6 @@ import {
 
 const siteUrl = getSiteUrl();
 
-export const metadata: Metadata = {
-  title: 'Courses — Find the Skills That Move You Forward',
-  description:
-    'Explore learning programs designed to help you strengthen your technical skills, build practical experience and move towards your goals.',
-  alternates: {
-    canonical: `${siteUrl}/courses`,
-  },
-  openGraph: {
-    title: 'Find the Skills That Move You Forward | Vidyarthiwala Courses',
-    description:
-      'Explore learning programs designed to help you strengthen your technical skills, build practical experience and move towards your goals.',
-    url: `${siteUrl}/courses`,
-    siteName: 'Vidyarthiwala',
-    type: 'website',
-    images: [
-      {
-        url: `${siteUrl}/brand/vidyarthiwala-og.png`,
-        width: 1200,
-        height: 630,
-        alt: 'Vidyarthiwala Courses',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Find the Skills That Move You Forward | Vidyarthiwala Courses',
-    description:
-      'Explore learning programs designed to help you strengthen your technical skills, build practical experience and move towards your goals.',
-    images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
-  },
-};
-
 interface CoursesPageProps {
   searchParams: Promise<{
     category?: string;
@@ -79,13 +48,13 @@ interface CoursesPageProps {
   }>;
 }
 
-export default async function CoursesPage({ searchParams }: CoursesPageProps) {
-  const resolvedParams = await searchParams;
+function buildCoursesBackendQuery(
+  resolvedParams: Awaited<CoursesPageProps['searchParams']>,
+  limit: number
+): { page: number; queryString: string } {
+  const parsedPage = Number(resolvedParams.page || 1);
+  const page = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
 
-  const page = Number(resolvedParams.page || 1);
-  const limit = 12;
-
-  // Build query string for backend API
   const queryParts = new URLSearchParams();
   queryParts.set('page', String(page));
   queryParts.set('limit', String(limit));
@@ -102,9 +71,78 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
     queryParts.set('min_price', '1');
   }
 
+  return { page, queryString: queryParts.toString() };
+}
+
+export async function generateMetadata({
+  searchParams,
+}: CoursesPageProps): Promise<Metadata> {
+  const resolvedParams = await searchParams;
+  const limit = 12;
+  const { queryString } = buildCoursesBackendQuery(resolvedParams, limit);
+
+  const [catalogRes, categories] = await Promise.all([
+    getServerCoursesCatalog(queryString, limit),
+    getServerCategoriesList(),
+  ]);
+
+  const seo = resolveCoursesQuerySeo({
+    siteUrl,
+    search: resolvedParams.search,
+    category: resolvedParams.category,
+    subcategory: resolvedParams.subcategory,
+    level: resolvedParams.level,
+    price: resolvedParams.price,
+    sort: resolvedParams.sort,
+    page: resolvedParams.page,
+    coursesCount: catalogRes.courses.length,
+    totalPages: catalogRes.totalPages,
+    validCategorySlugs: categories.map((c) => c.slug),
+  });
+
+  return {
+    title: seo.title,
+    description: seo.description,
+    alternates: {
+      canonical: seo.canonical,
+    },
+    robots: {
+      index: seo.index,
+      follow: seo.follow,
+    },
+    openGraph: {
+      title: `${seo.title} | Vidyarthiwala`,
+      description: seo.description,
+      url: seo.canonical,
+      siteName: 'Vidyarthiwala',
+      type: 'website',
+      images: [
+        {
+          url: `${siteUrl}/brand/vidyarthiwala-og.png`,
+          width: 1200,
+          height: 630,
+          alt: 'Vidyarthiwala Courses',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${seo.title} | Vidyarthiwala`,
+      description: seo.description,
+      images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
+    },
+  };
+}
+
+export default async function CoursesPage({ searchParams }: CoursesPageProps) {
+  const resolvedParams = await searchParams;
+
+  const limit = 12;
+  const { page, queryString } = buildCoursesBackendQuery(resolvedParams, limit);
+
   // Fetch courses and categories in parallel via cached public catalog helpers
   const [catalogRes, categories] = await Promise.all([
-    getServerCoursesCatalog(queryParts.toString(), limit),
+    getServerCoursesCatalog(queryString, limit),
     getServerCategoriesList(),
   ]);
   const courses: CourseCardType[] = catalogRes.courses;
@@ -580,7 +618,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
               </div>
               <div className="pt-4 mt-4 border-t border-slate-200/60 dark:border-slate-700">
                 <Link
-                  href="/courses?category=backend-systems"
+                  href="/categories/software-engineering"
                   className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
                 >
                   Explore Backend Tracks
@@ -614,7 +652,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
               </div>
               <div className="pt-4 mt-4 border-t border-slate-200/60 dark:border-slate-700">
                 <Link
-                  href="/courses?category=data-science-ai"
+                  href="/categories/artificial-intelligence"
                   className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
                 >
                   Explore AI Tracks

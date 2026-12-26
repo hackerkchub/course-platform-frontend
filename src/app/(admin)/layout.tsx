@@ -30,6 +30,7 @@ const adminNavConfig: DashboardNavConfig = {
     { label: 'Enrollments Ledger', href: '/admin/enrollments', icon: 'UserCheck' },
     { label: 'Demo Leads Desk', href: '/admin/leads', icon: 'Inbox' },
     { label: 'Eligibility Rules', href: '/admin/eligibility', icon: 'FileCheck2' },
+    { label: 'Certificates', href: '/admin/certificates', icon: 'FileCheck' },
     { label: 'Review Moderation', href: '/admin/reviews', icon: 'MessageSquare' },
     { label: 'Contact Inquiries', href: '/admin/contacts', icon: 'Mail' },
     { label: 'WhatsApp Desk', href: '/admin/whatsapp', icon: 'MessageCircle' },

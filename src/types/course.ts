@@ -15,6 +15,9 @@ export interface Category {
   display_order: number;
   status: 'active' | 'inactive';
   course_count?: number;
+  total_courses?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface Subcategory {
@@ -29,6 +32,8 @@ export interface Subcategory {
   category_name?: string;
   course_count?: number;
   total_courses?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface InstructorProfile {
@@ -47,6 +52,8 @@ export interface InstructorProfile {
   } | null;
   status?: 'active' | 'inactive';
   course_count?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface CourseCard {
@@ -77,6 +84,7 @@ export interface CourseCard {
   language?: string;
   mode?: CourseMode;
   duration_hours: number;
+  duration_days?: number | null;
   total_lessons: number;
   thumbnail_url?: string | null;
   alt_text?: string | null;
@@ -97,6 +105,8 @@ export interface CourseCard {
   total_seats_available?: number | null;
   is_wishlisted?: boolean;
   is_enrolled?: boolean;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface Batch {

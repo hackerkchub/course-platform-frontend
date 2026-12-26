@@ -8,6 +8,7 @@ import {
   getServerPublicCategories,
   getServerPublicTags,
 } from '@/lib/api/blog';
+import { resolveBlogQuerySeo } from '@/lib/seo/listing-metadata';
 import { BlogCard } from '@/components/blog/blog-card';
 import { FeaturedBlog } from '@/components/blog/featured-blog';
 import { BlogFilters } from '@/components/blog/blog-filters';
@@ -19,38 +20,6 @@ import { BookOpen, Sparkles, Newspaper } from 'lucide-react';
 
 const siteUrl = getSiteUrl();
 
-export const metadata: Metadata = {
-  title: 'Blog & Engineering Insights',
-  description:
-    'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps published by industry experts and the Vidyarthiwala editorial team.',
-  alternates: {
-    canonical: `${siteUrl}/blog`,
-  },
-  openGraph: {
-    title: 'Blog & Engineering Insights | Vidyarthiwala',
-    description:
-      'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps published by industry experts and the Vidyarthiwala editorial team.',
-    url: `${siteUrl}/blog`,
-    siteName: 'Vidyarthiwala',
-    type: 'website',
-    images: [
-      {
-        url: `${siteUrl}/brand/vidyarthiwala-og.png`,
-        width: 1200,
-        height: 630,
-        alt: 'Vidyarthiwala Blog & Engineering Insights',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Blog & Engineering Insights | Vidyarthiwala',
-    description:
-      'Explore in-depth tutorials, system architecture guides, cloud strategies, and career roadmaps.',
-    images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
-  },
-};
-
 interface BlogPageProps {
   searchParams: Promise<{
     category?: string;
@@ -61,10 +30,73 @@ interface BlogPageProps {
   }>;
 }
 
+export async function generateMetadata({
+  searchParams,
+}: BlogPageProps): Promise<Metadata> {
+  const resolvedParams = await searchParams;
+  const parsedPage = Number(resolvedParams.page || 1);
+  const page = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+  const limit = 9;
+
+  const blogsRes = await getServerPublicBlogs({
+    page,
+    limit,
+    category: resolvedParams.category,
+    tag: resolvedParams.tag,
+    search: resolvedParams.search,
+    sort: resolvedParams.sort || 'newest',
+  });
+
+  const seo = resolveBlogQuerySeo({
+    siteUrl,
+    search: resolvedParams.search,
+    category: resolvedParams.category,
+    tag: resolvedParams.tag,
+    sort: resolvedParams.sort,
+    page: resolvedParams.page,
+    blogsCount: blogsRes.blogs.length,
+    totalPages: blogsRes.totalPages,
+  });
+
+  return {
+    title: seo.title,
+    description: seo.description,
+    alternates: {
+      canonical: seo.canonical,
+    },
+    robots: {
+      index: seo.index,
+      follow: seo.follow,
+    },
+    openGraph: {
+      title: `${seo.title} | Vidyarthiwala`,
+      description: seo.description,
+      url: seo.canonical,
+      siteName: 'Vidyarthiwala',
+      type: 'website',
+      images: [
+        {
+          url: `${siteUrl}/brand/vidyarthiwala-og.png`,
+          width: 1200,
+          height: 630,
+          alt: 'Vidyarthiwala Blog & Engineering Insights',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${seo.title} | Vidyarthiwala`,
+      description: seo.description,
+      images: [`${siteUrl}/brand/vidyarthiwala-og.png`],
+    },
+  };
+}
+
 export default async function BlogPage({ searchParams }: BlogPageProps) {
   const resolvedParams = await searchParams;
 
-  const page = Math.max(1, Number(resolvedParams.page || 1));
+  const parsedPage = Number(resolvedParams.page || 1);
+  const page = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
   const limit = 9;
 
   // Parallel fetch: blogs, featured blogs, categories, tags

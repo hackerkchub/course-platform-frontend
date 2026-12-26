@@ -30,6 +30,7 @@ import type { StudentEnrollment, DemoRequest as StudentDemoRequest } from '@/typ
 export default function StudentDashboardPage() {
   const [enrollments, setEnrollments] = useState<StudentEnrollment[]>([]);
   const [demoRequests, setDemoRequests] = useState<StudentDemoRequest[]>([]);
+  const [certificatesTotal, setCertificatesTotal] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isError, setIsError] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
@@ -42,9 +43,10 @@ export default function StudentDashboardPage() {
     setErrorMessage('');
 
     try {
-      const [enrollRes, demoRes] = await Promise.allSettled([
+      const [enrollRes, demoRes, certRes] = await Promise.allSettled([
         apiClient.get(API_ENDPOINTS.enrollments.myList),
         apiClient.get(API_ENDPOINTS.demo.myRequests),
+        apiClient.get(API_ENDPOINTS.certificates.myList, { params: { page: 1, limit: 1 } }),
       ]);
 
       if (enrollRes.status === 'fulfilled') {
@@ -62,6 +64,12 @@ export default function StudentDashboardPage() {
         const items: StudentDemoRequest[] =
           payload?.data?.requests || payload?.data || [];
         setDemoRequests(Array.isArray(items) ? items : []);
+      }
+
+      if (certRes.status === 'fulfilled') {
+        const payload = certRes.value.data;
+        const total = Number(payload?.pagination?.total ?? payload?.data?.total ?? (Array.isArray(payload?.data) ? payload.data.length : 0));
+        setCertificatesTotal(Number.isFinite(total) ? total : 0);
       }
 
       // If both failed with network/500
@@ -91,10 +99,7 @@ export default function StudentDashboardPage() {
     [enrollments]
   );
   const demoCount = useMemo(() => demoRequests.length, [demoRequests]);
-  const certCount = useMemo(
-    () => enrollments.filter(e => getEnrollmentStatus(e) === 'completed').length,
-    [enrollments]
-  );
+  const certCount = certificatesTotal;
 
   // Filtered enrolled courses
   const filteredEnrollments = useMemo(() => {
@@ -352,7 +357,15 @@ export default function StudentDashboardPage() {
           title="Certifications"
           value={certCount}
           icon={Award}
-          description="Completed course programs"
+          description="Issued credentials"
+          footer={
+            <Link
+              href="/student/certificates"
+              className="inline-flex items-center text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400"
+            >
+              View & Download Certificates <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </Link>
+          }
         />
       </StatsGrid>
 

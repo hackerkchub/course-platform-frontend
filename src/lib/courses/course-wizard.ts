@@ -209,8 +209,17 @@ function validateDeliveryFields(
     errors.language = 'Language must not exceed 50 characters.';
   }
 
+  const hasPositiveDays =
+    values.durationDays !== '' &&
+    values.durationDays !== null &&
+    values.durationDays !== undefined &&
+    Number.isFinite(Number(values.durationDays)) &&
+    Math.trunc(Number(values.durationDays)) > 0;
+
   if (values.durationHours === '' || !Number.isFinite(Number(values.durationHours))) {
-    errors.durationHours = 'Duration (hours) is required.';
+    if (!hasPositiveDays) {
+      errors.durationHours = 'Duration (hours) is required unless duration (days) is specified.';
+    }
   } else if (Number(values.durationHours) < 0) {
     errors.durationHours = 'Duration (hours) must be 0 or greater.';
   }

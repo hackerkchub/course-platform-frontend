@@ -1,0 +1,1 @@
+export function sanitizeCourseHtml(s) { return String(s || ''); }

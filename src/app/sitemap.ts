@@ -9,9 +9,20 @@ import { getSiteUrl } from '@/lib/site-url';
 
 const STATIC_LAST_MODIFIED = '2026-12-20T00:00:00.000Z';
 
+function resolveStableLastModified(
+  updatedAt?: string | null,
+  createdAt?: string | null,
+  fallback: string = STATIC_LAST_MODIFIED
+): string {
+  const candidate = (updatedAt || createdAt || '').trim();
+  if (candidate && Number.isFinite(Date.parse(candidate))) {
+    return candidate;
+  }
+  return fallback;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
-  const currentDate = new Date().toISOString();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -89,6 +100,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   let courseRoutes: MetadataRoute.Sitemap = [];
+  const populatedCategorySlugs = new Set<string>();
+  const populatedSubcategorySlugs = new Set<string>();
+
   try {
     const coursesRes = await serverFetch<PaginatedResponse<CourseCard>>(
       `${API_ENDPOINTS.courses.list}?limit=100`,
@@ -96,14 +110,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
     const raw = coursesRes?.data;
     const courses = Array.isArray(raw) ? raw : ((raw as unknown as { data?: CourseCard[] })?.data || []);
-    courseRoutes = courses.map((course) => ({
-      url: `${siteUrl}/courses/${course.slug}`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    }));
+    courseRoutes = courses.map((course) => {
+      const catSlug = course.category?.slug || course.category_slug;
+      const subSlug = course.subcategory?.slug || course.subcategory_slug;
+      if (catSlug) populatedCategorySlugs.add(catSlug);
+      if (subSlug) populatedSubcategorySlugs.add(subSlug);
+
+      return {
+        url: `${siteUrl}/courses/${course.slug}`,
+        lastModified: resolveStableLastModified(course.updated_at, course.created_at),
+        changeFrequency: 'weekly' as const,
+        priority: 0.8,
+      };
+    });
   } catch {
-    // Graceful fallback if backend is unreachable during static build
     courseRoutes = [];
   }
 
@@ -116,18 +136,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const categories = (catRes?.data as unknown as HomepageCategory[]) || [];
     if (Array.isArray(categories)) {
       for (const cat of categories) {
-        categoryRoutes.push({
-          url: `${siteUrl}/categories/${cat.slug}`,
-          lastModified: currentDate,
-          changeFrequency: 'weekly' as const,
-          priority: 0.7,
-        });
+        const rawCatCount = cat.total_courses ?? cat.course_count;
+        const catHasCourses =
+          populatedCategorySlugs.has(cat.slug) ||
+          (rawCatCount !== undefined && Number(rawCatCount) > 0);
+
+        if (catHasCourses) {
+          categoryRoutes.push({
+            url: `${siteUrl}/categories/${cat.slug}`,
+            lastModified: resolveStableLastModified(cat.updated_at, cat.created_at),
+            changeFrequency: 'weekly' as const,
+            priority: 0.7,
+          });
+        }
+
         if (Array.isArray(cat.subcategories)) {
           for (const sub of cat.subcategories) {
-            if (sub.slug) {
+            if (!sub.slug) continue;
+            const rawSubCount = sub.total_courses ?? sub.course_count;
+            const subHasCourses =
+              populatedSubcategorySlugs.has(sub.slug) ||
+              (rawSubCount !== undefined && Number(rawSubCount) > 0);
+
+            if (subHasCourses) {
               categoryRoutes.push({
                 url: `${siteUrl}/categories/${cat.slug}/${sub.slug}`,
-                lastModified: currentDate,
+                lastModified: resolveStableLastModified(sub.updated_at, sub.created_at),
                 changeFrequency: 'weekly' as const,
                 priority: 0.6,
               });
@@ -150,7 +184,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (Array.isArray(instructors)) {
       instructorRoutes = instructors.map((ins) => ({
         url: `${siteUrl}/instructors/${ins.id}`,
-        lastModified: currentDate,
+        lastModified: resolveStableLastModified(ins.updated_at, ins.created_at),
         changeFrequency: 'monthly' as const,
         priority: 0.6,
       }));
@@ -176,7 +210,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         seenSlugs.add(blog.slug);
         blogRoutes.push({
           url: `${siteUrl}/blog/${blog.slug}`,
-          lastModified: blog.updated_at || blog.published_at || currentDate,
+          lastModified: resolveStableLastModified(blog.updated_at, blog.published_at),
           changeFrequency: 'weekly' as const,
           priority: 0.7,
         });

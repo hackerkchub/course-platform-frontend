@@ -11,6 +11,7 @@ export type AdminPermissionKey =
   | 'contacts'
   | 'demo_leads'
   | 'eligibility'
+  | 'certificates'
   | 'reviews'
   | 'whatsapp'
   | 'notifications'
@@ -78,6 +79,11 @@ export const ADMIN_PERMISSION_DESCRIPTORS: AdminPermissionDescriptor[] = [
     description: 'Configure course eligibility rules and checks',
   },
   {
+    key: 'certificates',
+    label: 'Certificates',
+    description: 'View, issue, verify, and revoke student course certificates',
+  },
+  {
     key: 'reviews',
     label: 'Review Moderation',
     description: 'Approve, hide, or moderate student course reviews',
@@ -130,6 +136,7 @@ export const ADMIN_NAV_PERMISSION_BY_HREF: Record<string, AdminPermissionKey> = 
   '/admin/enrollments': 'enrollments',
   '/admin/leads': 'demo_leads',
   '/admin/eligibility': 'eligibility',
+  '/admin/certificates': 'certificates',
   '/admin/reviews': 'reviews',
   '/admin/contacts': 'contacts',
   '/admin/whatsapp': 'whatsapp',

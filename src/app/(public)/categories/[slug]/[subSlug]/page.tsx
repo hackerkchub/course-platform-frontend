@@ -24,7 +24,10 @@ export async function generateMetadata({
 }: SubcategoryPageProps): Promise<Metadata> {
   const { slug, subSlug } = await params;
   try {
-    const { subcategory: sub } = await getServerSubcategoryBySlug(slug, subSlug);
+    const [{ subcategory: sub, courses: inlineCourses }, fetchedCourses] = await Promise.all([
+      getServerSubcategoryBySlug(slug, subSlug),
+      getServerSubcategoryCourses(slug, subSlug, 24).catch(() => [] as CourseCardType[]),
+    ]);
     if (!sub) return { title: 'Subcategory Not Found' };
 
     const siteUrl = getSiteUrl();
@@ -32,11 +35,19 @@ export async function generateMetadata({
     const socialTitle = `${title} | Vidyarthiwala`;
     const description = sub.description || `Master ${sub.name} with live practitioner-led cohorts.`;
     const canonical = `${siteUrl}/categories/${slug}/${subSlug}`;
+    const coursesCount = fetchedCourses.length > 0 ? fetchedCourses.length : (inlineCourses?.length ?? 0);
+    const authoritativeCount = sub.total_courses ?? sub.course_count;
+    const hasCourses =
+      coursesCount > 0 ||
+      (authoritativeCount !== undefined && Number(authoritativeCount) > 0);
 
     return {
       title,
       description,
       alternates: { canonical },
+      robots: hasCourses
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
       openGraph: {
         title: socialTitle,
         description,

@@ -9,7 +9,11 @@ export interface HomepageCategory {
   banner_url?: string | null;
   total_courses?: number;
   course_count?: number;
-  subcategories?: Array<Pick<Subcategory, 'id' | 'name' | 'slug' | 'total_courses'>>;
+  created_at?: string | null;
+  updated_at?: string | null;
+  subcategories?: Array<
+    Pick<Subcategory, 'id' | 'name' | 'slug' | 'total_courses' | 'course_count' | 'created_at' | 'updated_at'>
+  >;
 }
 
 export type HomepageSectionKey =

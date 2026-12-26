@@ -11,6 +11,7 @@ import {
 import { CourseDetailPayload, CourseCard as CourseCardType } from '@/types/course';
 import { ApiResponse } from '@/types/api';
 import { CourseDetailView } from '@/components/courses/course-detail-view';
+import { buildCourseJsonLd } from '@/lib/courses/metrics';
 import { normalizeCourseCard } from '@/lib/courses/normalizer';
 import { getSiteUrl, stripBrandTitleSuffix } from '@/lib/site-url';
 
@@ -126,38 +127,8 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     .slice(0, 3)
     .map((c) => normalizeCourseCard(c));
 
-  // Structured Data (JSON-LD — pricing/offers omitted intentionally while prices are hidden publicly)
-  const reviewCount = Number(course.social_proof?.reviews_summary?.review_count || 0);
-  const averageRating = Number(course.social_proof?.reviews_summary?.average_rating || 0);
-
-  const courseJsonLd: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'Course',
-    name: course.basic.course_name,
-    description: course.basic.short_description || course.basic.description,
-    url: `${siteUrl}/courses/${course.basic.slug}`,
-    provider: {
-      '@type': 'Organization',
-      name: 'Vidyarthiwala',
-      url: siteUrl,
-    },
-    hasCourseInstance: {
-      '@type': 'CourseInstance',
-      courseMode: course.basic.mode || 'Online',
-      courseWorkload: `${course.basic.duration_hours} Hours`,
-    },
-  };
-
-  // Only emit aggregateRating when review_count > 0 and average_rating > 0
-  if (reviewCount > 0 && averageRating > 0) {
-    courseJsonLd.aggregateRating = {
-      '@type': 'AggregateRating',
-      ratingValue: averageRating.toFixed(1),
-      reviewCount: reviewCount,
-      bestRating: '5',
-      worstRating: '1',
-    };
-  }
+  // Structured Data (JSON-LD — pricing/offers and zero durations/ratings omitted cleanly)
+  const courseJsonLd = buildCourseJsonLd(course, siteUrl);
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',

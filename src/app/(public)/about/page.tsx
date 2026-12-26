@@ -161,7 +161,7 @@ export default function AboutPage() {
       title: 'Data Structures & Algorithms',
       description:
         'Master computational efficiency, memory trade-offs, recursive problem-solving, and clean, performant data structures.',
-      link: '/courses?category=computer-science',
+      link: '/categories/data-structures-algorithms',
     },
     {
       icon: Layers,
@@ -175,14 +175,14 @@ export default function AboutPage() {
       title: 'Generative AI & Modern Tools',
       description:
         'Understand applied AI engineering, large language model integration, vector retrieval, and prompt architecture.',
-      link: '/courses?category=data-science-ai',
+      link: '/categories/artificial-intelligence',
     },
     {
       icon: Terminal,
       title: 'Software Development Practices',
       description:
         'Cultivate professional engineering habits including version control, automated testing, continuous integration, and clean code.',
-      link: '/courses?category=backend-systems',
+      link: '/categories/software-engineering',
     },
   ];
 

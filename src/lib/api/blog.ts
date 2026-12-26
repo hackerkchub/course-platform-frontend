@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { serverFetch } from './server';
 import { API_ENDPOINTS } from './endpoints';
 import { BlogPost, BlogCategory, BlogTag, BlogListParams } from '@/types/blog';
@@ -15,6 +16,44 @@ export interface BlogListResult {
  * Server-side blog fetchers for React Server Components (RSC)
  */
 
+const getCachedPublicBlogs = cache(
+  async (endpoint: string, page: number, limit: number): Promise<BlogListResult> => {
+    try {
+      const res = await serverFetch<PaginatedResponse<BlogPost>>(endpoint, {
+        publicCache: true,
+        revalidate: 60, // Revalidate every minute
+      });
+      const raw = res?.data;
+      const blogs: BlogPost[] = Array.isArray(raw)
+        ? raw
+        : ((raw as unknown as { data?: BlogPost[] })?.data || []);
+
+      const total = res?.pagination?.total ?? blogs.length;
+      const totalPages =
+        res?.pagination?.total_pages ??
+        res?.pagination?.totalPages ??
+        (Math.ceil(total / limit) || 1);
+
+      return {
+        blogs,
+        total,
+        totalPages,
+        page,
+        limit,
+      };
+    } catch (error) {
+      console.error('[getServerPublicBlogs] Error fetching blogs:', error);
+      return {
+        blogs: [],
+        total: 0,
+        totalPages: 1,
+        page,
+        limit,
+      };
+    }
+  }
+);
+
 export async function getServerPublicBlogs(params: BlogListParams = {}): Promise<BlogListResult> {
   const page = params.page || 1;
   const limit = params.limit || 12;
@@ -27,44 +66,10 @@ export async function getServerPublicBlogs(params: BlogListParams = {}): Promise
   if (params.search) query.set('search', params.search);
   if (params.sort) query.set('sort', params.sort);
 
-  const endpoint = `${API_ENDPOINTS.blogs.list}?${query.toString()}`;
-
-  try {
-    const res = await serverFetch<PaginatedResponse<BlogPost>>(endpoint, {
-      publicCache: true,
-      revalidate: 60, // Revalidate every minute
-    });
-    const raw = res?.data;
-    const blogs: BlogPost[] = Array.isArray(raw)
-      ? raw
-      : ((raw as unknown as { data?: BlogPost[] })?.data || []);
-
-    const total = res?.pagination?.total ?? blogs.length;
-    const totalPages =
-      res?.pagination?.total_pages ??
-      res?.pagination?.totalPages ??
-      (Math.ceil(total / limit) || 1);
-
-    return {
-      blogs,
-      total,
-      totalPages,
-      page,
-      limit,
-    };
-  } catch (error) {
-    console.error('[getServerPublicBlogs] Error fetching blogs:', error);
-    return {
-      blogs: [],
-      total: 0,
-      totalPages: 1,
-      page,
-      limit,
-    };
-  }
+  return getCachedPublicBlogs(`${API_ENDPOINTS.blogs.list}?${query.toString()}`, page, limit);
 }
 
-export async function getServerPublicFeaturedBlogs(): Promise<BlogPost[]> {
+export const getServerPublicFeaturedBlogs = cache(async (): Promise<BlogPost[]> => {
   try {
     const res = await serverFetch<ApiResponse<BlogPost[]>>(API_ENDPOINTS.blogs.featured, {
       publicCache: true,
@@ -80,9 +85,9 @@ export async function getServerPublicFeaturedBlogs(): Promise<BlogPost[]> {
     console.error('[getServerPublicFeaturedBlogs] Error fetching featured blogs:', error);
     return [];
   }
-}
+});
 
-export async function getServerPublicBlogBySlug(slug: string): Promise<BlogPost | null> {
+export const getServerPublicBlogBySlug = cache(async (slug: string): Promise<BlogPost | null> => {
   try {
     const res = await serverFetch<ApiResponse<BlogPost>>(API_ENDPOINTS.blogs.bySlug(slug), {
       publicCache: true,
@@ -100,9 +105,9 @@ export async function getServerPublicBlogBySlug(slug: string): Promise<BlogPost 
   } catch {
     return null;
   }
-}
+});
 
-export async function getServerPublicCategories(): Promise<BlogCategory[]> {
+export const getServerPublicCategories = cache(async (): Promise<BlogCategory[]> => {
   try {
     const res = await serverFetch<ApiResponse<BlogCategory[]>>(API_ENDPOINTS.blogs.categories, {
       publicCache: true,
@@ -118,9 +123,9 @@ export async function getServerPublicCategories(): Promise<BlogCategory[]> {
     console.error('[getServerPublicCategories] Error fetching categories:', error);
     return [];
   }
-}
+});
 
-export async function getServerPublicTags(): Promise<BlogTag[]> {
+export const getServerPublicTags = cache(async (): Promise<BlogTag[]> => {
   try {
     const res = await serverFetch<ApiResponse<BlogTag[]>>(API_ENDPOINTS.blogs.tags, {
       publicCache: true,
@@ -136,7 +141,7 @@ export async function getServerPublicTags(): Promise<BlogTag[]> {
     console.error('[getServerPublicTags] Error fetching tags:', error);
     return [];
   }
-}
+});
 
 export async function getServerRelatedBlogs(slug: string): Promise<BlogPost[]> {
   try {

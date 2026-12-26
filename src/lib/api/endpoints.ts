@@ -334,4 +334,42 @@ export const API_ENDPOINTS = {
     adminFaqs: '/api/admin/homepage/faqs',
     adminFaqById: (id: number) => `/api/admin/homepage/faqs/${id}`,
   },
+
+  // 26. Certificates (Student & Public Verification — Phase B B4)
+  certificates: {
+    verify: (identifier: string) => `/api/certificates/verify/${encodeURIComponent(identifier)}`,
+    myList: '/api/certificates/me',
+    myEligible: '/api/certificates/me/eligible',
+    byId: (certificateId: number) => `/api/certificates/${certificateId}`,
+    download: (certificateId: number) => `/api/certificates/${certificateId}/download`,
+    claim: (courseId: number) => `/api/certificates/claim/${courseId}`,
+    completeCourse: (courseId: number) => `/api/certificates/complete/${courseId}`,
+  },
+
+  // 27. Admin Certificates, Templates & Mappings (Phase B B5)
+  adminCertificates: {
+    list: '/api/admin/certificates',
+    directorSignature: '/api/admin/certificates/system-assets/director-signature',
+    byId: (certificateId: number) => `/api/admin/certificates/${certificateId}`,
+    eligibility: '/api/admin/certificates/eligibility',
+    manualPreview: '/api/admin/certificates/manual-preview',
+    manualIssue: '/api/admin/certificates/manual-issue',
+    reissue: (certificateId: number) => `/api/admin/certificates/${certificateId}/reissue`,
+    revoke: (certificateId: number) => `/api/admin/certificates/${certificateId}/revoke`,
+    reissueHistory: (certificateId: number) => `/api/admin/certificates/${certificateId}/reissue-history`,
+    audits: (certificateId: number) => `/api/admin/certificates/${certificateId}/audits`,
+    templates: '/api/admin/certificates/templates',
+    templateById: (templateId: number) => `/api/admin/certificates/templates/${templateId}`,
+    templateSetDefault: (templateId: number) => `/api/admin/certificates/templates/${templateId}/set-default`,
+    templateVersions: (templateId: number) => `/api/admin/certificates/templates/${templateId}/versions`,
+    templateVersionById: (templateId: number, versionId: number) =>
+      `/api/admin/certificates/templates/${templateId}/versions/${versionId}`,
+    templateVersionPreview: (templateId: number, versionId: number) =>
+      `/api/admin/certificates/templates/${templateId}/versions/${versionId}/preview`,
+    templateVersionPublish: (templateId: number, versionId: number) =>
+      `/api/admin/certificates/templates/${templateId}/versions/${versionId}/publish`,
+    mappings: '/api/admin/certificates/mappings',
+    mappingByCourse: (courseId: number) => `/api/admin/certificates/mappings/${courseId}`,
+    mappingStatus: (courseId: number) => `/api/admin/certificates/mappings/${courseId}/status`,
+  },
 } as const;

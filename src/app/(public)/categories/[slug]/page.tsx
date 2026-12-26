@@ -24,7 +24,10 @@ export async function generateMetadata({
 }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const { category } = await getServerCategoryBySlug(slug);
+    const [{ category }, fetchedCourses] = await Promise.all([
+      getServerCategoryBySlug(slug),
+      getServerCategoryCourses(slug, 24).catch(() => [] as CourseCardType[]),
+    ]);
     if (!category) return { title: 'Category Not Found' };
 
     const siteUrl = getSiteUrl();
@@ -34,11 +37,18 @@ export async function generateMetadata({
       category.description ||
       `Explore industry-grade live courses and cohorts in ${category.name}.`;
     const canonical = `${siteUrl}/categories/${slug}`;
+    const authoritativeCount = category.total_courses ?? category.course_count;
+    const hasCourses =
+      fetchedCourses.length > 0 ||
+      (authoritativeCount !== undefined && Number(authoritativeCount) > 0);
 
     return {
       title,
       description,
       alternates: { canonical },
+      robots: hasCourses
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
       openGraph: {
         title: socialTitle,
         description,

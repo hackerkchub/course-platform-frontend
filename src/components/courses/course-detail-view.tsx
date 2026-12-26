@@ -13,7 +13,14 @@ import { sanitizeCourseHtml } from '@/lib/sanitize';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { formatDuration } from '@/lib/utils';
+import {
+  buildCourseCurriculumSummary,
+  formatCourseDaysLabel,
+  formatCourseDurationLabel,
+  formatCourseHoursLabel,
+  hasPositiveLessons,
+  shouldShowCourseRating,
+} from '@/lib/courses/metrics';
 import {
   Star,
   Clock,
@@ -72,6 +79,24 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
   const learning = course.learning;
   const batches = course.batches || [];
   const benefits = course.benefits;
+  const durationHoursLabel = formatCourseHoursLabel(basic.duration_hours);
+  const durationDaysLabel = formatCourseDaysLabel(basic.duration_days);
+  const durationLabel = formatCourseDurationLabel(basic.duration_hours, basic.duration_days);
+  const hasLessons = hasPositiveLessons(basic.total_lessons);
+  const hasModules = Number(basic.total_modules || 0) > 0;
+  const showHeroRating = Boolean(
+    socialProof?.reviews_summary &&
+      shouldShowCourseRating(
+        socialProof.reviews_summary.average_rating,
+        socialProof.reviews_summary.review_count
+      )
+  );
+  const curriculumSummary = buildCourseCurriculumSummary(
+    basic.total_modules,
+    basic.total_lessons,
+    basic.duration_hours,
+    basic.duration_days
+  );
 
   const { isFree } = resolveCoursePricing(pricing);
   const isDemoAvailable = Boolean(course.demo?.demo_enabled && course.demo?.demo_request_enabled);
@@ -279,14 +304,14 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
 
               {/* Metrics & Social Proof Capsule */}
               <div className="flex flex-wrap items-center gap-5 sm:gap-6 text-xs sm:text-sm pt-2 text-slate-300">
-                {socialProof?.reviews_summary && socialProof.reviews_summary.review_count > 0 && (
+                {showHeroRating && socialProof?.reviews_summary && (
                   <a
                     href="#reviews"
                     className="flex items-center gap-1.5 font-semibold text-amber-400 hover:underline"
                   >
                     <Star className="w-4 h-4 fill-current" />
                     <span className="text-white">
-                      {Number(socialProof.reviews_summary.average_rating || 0).toFixed(1)}
+                      {Number(socialProof.reviews_summary.average_rating).toFixed(1)}
                     </span>
                     <span className="text-slate-400 font-normal">
                       ({socialProof.reviews_summary.review_count} ratings)
@@ -294,22 +319,33 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   </a>
                 )}
 
-                {course.stats?.enrollment_count ? (
+                {Number(course.stats?.enrollment_count || 0) > 0 && (
                   <div className="flex items-center gap-1.5">
                     <Users className="w-4 h-4 text-blue-400" />
-                    <span>{course.stats.enrollment_count}+ Students Enrolled</span>
+                    <span>{course.stats?.enrollment_count}+ Students Enrolled</span>
                   </div>
-                ) : null}
+                )}
 
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-blue-400" />
-                  <span>{basic.duration_hours} Hours Curriculum</span>
-                </div>
+                {durationLabel && (
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-blue-400" />
+                    <span>{durationLabel} Curriculum</span>
+                  </div>
+                )}
 
-                <div className="flex items-center gap-1.5">
-                  <BookOpen className="w-4 h-4 text-blue-400" />
-                  <span>{basic.total_lessons} Lessons</span>
-                </div>
+                {hasModules && (
+                  <div className="flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-blue-400" />
+                    <span>{basic.total_modules} Modules</span>
+                  </div>
+                )}
+
+                {hasLessons && (
+                  <div className="flex items-center gap-1.5">
+                    <BookOpen className="w-4 h-4 text-blue-400" />
+                    <span>{basic.total_lessons} Lessons</span>
+                  </div>
+                )}
 
                 {basic.language && (
                   <div className="flex items-center gap-1.5">
@@ -509,39 +545,63 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   <span className="font-bold text-slate-900 dark:text-white block uppercase tracking-wider text-[11px]">
                     This cohort includes:
                   </span>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{basic.duration_hours} hours structured curriculum</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{basic.total_lessons} lessons & guided modules</span>
-                  </div>
-                  {benefits?.certificate_enabled && (
+                  {durationHoursLabel && (
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <span>{durationHoursLabel.toLowerCase()} structured curriculum</span>
+                    </div>
+                  )}
+                  {hasLessons ? (
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <span>
+                        {basic.total_lessons} {Number(basic.total_lessons) === 1 ? 'lesson' : 'lessons'} &amp; guided modules
+                      </span>
+                    </div>
+                  ) : hasModules ? (
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <span>
+                        {basic.total_modules} guided curriculum {Number(basic.total_modules) === 1 ? 'module' : 'modules'}
+                      </span>
+                    </div>
+                  ) : null}
+                  {durationDaysLabel && (
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <span>{durationDaysLabel.toLowerCase()} course duration</span>
+                    </div>
+                  )}
+                  {Boolean(benefits?.certificate_enabled) && (
                     <div className="flex items-center gap-2">
                       <Award className="w-4 h-4 text-emerald-500 shrink-0" />
                       <span>Verifiable Vidyarthiwala digital certificate</span>
                     </div>
                   )}
-                  {benefits?.placement_assistance && (
+                  {Boolean(benefits?.placement_assistance) && (
                     <div className="flex items-center gap-2">
                       <Briefcase className="w-4 h-4 text-emerald-500 shrink-0" />
-                      <span>Career assistance & portfolio review</span>
+                      <span>Career assistance &amp; portfolio review</span>
                     </div>
                   )}
-                  {course.enrollment?.lifetime_access && (
+                  {Boolean(course.enrollment?.lifetime_access) && (
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                       <span>Lifetime access to course materials</span>
                     </div>
                   )}
-                  {benefits?.project_count && benefits.project_count > 0 && (
+                  {Number(benefits?.project_count || 0) > 0 && (
                     <div className="flex items-center gap-2">
                       <Code2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                      <span>{benefits.project_count} production-grade portfolio projects</span>
+                      <span>
+                        {benefits?.project_count}{' '}
+                        {Number(benefits?.project_count) === 1
+                          ? 'production-grade portfolio project'
+                          : 'production-grade portfolio projects'}
+                      </span>
                     </div>
                   )}
-                  {pricing.refund_days > 0 && (
+                  {Number(pricing.refund_days || 0) > 0 && (
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
                       <span>{pricing.refund_days}-day satisfaction guarantee</span>
@@ -645,18 +705,24 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                 Course Structure & Delivery
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">Total Duration</span>
-                  <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">{basic.duration_hours} Hours</span>
-                </div>
-                <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">Curriculum</span>
-                  <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">{basic.total_modules} Modules</span>
-                </div>
-                <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">Lessons</span>
-                  <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">{basic.total_lessons} Lessons</span>
-                </div>
+                {durationLabel && (
+                  <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">Total Duration</span>
+                    <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">{durationLabel}</span>
+                  </div>
+                )}
+                {hasModules && (
+                  <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">Curriculum</span>
+                    <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">{basic.total_modules} Modules</span>
+                  </div>
+                )}
+                {hasLessons && (
+                  <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">Lessons</span>
+                    <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">{basic.total_lessons} Lessons</span>
+                  </div>
+                )}
                 <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
                   <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">Delivery Mode</span>
                   <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white capitalize">{basic.mode.replace(/_/g, ' ')}</span>
@@ -723,9 +789,11 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                     Course Curriculum
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {basic.total_modules} Modules • {basic.total_lessons} Lessons • {basic.duration_hours} Hours total length
-                  </p>
+                  {curriculumSummary && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {curriculumSummary}
+                    </p>
+                  )}
                 </div>
                 {course.curriculum && course.curriculum.length > 0 && (
                   <Button

@@ -16,6 +16,7 @@ import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { adminCoursesApi } from '@/lib/api/admin-courses';
+import { formatCourseDurationLabel } from '@/lib/courses/metrics';
 import { getErrorMessage } from '@/lib/utils';
 import type { AdminCourseItem, CourseStatus } from '@/types/admin-course';
 import {
@@ -178,6 +179,10 @@ export default function AdminCoursesPage() {
                 {course.course_name}
               </Link>
               {(() => {
+                const durationText = formatCourseDurationLabel(
+                  course.duration_hours,
+                  course.duration_days
+                );
                 const metadataItems = [
                   course.course_code
                     ? { key: 'code', value: course.course_code, className: 'font-mono' }
@@ -187,6 +192,9 @@ export default function AdminCoursesPage() {
                     : null,
                   course.course_level
                     ? { key: 'level', value: course.course_level, className: 'capitalize' }
+                    : null,
+                  durationText
+                    ? { key: 'duration', value: durationText, className: 'font-medium' }
                     : null,
                 ].filter((item): item is { key: string; value: string; className: string } => item !== null);
 

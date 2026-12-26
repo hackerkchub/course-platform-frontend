@@ -275,7 +275,7 @@ export default function WhyChooseUsPage() {
       title: 'Computer Science & Algorithms',
       description:
         'Build rock-solid problem-solving foundations through data structures, algorithmic complexity, and system fundamentals.',
-      categoryParam: 'computer-science',
+      categoryParam: 'data-structures-algorithms',
       icon: Terminal,
       topics: ['Arrays, Trees & Graphs', 'Dynamic Programming', 'Complexity Analysis', 'Memory & Pointers'],
     },
@@ -291,7 +291,7 @@ export default function WhyChooseUsPage() {
       title: 'Cloud & Backend Engineering',
       description:
         'Architect scalable services, implement secure authentication, and leverage distributed microservices.',
-      categoryParam: 'backend-systems',
+      categoryParam: 'software-engineering',
       icon: Database,
       topics: ['Microservice Patterns', 'Docker & Containerization', 'Redis Caching', 'PostgreSQL & MySQL'],
     },
@@ -299,7 +299,7 @@ export default function WhyChooseUsPage() {
       title: 'Data Science & Applied AI',
       description:
         'Harness the power of data pipelines, statistical modeling, and generative AI application integrations.',
-      categoryParam: 'data-science-ai',
+      categoryParam: 'artificial-intelligence',
       icon: Brain,
       topics: ['Data Wrangling & Analysis', 'Machine Learning Models', 'LLM Integration', 'Prompt Engineering'],
     },
@@ -752,7 +752,7 @@ export default function WhyChooseUsPage() {
 
                     <div className="pt-6 border-t border-slate-200/70 dark:border-slate-800">
                       <Link
-                        href={`/courses?category=${domain.categoryParam}`}
+                        href={`/categories/${domain.categoryParam}`}
                         className="inline-flex items-center text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors"
                       >
                         <span>Explore {domain.title} Courses</span>

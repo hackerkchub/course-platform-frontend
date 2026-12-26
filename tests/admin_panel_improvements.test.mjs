@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,7 +23,7 @@ async function loadPermissionsModule() {
   const tmpPath = path.join(__dirname, '.tmp_admin_permissions_eval.mjs');
   await fs.writeFile(tmpPath, jsBody, 'utf8');
   try {
-    return await import(`${tmpPath}?t=${Date.now()}`);
+    return await import(`${pathToFileURL(tmpPath).href}?t=${Date.now()}`);
   } finally {
     await fs.unlink(tmpPath).catch(() => {});
   }
@@ -72,6 +72,30 @@ describe('Frontend Admin Panel Improvements — Contacts, Notifications & Admin 
     assert.equal(
       perms.canUserAccessAdminModule({ role: 'admin', permissions: null }, 'admin_management'),
       false
+    );
+
+    // Certificates permission descriptor exists and is strictly enforced for scoped admins
+    assert.ok(
+      perms.ADMIN_PERMISSION_DESCRIPTORS.some((d) => d.key === 'certificates'),
+      'Expected certificates permission descriptor'
+    );
+    assert.equal(
+      perms.canUserAccessAdminModule(
+        { role: 'admin', permissions: ['dashboard', 'certificates'] },
+        'certificates'
+      ),
+      true
+    );
+    assert.equal(
+      perms.canUserAccessAdminModule(
+        { role: 'admin', permissions: ['dashboard', 'courses'] },
+        'certificates'
+      ),
+      false
+    );
+    assert.equal(
+      perms.canUserAccessAdminModule({ role: 'super_admin', permissions: null }, 'certificates'),
+      true
     );
   });
 

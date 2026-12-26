@@ -120,8 +120,10 @@ describe('Vidyarthiwala Header Blog, Hidden Pricing & SEO Audit Verification', (
 
     assert.ok(homePage.includes('absolute: rawTitle'), 'Homepage must use absolute title to prevent duplicate brand suffix');
     assert.ok(siteUrlLib.includes('export function stripBrandTitleSuffix'), 'site-url.ts must export stripBrandTitleSuffix');
-    assert.match(blogPage, /export const metadata:\s*Metadata\s*=\s*\{\s*title:\s*'Blog & Engineering Insights'/, 'Blog metadata title must rely on root template');
-    assert.match(coursesPage, /export const metadata:\s*Metadata\s*=\s*\{\s*title:\s*'Courses — Find the Skills That Move You Forward'/, 'Courses metadata title must avoid double brand suffix');
+    assert.match(blogPage, /export async function generateMetadata/, 'Blog page must compute query-aware metadata dynamically');
+    assert.ok(blogPage.includes('resolveBlogQuerySeo'), 'Blog metadata must rely on resolveBlogQuerySeo & root template');
+    assert.match(coursesPage, /export async function generateMetadata/, 'Courses page must compute query-aware metadata dynamically');
+    assert.ok(coursesPage.includes('resolveCoursesQuerySeo'), 'Courses metadata must rely on resolveCoursesQuerySeo & avoid double brand suffix');
     assert.match(categoriesPage, /export const metadata:\s*Metadata\s*=\s*\{\s*title:\s*'Course Categories & Curriculum Tracks'/, 'Categories metadata title must rely on root template');
 
     const faqs = readFrontend('src/data/faqs.ts');

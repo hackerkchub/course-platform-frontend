@@ -285,3 +285,82 @@ export interface SelfEnrollResponse {
   enrolled_at: string;
   access_expires_at: string | null;
 }
+
+export type CertificateStatus = 'active' | 'revoked';
+export type CertificateIssuanceMode = 'auto' | 'manual' | 'admin' | 'reissue';
+
+export interface StudentCertificateItem {
+  id: number;
+  certificate_number: string;
+  course_id: number;
+  course_slug?: string | null;
+  course_name_snapshot: string;
+  student_name_snapshot: string;
+  organization_snapshot: string;
+  instructor_name_snapshot?: string | null;
+  certificate_type?: string | null;
+  course_completed_at?: string | null;
+  issued_at: string;
+  status: CertificateStatus;
+  issuance_mode?: CertificateIssuanceMode;
+  reissue_count?: number;
+  last_reissued_at?: string | null;
+  revoked_at?: string | null;
+  template_id?: number | null;
+  template_version_id?: number | null;
+  template_name?: string | null;
+  template_slug?: string | null;
+  template_version_number?: number | null;
+  has_pdf?: boolean;
+  verification_url: string;
+}
+
+export interface StudentCertificatesResponse {
+  items: StudentCertificateItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface StudentEligibleCourseItem {
+  enrollment_id: number;
+  course_id: number;
+  course_name: string;
+  course_slug: string;
+  certificate_enabled: boolean;
+  certificate_type?: string;
+  instructor_name?: string | null;
+  enrollment_status: EnrollmentStatus | string;
+  completed_at?: string | null;
+  total_lessons: number;
+  completed_lessons: number;
+  required_assessments_count: number;
+  passed_assessments_count: number;
+  is_course_completed: boolean;
+  is_certificate_eligible: boolean;
+}
+
+export interface StudentEligibleCoursesResponse {
+  eligible_count: number;
+  eligible_courses: StudentEligibleCourseItem[];
+}
+
+export type PublicVerificationStatus = 'active' | 'revoked' | 'superseded' | 'not_found';
+
+export interface PublicCertificateVerificationResult {
+  is_valid: boolean;
+  status: PublicVerificationStatus;
+  certificate_number?: string;
+  student_name?: string;
+  course_name?: string;
+  course_slug?: string;
+  completion_date?: string | null;
+  issue_date?: string | null;
+  organization?: string | null;
+  instructor_name?: string | null;
+  revoked_at?: string | null;
+  superseded_at?: string | null;
+  verified_at?: string | null;
+  message: string;
+}

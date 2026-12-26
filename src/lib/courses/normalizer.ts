@@ -95,6 +95,13 @@ export function normalizeCourseCard(rawInput: unknown): CourseCard {
     language: asNonEmptyString(raw.language) || undefined,
     mode: (asNonEmptyString(raw.mode) || undefined) as CourseMode | undefined,
     duration_hours: Math.max(0, asNumber(raw.duration_hours, 0)),
+    duration_days:
+      raw.duration_days !== null &&
+      raw.duration_days !== undefined &&
+      raw.duration_days !== '' &&
+      Number.isFinite(Number(raw.duration_days))
+        ? Math.max(0, Math.trunc(asNumber(raw.duration_days, 0)))
+        : null,
     total_lessons: Math.max(0, Math.trunc(asNumber(raw.total_lessons, 0))),
     thumbnail_url: asNonEmptyString(raw.thumbnail_url) || null,
     alt_text: asNonEmptyString(raw.alt_text) || null,
