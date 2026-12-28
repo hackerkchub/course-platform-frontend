@@ -31,9 +31,6 @@ export default function robots(): MetadataRoute.Robots {
     '/student/',
     '/dashboard/',
     '/counsellor/',
-    '/unauthorized',
-    '/login',
-    '/search',
   ];
 
   return {

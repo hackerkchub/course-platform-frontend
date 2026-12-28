@@ -103,7 +103,8 @@ describe('Vidyarthiwala Header Blog, Hidden Pricing & SEO Audit Verification', (
 
     assert.ok(sitemap.includes('`${siteUrl}/categories`'), 'Sitemap must include /categories');
     assert.equal(sitemap.includes('`${siteUrl}/search`'), false, 'Sitemap must exclude /search');
-    assert.ok(robots.includes("'/search'"), 'Robots must disallow /search');
+    assert.equal(robots.includes("'/search'"), false, 'Robots must allow /search to be crawled so Googlebot sees noindex');
+    assert.ok(robots.includes("'/admin/'"), 'Robots must disallow /admin/');
     assert.ok(robots.includes('OAI-SearchBot') && robots.includes('PerplexityBot'), 'Robots must configure AI search bots explicitly');
   });
 

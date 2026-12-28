@@ -22,6 +22,21 @@ const nextConfig: NextConfig = {
     BACKEND_URL: backendUrl,
     NEXT_PUBLIC_API_BASE_URL: backendUrl,
   },
+  // Verified permanent redirects only for equivalent renamed legal pages
+  async redirects() {
+    return [
+      {
+        source: '/privacy-policy',
+        destination: '/privacy',
+        permanent: true,
+      },
+      {
+        source: '/terms-of-service',
+        destination: '/terms',
+        permanent: true,
+      },
+    ];
+  },
   // Preserve dev /api proxy and static /files asset proxy; production API calls target BACKEND_URL directly
   async rewrites() {
     const rules = [

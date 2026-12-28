@@ -293,15 +293,23 @@ describe('Phase 2 Batch 1: Course Metrics, Taxonomy, Query Canonicals & Sitemap'
   it('5. Task 2 & 5 (P1-2 & P2-1): Sitemap uses stable/real timestamps and excludes empty categories/subcategories', async () => {
     const siteUrlSrc = readFrontend('src/lib/site-url.ts').replace('export default getSiteUrl;', '');
     const endpointsSrc = readFrontend('src/lib/api/endpoints.ts');
+    const instructorIndexingSrc = readFrontend('src/lib/seo/instructor-indexing.ts')
+      .replace("import type { InstructorProfile } from '@/types/course';", '')
+      .replace('export interface InstructorIndexingInput {', 'interface InstructorIndexingInput {')
+      .replace('export function shouldIndexInstructorProfile(', 'function shouldIndexInstructorProfile(');
+
+    const substantialBio =
+      'Senior Principal Cloud Architect with over twelve years of hands-on production engineering experience designing resilient distributed microservices, scalable observability pipelines, multi-region Kubernetes clusters, cloud security guardrails, and mentor-led capstone cohorts for software engineers across India and global remote teams.';
 
     const mockServerFetchStub = `
       ${siteUrlSrc}
       ${endpointsSrc}
+      ${instructorIndexingSrc}
       async function serverFetch(url) {
         if (String(url).includes('/api/courses')) {
           return {
             data: [
-              { id: 1, slug: 'react-pro', category_slug: 'web-dev', subcategory_slug: 'react', updated_at: '2026-12-15T10:00:00.000Z' },
+              { id: 1, slug: 'react-pro', category_slug: 'web-dev', subcategory_slug: 'react', instructor: { id: 121, name: 'Mentor' }, updated_at: '2026-12-15T10:00:00.000Z' },
               { id: 2, slug: 'node-api', category_slug: 'web-dev', subcategory_slug: 'backend' },
             ],
           };
@@ -328,7 +336,13 @@ describe('Phase 2 Batch 1: Course Metrics, Taxonomy, Query Canonicals & Sitemap'
           };
         }
         if (String(url).includes('/api/instructors')) {
-          return { data: [{ id: 121, name: 'Mentor' }] };
+          return {
+            data: [
+              { id: 121, name: 'Mentor', courses_count: 0, bio: 'Short bio' },
+              { id: 129, name: 'Thin Zero Course Instructor', courses_count: 0, bio: 'Placeholder short bio only.' },
+              { id: 130, name: 'Detailed Zero Course Mentor', courses_count: 0, bio: ${JSON.stringify(substantialBio)} },
+            ],
+          };
         }
         if (String(url).includes('/api/blogs')) {
           return {
@@ -348,6 +362,7 @@ describe('Phase 2 Batch 1: Course Metrics, Taxonomy, Query Canonicals & Sitemap'
       ["import { BlogPost } from '@/types/blog';", ''],
       ["import { PaginatedResponse, ApiResponse } from '@/types/api';", ''],
       ["import { getSiteUrl } from '@/lib/site-url';", ''],
+      ["import { shouldIndexInstructorProfile } from '@/lib/seo/instructor-indexing';", ''],
       ['Promise<MetadataRoute.Sitemap>', 'Promise<any[]>'],
       [': MetadataRoute.Sitemap', ''],
     ]);
@@ -364,11 +379,15 @@ describe('Phase 2 Batch 1: Course Metrics, Taxonomy, Query Canonicals & Sitemap'
     assert.equal(byUrl.has('https://vidyarthiwala.live/categories/empty-career/resume-empty'), false);
     assert.equal(byUrl.has('https://vidyarthiwala.live/categories/web-dev/vue-empty'), false);
 
-    // Populated categories, subcategories, courses, instructors, blogs included
+    // Zero-course thin instructor excluded; active-course and substantial-bio instructors included
+    assert.ok(byUrl.has('https://vidyarthiwala.live/instructors/121'));
+    assert.equal(byUrl.has('https://vidyarthiwala.live/instructors/129'), false);
+    assert.ok(byUrl.has('https://vidyarthiwala.live/instructors/130'));
+
+    // Populated categories, subcategories, courses, blogs included
     assert.ok(byUrl.has('https://vidyarthiwala.live/categories/web-dev'));
     assert.ok(byUrl.has('https://vidyarthiwala.live/categories/web-dev/react'));
     assert.ok(byUrl.has('https://vidyarthiwala.live/courses/react-pro'));
-    assert.ok(byUrl.has('https://vidyarthiwala.live/instructors/121'));
     assert.ok(byUrl.has('https://vidyarthiwala.live/blog/first-post'));
 
     // Real timestamps preserved when present, stable constant fallback when absent (never request timestamp)

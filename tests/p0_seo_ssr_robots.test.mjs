@@ -102,7 +102,12 @@ describe('P0-1 & P0-2 Verification: SSR Resilience, Auth Isolation & Dynamic rob
     assert.equal(JSON.stringify(rules).includes('guidexa.in'), false);
 
     const wildcardRule = Array.isArray(rules.rules) ? rules.rules[0] : rules.rules;
-    assert.ok(wildcardRule.disallow.includes('/search'), '/search must remain disallowed');
+    assert.equal(wildcardRule.disallow.includes('/search'), false, '/search should be crawlable so Googlebot can read its noindex tag');
+    assert.equal(wildcardRule.disallow.includes('/login'), false, '/login should be crawlable so Googlebot can read its noindex tag');
+    assert.equal(wildcardRule.disallow.includes('/unauthorized'), false, '/unauthorized should be crawlable so Googlebot can read its noindex tag');
+    for (const disallowed of ['/api/', '/admin/', '/instructor/', '/student/', '/dashboard/', '/counsellor/']) {
+      assert.ok(wildcardRule.disallow.includes(disallowed), `Private route ${disallowed} must remain disallowed`);
+    }
     for (const allowed of ['/courses', '/categories', '/instructors', '/blog']) {
       assert.ok(wildcardRule.allow.includes(allowed), `Public route ${allowed} must remain crawlable`);
     }

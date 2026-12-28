@@ -9,6 +9,7 @@ import {
 import { InstructorProfile, CourseCard as CourseCardType } from '@/types/course';
 import { CourseCard } from '@/components/courses/course-card';
 import { getSiteUrl } from '@/lib/site-url';
+import { shouldIndexInstructorProfile } from '@/lib/seo/instructor-indexing';
 import {
   Briefcase,
   ChevronRight,
@@ -26,15 +27,26 @@ export async function generateMetadata({
   params,
 }: InstructorDetailPageProps): Promise<Metadata> {
   const { id } = await params;
+  const instructorId = Number(id);
   const siteUrl = getSiteUrl();
+  if (!Number.isInteger(instructorId) || instructorId <= 0) {
+    return { title: 'Instructor Not Found', robots: { index: false, follow: false } };
+  }
   try {
-    const instructor = await getServerInstructorById(Number(id));
+    const [instructor, courses] = await Promise.all([
+      getServerInstructorById(instructorId),
+      getServerInstructorCourses(instructorId, 12).catch(() => [] as CourseCardType[]),
+    ]);
     if (!instructor) return { title: 'Instructor Not Found' };
 
     const title = `${instructor.name} | Faculty & Mentor Profile`;
     const description = instructor.bio || `Explore live cohorts and engineering mentorship led by ${instructor.name}.`;
-    const canonical = `${siteUrl}/instructors/${id}`;
+    const canonical = `${siteUrl}/instructors/${instructorId}`;
     const ogImage = instructor.photo_url || `${siteUrl}/brand/vidyarthiwala-og.png`;
+    const indexable = shouldIndexInstructorProfile({
+      instructor,
+      coursesCount: courses.length,
+    });
 
     return {
       title,
@@ -42,6 +54,9 @@ export async function generateMetadata({
       alternates: {
         canonical,
       },
+      robots: indexable
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
       openGraph: {
         title,
         description,
@@ -65,6 +80,9 @@ export async function generateMetadata({
 export default async function InstructorDetailPage({ params }: InstructorDetailPageProps) {
   const { id } = await params;
   const instructorId = Number(id);
+  if (!Number.isInteger(instructorId) || instructorId <= 0) {
+    notFound();
+  }
 
   let instructor: InstructorProfile | null = null;
   let courses: CourseCardType[] = [];

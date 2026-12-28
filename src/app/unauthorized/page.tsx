@@ -1,11 +1,17 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { getSiteUrl } from '@/lib/site-url';
 import { Button } from '@/components/ui/button';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
   title: 'Access Restricted',
+  alternates: {
+    canonical: `${siteUrl}/unauthorized`,
+  },
   robots: {
     index: false,
     follow: false,

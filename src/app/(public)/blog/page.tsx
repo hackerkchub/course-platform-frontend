@@ -14,9 +14,9 @@ import { FeaturedBlog } from '@/components/blog/featured-blog';
 import { BlogFilters } from '@/components/blog/blog-filters';
 import { BlogGridSkeleton } from '@/components/blog/blog-skeletons';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
+import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Pagination } from '@/components/ui/pagination';
-import { BookOpen, Sparkles, Newspaper } from 'lucide-react';
+import { BookOpen, Sparkles, Newspaper, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const siteUrl = getSiteUrl();
 
@@ -127,6 +127,17 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     ? blogs.filter((b) => b.id !== topFeaturedBlog.id)
     : blogs;
 
+  const buildBlogPageHref = (targetPage: number): string => {
+    const params = new URLSearchParams();
+    if (resolvedParams.category) params.set('category', resolvedParams.category);
+    if (resolvedParams.tag) params.set('tag', resolvedParams.tag);
+    if (resolvedParams.search) params.set('search', resolvedParams.search);
+    if (resolvedParams.sort) params.set('sort', resolvedParams.sort);
+    if (targetPage > 1) params.set('page', String(targetPage));
+    const qs = params.toString();
+    return qs ? `/blog?${qs}` : '/blog';
+  };
+
   // Breadcrumbs JSON-LD schema
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -147,12 +158,35 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     ],
   };
 
+  const blogCollectionSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: resolvedParams.category
+      ? `${resolvedParams.category} Articles — Vidyarthiwala Blog`
+      : 'Vidyarthiwala Blog — Insights, Tutorials & Career Guides',
+    url: `${siteUrl}/blog${page > 1 ? `?page=${page}` : ''}`,
+    numberOfItems: total,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: blogs.map((post, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: post.title,
+        url: `${siteUrl}/blog/${encodeURIComponent(post.slug)}`,
+      })),
+    },
+  };
+
   return (
     <>
-      {/* Schema.org Breadcrumbs */}
+      {/* Schema.org Breadcrumbs & CollectionPage */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogCollectionSchema).replace(/</g, '\\u003c') }}
       />
 
       <main className="min-h-screen bg-slate-50/50 dark:bg-slate-950/40 pb-20">
@@ -220,23 +254,37 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
             )}
           </Suspense>
 
-          {/* Pagination Navigation */}
+          {/* Pagination Navigation (Server-Rendered Links) */}
           {totalPages > 1 && (
-            <div className="mt-12 flex justify-center">
-              <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                totalItems={total}
-                pageSize={limit}
-                onPageChange={(p) => {
-                  if (typeof window !== 'undefined') {
-                    const params = new URLSearchParams(window.location.search);
-                    params.set('page', String(p));
-                    window.location.href = `${window.location.pathname}?${params.toString()}`;
-                  }
-                }}
-              />
-            </div>
+            <nav
+              aria-label="Blog pagination"
+              className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2"
+            >
+              {page > 1 && (
+                <Link href={buildBlogPageHref(Math.min(page - 1, totalPages))}>
+                  <Button variant="outline" size="sm" className="gap-1 font-semibold">
+                    <ChevronLeft className="w-4 h-4" />
+                    Previous
+                  </Button>
+                </Link>
+              )}
+
+              <div className="flex items-center gap-1 px-3">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Page <span className="font-bold text-slate-900 dark:text-white">{page}</span> of{' '}
+                  <span className="font-bold text-slate-900 dark:text-white">{totalPages}</span>
+                </span>
+              </div>
+
+              {page < totalPages && (
+                <Link href={buildBlogPageHref(page + 1)}>
+                  <Button variant="outline" size="sm" className="gap-1 font-semibold">
+                    Next
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+              )}
+            </nav>
           )}
         </div>
       </main>

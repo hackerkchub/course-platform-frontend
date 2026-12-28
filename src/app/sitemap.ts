@@ -6,6 +6,7 @@ import type { HomepageCategory } from '@/types/homepage';
 import { BlogPost } from '@/types/blog';
 import { PaginatedResponse, ApiResponse } from '@/types/api';
 import { getSiteUrl } from '@/lib/site-url';
+import { shouldIndexInstructorProfile } from '@/lib/seo/instructor-indexing';
 
 const STATIC_LAST_MODIFIED = '2026-12-20T00:00:00.000Z';
 
@@ -102,6 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let courseRoutes: MetadataRoute.Sitemap = [];
   const populatedCategorySlugs = new Set<string>();
   const populatedSubcategorySlugs = new Set<string>();
+  const instructorCourseCounts = new Map<number, number>();
 
   try {
     const coursesRes = await serverFetch<PaginatedResponse<CourseCard>>(
@@ -115,6 +117,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const subSlug = course.subcategory?.slug || course.subcategory_slug;
       if (catSlug) populatedCategorySlugs.add(catSlug);
       if (subSlug) populatedSubcategorySlugs.add(subSlug);
+
+      const insId = Number(course.instructor?.id ?? 0);
+      if (Number.isInteger(insId) && insId > 0) {
+        instructorCourseCounts.set(insId, (instructorCourseCounts.get(insId) || 0) + 1);
+      }
 
       return {
         url: `${siteUrl}/courses/${course.slug}`,
@@ -182,12 +189,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
     const instructors = (insRes?.data as unknown as InstructorProfile[]) || [];
     if (Array.isArray(instructors)) {
-      instructorRoutes = instructors.map((ins) => ({
-        url: `${siteUrl}/instructors/${ins.id}`,
-        lastModified: resolveStableLastModified(ins.updated_at, ins.created_at),
-        changeFrequency: 'monthly' as const,
-        priority: 0.6,
-      }));
+      instructorRoutes = instructors
+        .filter((ins) => {
+          const coursesCount =
+            instructorCourseCounts.get(Number(ins.id)) ?? Number(ins.course_count || 0);
+          return shouldIndexInstructorProfile({ instructor: ins, coursesCount });
+        })
+        .map((ins) => ({
+          url: `${siteUrl}/instructors/${ins.id}`,
+          lastModified: resolveStableLastModified(ins.updated_at, ins.created_at),
+          changeFrequency: 'monthly' as const,
+          priority: 0.6,
+        }));
     }
   } catch {
     instructorRoutes = [];

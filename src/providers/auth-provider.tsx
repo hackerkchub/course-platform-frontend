@@ -31,7 +31,7 @@ const AuthContext = createContext<AuthContextType>({
 
 export function AuthProvider({
   children,
-  initialUser = null,
+  initialUser,
 }: {
   children: React.ReactNode;
   initialUser?: UserProfile | null;
@@ -53,7 +53,7 @@ export function AuthProvider({
         return null;
       }
     },
-    initialData: initialUser,
+    initialData: initialUser ?? undefined,
     staleTime: 5 * 60 * 1000,
   });
 

@@ -231,51 +231,68 @@ export function Header({ initialCategories }: HeaderProps = {}) {
                     </Link>
                   </div>
 
-                  {categories.length > 0 ? (
+                  {categories.filter((c) => {
+                    const cnt = c.total_courses ?? c.course_count;
+                    return cnt === undefined || Number(cnt) > 0;
+                  }).length > 0 ? (
                     <div className="grid grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1">
-                      {categories.slice(0, 8).map((cat) => (
-                        <div
-                          key={cat.id}
-                          className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 hover:border-blue-200 hover:bg-blue-50/40 dark:hover:border-blue-800 transition-colors"
-                        >
-                          <Link
-                            href={`/categories/${cat.slug}`}
-                            onClick={() => setMegaMenuOpen(false)}
-                            className="flex items-center justify-between gap-2 group"
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
-                                <Layers className="w-4 h-4" />
-                              </span>
-                              <div className="min-w-0">
-                                <span className="block text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 truncate">
-                                  {cat.name}
-                                </span>
-                                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                  {cat.total_courses ?? 0}{' '}
-                                  {cat.total_courses === 1 ? 'Course' : 'Courses'}
-                                </span>
-                              </div>
-                            </div>
-                            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0" />
-                          </Link>
+                      {categories
+                        .filter((c) => {
+                          const cnt = c.total_courses ?? c.course_count;
+                          return cnt === undefined || Number(cnt) > 0;
+                        })
+                        .slice(0, 8)
+                        .map((cat) => {
+                          const populatedSubs = Array.isArray(cat.subcategories)
+                            ? cat.subcategories.filter((sub) => {
+                                const subCnt = sub.total_courses ?? sub.course_count;
+                                return subCnt === undefined || Number(subCnt) > 0;
+                              })
+                            : [];
+                          return (
+                            <div
+                              key={cat.id}
+                              className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 hover:border-blue-200 hover:bg-blue-50/40 dark:hover:border-blue-800 transition-colors"
+                            >
+                              <Link
+                                href={`/categories/${encodeURIComponent(cat.slug)}`}
+                                onClick={() => setMegaMenuOpen(false)}
+                                className="flex items-center justify-between gap-2 group"
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
+                                    <Layers className="w-4 h-4" />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <span className="block text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 truncate">
+                                      {cat.name}
+                                    </span>
+                                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                      {cat.total_courses ?? 0}{' '}
+                                      {cat.total_courses === 1 ? 'Course' : 'Courses'}
+                                    </span>
+                                  </div>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0" />
+                              </Link>
 
-                          {Array.isArray(cat.subcategories) && cat.subcategories.length > 0 && (
-                            <div className="mt-2.5 flex flex-wrap gap-1.5 pl-10">
-                              {cat.subcategories.slice(0, 4).map((sub) => (
-                                <Link
-                                  key={sub.id}
-                                  href={`/courses?category=${encodeURIComponent(cat.slug)}&subcategory=${encodeURIComponent(sub.slug)}`}
-                                  onClick={() => setMegaMenuOpen(false)}
-                                  className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600 transition-colors"
-                                >
-                                  {sub.name}
-                                </Link>
-                              ))}
+                              {populatedSubs.length > 0 && (
+                                <div className="mt-2.5 flex flex-wrap gap-1.5 pl-10">
+                                  {populatedSubs.slice(0, 4).map((sub) => (
+                                    <Link
+                                      key={sub.id}
+                                      href={`/categories/${encodeURIComponent(cat.slug)}/${encodeURIComponent(sub.slug)}`}
+                                      onClick={() => setMegaMenuOpen(false)}
+                                      className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600 transition-colors"
+                                    >
+                                      {sub.name}
+                                    </Link>
+                                  ))}
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                      ))}
+                          );
+                        })}
                     </div>
                   ) : (
                     <div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
@@ -439,17 +456,22 @@ export function Header({ initialCategories }: HeaderProps = {}) {
             </button>
             {mobileCategoriesOpen && (
               <div className="px-3 pb-3 space-y-1.5 border-t border-slate-200/70 dark:border-slate-700 pt-2">
-                {categories.map((cat) => (
-                  <Link
-                    key={cat.id}
-                    href={`/categories/${cat.slug}`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:text-blue-600"
-                  >
-                    <span className="truncate">{cat.name}</span>
-                    <span className="text-[11px] text-slate-400">{cat.total_courses ?? 0}</span>
-                  </Link>
-                ))}
+                {categories
+                  .filter((c) => {
+                    const cnt = c.total_courses ?? c.course_count;
+                    return cnt === undefined || Number(cnt) > 0;
+                  })
+                  .map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={`/categories/${encodeURIComponent(cat.slug)}`}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:text-blue-600"
+                    >
+                      <span className="truncate">{cat.name}</span>
+                      <span className="text-[11px] text-slate-400">{cat.total_courses ?? 0}</span>
+                    </Link>
+                  ))}
                 <Link
                   href="/categories"
                   onClick={() => setMobileMenuOpen(false)}

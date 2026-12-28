@@ -124,7 +124,7 @@ export function CourseCard({ course: rawCourse }: CourseCardProps) {
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           {categorySlug ? (
             <Link
-              href={`/courses?category=${categorySlug}`}
+              href={`/categories/${encodeURIComponent(categorySlug)}`}
               className="font-medium text-blue-600 dark:text-blue-400 hover:underline truncate max-w-[60%]"
             >
               {categoryName}

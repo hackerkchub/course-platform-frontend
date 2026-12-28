@@ -168,7 +168,7 @@ export default function AboutPage() {
       title: 'Full Stack Web Development',
       description:
         'Develop end-to-end web applications with modern frontend frameworks, scalable API backends, and robust database layers.',
-      link: '/courses?category=web-development',
+      link: '/categories/web-development',
     },
     {
       icon: Brain,

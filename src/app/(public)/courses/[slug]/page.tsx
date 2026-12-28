@@ -1,6 +1,6 @@
 import React from 'react';
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { serverFetch } from '@/lib/api/server';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { hasServerAuthCookies } from '@/lib/auth/server-auth';
@@ -43,7 +43,8 @@ export async function generateMetadata({
       course.basic.short_description ||
       'Master modern software engineering with verified curriculum and veteran mentorship on Vidyarthiwala.';
     const ogImage = course.seo?.og_image_url || course.media?.thumbnail_url || `${siteUrl}/brand/vidyarthiwala-og.png`;
-    const canonical = `${siteUrl}/courses/${slug}`;
+    const canonicalSlug = course.basic.slug || slug;
+    const canonical = `${siteUrl}/courses/${encodeURIComponent(canonicalSlug)}`;
 
     return {
       title,
@@ -118,6 +119,11 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
 
   if (!course || !course.basic) {
     notFound();
+  }
+
+  // Propagate backend course_slug_history 301 resolution as a permanent 308 frontend redirect
+  if (course.basic.slug && course.basic.slug !== slug) {
+    permanentRedirect(`/courses/${encodeURIComponent(course.basic.slug)}`);
   }
 
   // Fetch related courses from the same category, or popular catalog (ISR cached)

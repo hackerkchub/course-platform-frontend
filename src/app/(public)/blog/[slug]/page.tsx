@@ -163,7 +163,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
     keywords: blog.seo?.keywords,
   };
 
-  // Breadcrumb Schema
+  // Breadcrumb Schema (exclude noindex /blog?category=... URLs from structured data)
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -180,29 +180,12 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
         name: 'Blog',
         item: `${siteUrl}/blog`,
       },
-      ...(blog.category
-        ? [
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: blog.category.name,
-              item: `${siteUrl}/blog?category=${blog.category.slug}`,
-            },
-            {
-              '@type': 'ListItem',
-              position: 4,
-              name: blog.title,
-              item: `${siteUrl}/blog/${blog.slug}`,
-            },
-          ]
-        : [
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: blog.title,
-              item: `${siteUrl}/blog/${blog.slug}`,
-            },
-          ]),
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: blog.title,
+        item: `${siteUrl}/blog/${blog.slug}`,
+      },
     ],
   };
 
