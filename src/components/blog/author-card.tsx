@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { BlogAuthor, BlogInstructor } from '@/types/blog';
+import { resolveAssetUrl } from '@/lib/api/config';
 import { User, Award, ArrowUpRight } from 'lucide-react';
 
 interface AuthorCardProps {
@@ -13,7 +14,7 @@ interface AuthorCardProps {
 export function AuthorCard({ author, instructor, className }: AuthorCardProps) {
   const isInstructor = author.type === 'instructor' && instructor?.id;
   const authorName = instructor?.name || author.name || 'Editorial Team';
-  const authorPhoto = instructor?.photo || author.avatar;
+  const authorPhoto = resolveAssetUrl(instructor?.photo || author.avatar);
   const designation = instructor?.designation || (author.type === 'admin' ? 'Vidyarthiwala Editorial Team' : 'Expert Instructor');
 
   const content = (

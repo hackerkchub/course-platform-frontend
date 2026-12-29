@@ -1,5 +1,7 @@
+import { resolveAssetUrl } from './api/config';
+
 /**
- * Secure Isomorphic HTML Sanitizer & Heading Extractor for Guidexa Blog Articles
+ * Secure Isomorphic HTML Sanitizer & Heading Extractor for Vidyarthiwala Articles and Courses
  * Runs safely on both Node.js (RSC) and browser client without DOM dependencies.
  */
 
@@ -68,7 +70,7 @@ function sanitizeCommonHtml(rawHtml: string): string {
     return `<a${cleanAttrs ? ' ' + cleanAttrs : ''}>${content}</a>`;
   });
 
-  // Enforce safe image URLs and responsive styling
+  // Enforce safe image URLs, canonical /files/... absolute resolution, and responsive styling
   cleaned = cleaned.replace(/<img\b([^>]*)>/gi, (_match, attrs) => {
     const srcMatch = attrs.match(/src\s*=\s*(?:'([^']*)'|"([^"]*)"|([^\s>]+))/i);
     const src = (srcMatch ? srcMatch[1] || srcMatch[2] || srcMatch[3] : '').trim();
@@ -77,7 +79,15 @@ function sanitizeCommonHtml(rawHtml: string): string {
       return '';
     }
 
+    const resolvedSrc = resolveAssetUrl(src);
     let cleanAttrs = attrs.replace(/\bloading\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '').trim();
+    if (resolvedSrc && resolvedSrc !== src) {
+      const safeEscapedSrc = resolvedSrc.replace(/"/g, '&quot;');
+      cleanAttrs = cleanAttrs.replace(
+        /\bsrc\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/i,
+        `src="${safeEscapedSrc}"`
+      );
+    }
     cleanAttrs += ' loading="lazy" class="rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 my-4 max-w-full h-auto"';
 
     return `<img ${cleanAttrs}>`;
@@ -112,12 +122,17 @@ export function sanitizeBlogHtml(rawHtml: string): {
 
   let cleaned = sanitizeCommonHtml(rawHtml);
 
+  // Demote embedded article-body <h1> tags to <h2> so each blog page preserves a single semantic <h1>
+  // while still including demoted headings in the Table of Contents with clean anchor IDs.
+  cleaned = cleaned.replace(/<h1(\b[^>]*)>([\s\S]*?)<\/h1>/gi, '<h2$1>$2</h2>');
+
   // Extract headings and inject IDs for Table of Contents
   const headings: TableOfContentsItem[] = [];
   const headingCounts: Record<string, number> = {};
 
-  cleaned = cleaned.replace(/<(h[2-4])([^>]*)>(.*?)<\/\1>/gi, (match, tag, attrs, content) => {
-    const level = parseInt(tag[1], 10);
+  cleaned = cleaned.replace(/<(h[2-4])(\b[^>]*)>([\s\S]*?)<\/\1>/gi, (match, tag, attrs, content) => {
+    const normalizedTag = tag.toLowerCase();
+    const level = parseInt(normalizedTag[1], 10);
     const plainText = content.replace(/<[^>]*>/g, '').trim();
     if (!plainText) return match;
 
@@ -134,7 +149,7 @@ export function sanitizeBlogHtml(rawHtml: string): {
     headings.push({ id, text: plainText, level });
 
     const cleanAttrs = attrs.replace(/\bid\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '').trim();
-    return `<${tag} id="${id}"${cleanAttrs ? ' ' + cleanAttrs : ''}>${content}</${tag}>`;
+    return `<${normalizedTag} id="${id}"${cleanAttrs ? ' ' + cleanAttrs : ''}>${content}</${normalizedTag}>`;
   });
 
   return {

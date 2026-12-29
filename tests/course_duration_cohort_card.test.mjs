@@ -86,6 +86,12 @@ async function loadCourseDetailViewWithStubs() {
     `export function sanitizeCourseHtml(s) { return String(s || ''); }`,
     'utf8'
   );
+  const configStubTmp = path.join(__dirname, `.tmp_dur_cfg_${Date.now()}.mjs`);
+  await fs.writeFile(
+    configStubTmp,
+    `export function resolveAssetUrl(s) { return String(s || ''); }`,
+    'utf8'
+  );
   const subCompStubTmp = path.join(__dirname, `.tmp_dur_sub_${Date.now()}.mjs`);
   await fs.writeFile(
     subCompStubTmp,
@@ -117,6 +123,7 @@ async function loadCourseDetailViewWithStubs() {
       .replace(`'@/components/courses/social-actions'`, JSON.stringify(pathToFileURL(subCompStubTmp).href))
       .replace(`'@/components/courses/course-telemetry'`, JSON.stringify(pathToFileURL(subCompStubTmp).href))
       .replace(`'@/lib/courses/pricing'`, JSON.stringify(pathToFileURL(pricingTmp).href))
+      .replace(`'@/lib/api/config'`, JSON.stringify(pathToFileURL(configStubTmp).href))
       .replace(`'@/lib/sanitize'`, JSON.stringify(pathToFileURL(sanitizeStubTmp).href))
       .replace(`'@/components/ui/badge'`, JSON.stringify(pathToFileURL(badgeTmp).href))
       .replace(`'@/components/ui/button'`, JSON.stringify(pathToFileURL(buttonTmp).href))
@@ -133,6 +140,7 @@ async function loadCourseDetailViewWithStubs() {
       for (const f of [
         detailTmp,
         subCompStubTmp,
+        configStubTmp,
         sanitizeStubTmp,
         wishStubTmp,
         authStubTmp,

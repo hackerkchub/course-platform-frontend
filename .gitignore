@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# transient node:test transpiled helpers
+tests/.tmp_*.mjs
+tests/.tmp-*.mjs

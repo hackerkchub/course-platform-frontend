@@ -36,6 +36,7 @@ const siteUrl = getSiteUrl();
 
 export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/about`;
+  const ogImage = `${siteUrl}/brand/vidyarthiwala-og.png`;
 
   return {
     title: 'About Us — Learn With Purpose. Build With Confidence.',
@@ -51,12 +52,21 @@ export async function generateMetadata(): Promise<Metadata> {
       url: canonicalUrl,
       siteName: 'Vidyarthiwala',
       type: 'website',
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: 'About Vidyarthiwala — Structured Technology Education',
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: 'About Vidyarthiwala — Learn With Purpose. Build With Confidence.',
       description:
         'Vidyarthiwala is a learning platform focused on helping individuals develop technical knowledge, strengthen practical skills and move forward through structured learning and hands-on experience.',
+      images: [ogImage],
     },
   };
 }

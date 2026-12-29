@@ -14,6 +14,7 @@ import { CourseDetailView } from '@/components/courses/course-detail-view';
 import { buildCourseJsonLd } from '@/lib/courses/metrics';
 import { normalizeCourseCard } from '@/lib/courses/normalizer';
 import { getSiteUrl, stripBrandTitleSuffix } from '@/lib/site-url';
+import { resolveSeoMediaUrl } from '@/lib/api/config';
 
 const siteUrl = getSiteUrl();
 
@@ -42,7 +43,9 @@ export async function generateMetadata({
       course.seo?.seo_description ||
       course.basic.short_description ||
       'Master modern software engineering with verified curriculum and veteran mentorship on Vidyarthiwala.';
-    const ogImage = course.seo?.og_image_url || course.media?.thumbnail_url || `${siteUrl}/brand/vidyarthiwala-og.png`;
+    const ogImage =
+      resolveSeoMediaUrl(course.seo?.og_image_url || course.media?.thumbnail_url, siteUrl) ||
+      `${siteUrl}/brand/vidyarthiwala-og.png`;
     const canonicalSlug = course.basic.slug || slug;
     const canonical = `${siteUrl}/courses/${encodeURIComponent(canonicalSlug)}`;
 

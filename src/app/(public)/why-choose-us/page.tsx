@@ -42,6 +42,7 @@ const siteUrl = getSiteUrl();
 
 export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${siteUrl}/why-choose-us`;
+  const ogImage = `${siteUrl}/brand/vidyarthiwala-og.png`;
 
   return {
     title: 'Why Choose Us — Structured Learning & Practical Tech Skills',
@@ -57,12 +58,21 @@ export async function generateMetadata(): Promise<Metadata> {
       url: canonicalUrl,
       siteName: 'Vidyarthiwala',
       type: 'website',
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: 'Why Choose Vidyarthiwala — Structured Learning & Practical Tech Skills',
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: 'Why Choose Vidyarthiwala — Structured Learning & Practical Tech Skills',
       description:
         'Discover why learners choose Vidyarthiwala: structured curricula, hands-on project assignments, continuous progress tracking, and honest tech education.',
+      images: [ogImage],
     },
   };
 }

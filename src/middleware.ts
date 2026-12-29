@@ -2,11 +2,14 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 const CANONICAL_HOST = 'vidyarthiwala.live';
+const WWW_CANONICAL_HOST = `www.${CANONICAL_HOST}`;
 
 /**
  * Next.js Edge Middleware
- * 1. Enforces canonical production origin (https://vidyarthiwala.live) via 308 redirect
- *    whenever production traffic arrives over plain HTTP or the www subdomain.
+ * 1. Enforces canonical apex host (www.vidyarthiwala.live -> https://vidyarthiwala.live) via 308 redirect
+ *    in production without relying on unverified upstream proxy protocol headers (avoiding HTTP->HTTPS
+ *    redirect loops when cPanel LiteSpeed/Passenger terminates TLS and connects over internal HTTP).
+ *    HTTP -> HTTPS enforcement belongs at the cPanel/LiteSpeed web-server layer.
  * 2. Performs non-authoritative optimistic route redirection based on cookie presence.
  *    True cryptographic authorization is enforced server-side via requireRole() and backend API guards.
  */
@@ -24,24 +27,8 @@ export function middleware(request: NextRequest) {
       .trim()
       .toLowerCase();
     const hostname = rawHost.split(':')[0];
-    const forwardedProto = (request.headers.get('x-forwarded-proto') || '')
-      .split(',')[0]
-      .trim()
-      .toLowerCase();
-    const forwardedSsl = (request.headers.get('x-forwarded-ssl') || '').trim().toLowerCase();
-    const forwardedPort = (request.headers.get('x-forwarded-port') || '')
-      .split(',')[0]
-      .trim();
-    const isProxyTls =
-      forwardedProto === 'https' || forwardedSsl === 'on' || forwardedPort === '443';
 
-    const isKnownProdHost =
-      hostname === CANONICAL_HOST || hostname === `www.${CANONICAL_HOST}`;
-
-    // Redirect www -> apex unconditionally; redirect HTTP -> HTTPS only when the upstream proxy
-    // explicitly reports plain HTTP and no TLS proxy header is present (safe for Apache/Passenger).
-    const isExplicitHttp = forwardedProto === 'http' && !isProxyTls;
-    if (isKnownProdHost && (hostname !== CANONICAL_HOST || isExplicitHttp)) {
+    if (hostname === WWW_CANONICAL_HOST) {
       const targetUrl = new URL(`https://${CANONICAL_HOST}${pathname}${search}`);
       return NextResponse.redirect(targetUrl, 308);
     }

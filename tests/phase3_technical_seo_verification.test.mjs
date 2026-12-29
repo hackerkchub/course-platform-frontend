@@ -32,7 +32,7 @@ async function transpileAndLoad(relPath, replacements = []) {
 }
 
 describe('Phase 3 Technical SEO & Indexing Verification (Batches 1-4)', () => {
-  it('1. Batch 1: Edge middleware enforces https://vidyarthiwala.live 308 canonical origin in production and preserves auth redirects', async () => {
+  it('1. Batch 1: Edge middleware enforces www->apex 308 without proxy-header loops and preserves portal auth boundaries', async () => {
     const nextResponseMock = `
       const NextResponse = {
         redirect(url, status = 307) {
@@ -78,7 +78,7 @@ describe('Phase 3 Technical SEO & Indexing Verification (Batches 1-4)', () => {
     const prevEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
     try {
-      // www subdomain -> 308 apex HTTPS
+      // www subdomain -> 308 apex HTTPS (and following redirect terminates without looping)
       const wwwRes = mod.middleware(
         makeReq({ url: 'https://www.vidyarthiwala.live/courses?page=2', host: 'www.vidyarthiwala.live', proto: 'https' })
       );
@@ -86,21 +86,32 @@ describe('Phase 3 Technical SEO & Indexing Verification (Batches 1-4)', () => {
       assert.equal(wwwRes.status, 308);
       assert.equal(wwwRes.url, 'https://vidyarthiwala.live/courses?page=2');
 
-      // explicit plain HTTP apex -> 308 HTTPS apex
-      const httpRes = mod.middleware(
+      const hop2Res = mod.middleware(
+        makeReq({ url: wwwRes.url, host: 'vidyarthiwala.live', proto: 'http' })
+      );
+      assert.equal(hop2Res.type, 'next', 'Redirect destination must terminate without looping even if internal proto is http');
+
+      // www over plain HTTP -> single 308 to apex HTTPS
+      const wwwHttpRes = mod.middleware(
+        makeReq({ url: 'http://www.vidyarthiwala.live/blog', host: 'www.vidyarthiwala.live', proto: 'http' })
+      );
+      assert.equal(wwwHttpRes.type, 'redirect');
+      assert.equal(wwwHttpRes.status, 308);
+      assert.equal(wwwHttpRes.url, 'https://vidyarthiwala.live/blog');
+
+      // apex HTTP with forwardedProto='http' -> next() (must NOT loop on Passenger synthesized http header)
+      const explicitHttpApexRes = mod.middleware(
         makeReq({ url: 'http://vidyarthiwala.live/blog', host: 'vidyarthiwala.live', proto: 'http' })
       );
-      assert.equal(httpRes.type, 'redirect');
-      assert.equal(httpRes.status, 308);
-      assert.equal(httpRes.url, 'https://vidyarthiwala.live/blog');
+      assert.equal(explicitHttpApexRes.type, 'next');
 
-      // canonical apex with missing x-forwarded-proto (internal Apache/Passenger HTTP proxy) -> next()
+      // canonical apex with missing x-forwarded-proto -> next()
       const missingProtoRes = mod.middleware(
         makeReq({ url: 'http://vidyarthiwala.live/courses', host: 'vidyarthiwala.live', proto: '' })
       );
       assert.equal(missingProtoRes.type, 'next');
 
-      // canonical HTTPS apex -> next()
+      // canonical HTTPS apex with forwardedProto='https' -> next()
       const apexRes = mod.middleware(
         makeReq({ url: 'https://vidyarthiwala.live/courses', host: 'vidyarthiwala.live', proto: 'https' })
       );
@@ -112,12 +123,17 @@ describe('Phase 3 Technical SEO & Indexing Verification (Batches 1-4)', () => {
       );
       assert.equal(localRes.type, 'next');
 
-      // private route without auth cookie -> redirect to /login?returnUrl=...
-      const protectedRes = mod.middleware(
-        makeReq({ url: 'https://vidyarthiwala.live/student/dashboard', host: 'vidyarthiwala.live', proto: 'https' })
-      );
-      assert.equal(protectedRes.type, 'redirect');
-      assert.equal(protectedRes.url, 'https://vidyarthiwala.live/login?returnUrl=%2Fstudent%2Fdashboard');
+      // private portal routes without auth cookie -> redirect to /login?returnUrl=...
+      for (const privPath of ['/student/dashboard', '/admin/dashboard', '/counsellor/dashboard', '/instructor/dashboard']) {
+        const protectedRes = mod.middleware(
+          makeReq({ url: `https://vidyarthiwala.live${privPath}`, host: 'vidyarthiwala.live', proto: 'https' })
+        );
+        assert.equal(protectedRes.type, 'redirect');
+        assert.equal(
+          protectedRes.url,
+          `https://vidyarthiwala.live/login?returnUrl=${encodeURIComponent(privPath)}`
+        );
+      }
 
       // private route with auth cookie -> next()
       const authedProtectedRes = mod.middleware(
@@ -139,13 +155,6 @@ describe('Phase 3 Technical SEO & Indexing Verification (Batches 1-4)', () => {
         makeReq({ url: 'https://vidyarthiwala.live/instructors/121', host: 'vidyarthiwala.live', proto: 'https' })
       );
       assert.equal(pubInstructorDetailRes.type, 'next');
-
-      // private /instructor/dashboard without cookie MUST still redirect
-      const privInstructorRes = mod.middleware(
-        makeReq({ url: 'https://vidyarthiwala.live/instructor/dashboard', host: 'vidyarthiwala.live', proto: 'https' })
-      );
-      assert.equal(privInstructorRes.type, 'redirect');
-      assert.equal(privInstructorRes.url, 'https://vidyarthiwala.live/login?returnUrl=%2Finstructor%2Fdashboard');
     } finally {
       process.env.NODE_ENV = prevEnv;
     }
@@ -272,5 +281,140 @@ describe('Phase 3 Technical SEO & Indexing Verification (Batches 1-4)', () => {
 
     const authProviderSrc = readFrontend('src/providers/auth-provider.tsx');
     assert.ok(authProviderSrc.includes('initialData: initialUser ?? undefined'));
+  });
+
+  it('7. Final Batch: Static pages define vidyarthiwala-og.png for both OpenGraph and Twitter without duplicates', () => {
+    for (const rel of [
+      'src/app/(public)/about/page.tsx',
+      'src/app/(public)/why-choose-us/page.tsx',
+      'src/app/(public)/faq/layout.tsx',
+      'src/app/(public)/contact/layout.tsx',
+    ]) {
+      const src = readFrontend(rel);
+      assert.ok(src.includes('vidyarthiwala-og.png'), `${rel} must reference vidyarthiwala-og.png`);
+      assert.ok(src.includes('openGraph:') && src.includes('twitter:'), `${rel} must declare openGraph and twitter`);
+      const ogMatches = src.match(/images\s*:\s*\[/g) || [];
+      assert.ok(ogMatches.length >= 2, `${rel} must set images on both openGraph and twitter`);
+    }
+  });
+
+  it('8. Final Batch: sanitizeBlogHtml demotes embedded H1 to H2, preserves ToC IDs/XSS safety, and normalizes /files/ images', async () => {
+    const configMod = await transpileAndLoad('src/lib/api/config.ts');
+    const configInline = `
+      function resolveAssetUrl(rawUrl) {
+        return ${configMod.resolveAssetUrl.toString().includes('getCanonicalAssetBaseUrl') ? "rawUrl" : "rawUrl"};
+      }
+    `;
+    void configInline;
+
+    // Inline getCanonicalAssetBaseUrl + resolveAssetUrl directly via transpiling sanitize.ts with config helper
+    const configSrc = readFrontend('src/lib/api/config.ts');
+    const sanitizeSrc = readFrontend('src/lib/sanitize.ts').replace(
+      "import { resolveAssetUrl } from './api/config';",
+      configSrc
+    );
+    const transpiled = ts.transpileModule(sanitizeSrc, {
+      compilerOptions: {
+        module: ts.ModuleKind.ESNext,
+        target: ts.ScriptTarget.ES2022,
+      },
+    });
+    const prevEnv = process.env.NODE_ENV;
+    const prevApi = process.env.NEXT_PUBLIC_API_BASE_URL;
+    process.env.NODE_ENV = 'production';
+    delete process.env.NEXT_PUBLIC_API_BASE_URL;
+    try {
+      const mod = await import(
+        `data:text/javascript;base64,${Buffer.from(transpiled.outputText, 'utf8').toString('base64')}`
+      );
+
+      const sampleBlogHtml = `
+        <h1 class="hero-sub">Embedded Main Heading</h1>
+        <p>Intro text with XSS test <script>alert(1)</script> and <img src="/files/images/diagram.webp" alt="Arch" onerror="alert(2)">.</p>
+        <H1 id="stale-id">Second Embedded Heading</H1>
+        <h3>Sub Section Details</h3>
+        <img src="/brand/vidyarthiwala-og.png" alt="Local Brand">
+        <a href="javascript:alert(3)">Bad</a>
+      `;
+
+      const { sanitizedHtml, headings } = mod.sanitizeBlogHtml(sampleBlogHtml);
+      assert.equal(/<h1\b/i.test(sanitizedHtml), false, 'Blog body must contain zero <h1> tags after sanitization');
+      assert.ok(sanitizedHtml.includes('<h2 id="embedded-main-heading" class="hero-sub">Embedded Main Heading</h2>'));
+      assert.ok(sanitizedHtml.includes('<h2 id="second-embedded-heading">Second Embedded Heading</h2>'));
+      assert.ok(sanitizedHtml.includes('<h3 id="sub-section-details">Sub Section Details</h3>'));
+      assert.equal(headings.length, 3);
+      assert.deepEqual(
+        headings.map((h) => ({ id: h.id, level: h.level })),
+        [
+          { id: 'embedded-main-heading', level: 2 },
+          { id: 'second-embedded-heading', level: 2 },
+          { id: 'sub-section-details', level: 3 },
+        ]
+      );
+      assert.equal(sanitizedHtml.includes('<script>'), false);
+      assert.equal(sanitizedHtml.includes('onerror='), false);
+      assert.equal(sanitizedHtml.includes('javascript:'), false);
+      assert.ok(sanitizedHtml.includes('src="https://api.vidyarthiwala.live/files/images/diagram.webp"'));
+      assert.ok(sanitizedHtml.includes('src="/brand/vidyarthiwala-og.png"'));
+
+      const courseHtml = mod.sanitizeCourseHtml('<p>Syllabus</p><img src="/files/images/syllabus.png" alt="Syllabus">');
+      assert.ok(courseHtml.includes('src="https://api.vidyarthiwala.live/files/images/syllabus.png"'));
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+      if (prevApi !== undefined) process.env.NEXT_PUBLIC_API_BASE_URL = prevApi;
+    }
+  });
+
+  it('9. Final Batch: Blog SEO titles strip duplicated suffixes and trim long headlines on safe word boundaries', async () => {
+    const mod = await transpileAndLoad('src/lib/site-url.ts');
+
+    assert.equal(mod.stripBrandTitleSuffix('Cloud Patterns | Vidyarthiwala'), 'Cloud Patterns');
+    assert.equal(mod.stripBrandTitleSuffix('Cloud Patterns | Vidyarthiwala — Vidyarthiwala Blog'), 'Cloud Patterns');
+    assert.equal(mod.buildBlogSeoTitle('Kubernetes Guide | Vidyarthiwala', 'Much Longer Headline'), 'Kubernetes Guide');
+
+    const trimmed = mod.buildBlogSeoTitle(
+      null,
+      'Complete Production Step-by-Step Guide to Distributed Caching Systems Architecture and Observability'
+    );
+    assert.ok(trimmed.length <= 55, `Expected <= 55 chars, got ${trimmed.length}: ${trimmed}`);
+    assert.equal(trimmed, 'Complete Production Step-by-Step Guide to Distributed');
+    assert.equal(mod.buildBlogSeoTitle(null, 'Short Tech Post | Vidyarthiwala'), 'Short Tech Post');
+  });
+
+  it('10. Final Batch: Canonical asset URL resolver normalizes /files/... safely while preserving rewrites', async () => {
+    const mod = await transpileAndLoad('src/lib/api/config.ts');
+
+    assert.equal(
+      mod.resolveAssetUrl('/files/images/post-cover.webp', { NODE_ENV: 'production' }),
+      'https://api.vidyarthiwala.live/files/images/post-cover.webp'
+    );
+    assert.equal(
+      mod.resolveAssetUrl('/files/images/post-cover.webp', {
+        NODE_ENV: 'production',
+        INTERNAL_BACKEND_URL: 'http://127.0.0.1:5000',
+        NEXT_PUBLIC_API_BASE_URL: 'https://api.vidyarthiwala.live',
+      }),
+      'https://api.vidyarthiwala.live/files/images/post-cover.webp'
+    );
+    assert.equal(
+      mod.resolveAssetUrl('/brand/vidyarthiwala-og.png', { NODE_ENV: 'production' }),
+      '/brand/vidyarthiwala-og.png'
+    );
+    assert.equal(
+      mod.resolveSeoMediaUrl('/brand/vidyarthiwala-og.png', 'https://vidyarthiwala.live', { NODE_ENV: 'production' }),
+      'https://vidyarthiwala.live/brand/vidyarthiwala-og.png'
+    );
+    assert.equal(
+      mod.resolveSeoMediaUrl('/files/images/cover.webp', 'https://vidyarthiwala.live', { NODE_ENV: 'production' }),
+      'https://api.vidyarthiwala.live/files/images/cover.webp'
+    );
+
+    const nextCfg = readFrontend('next.config.ts');
+    assert.ok(nextCfg.includes("source: '/files/:path*'"), 'Existing /files/:path* rewrite must remain intact');
+
+    const blogDetailSrc = readFrontend('src/app/(public)/blog/[slug]/page.tsx');
+    assert.ok(blogDetailSrc.includes('buildBlogSeoTitle'));
+    assert.ok(blogDetailSrc.includes('resolveAssetUrl'));
+    assert.ok(blogDetailSrc.includes('resolveSeoMediaUrl'));
   });
 });

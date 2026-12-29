@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { BlogPost } from '@/types/blog';
+import { resolveAssetUrl } from '@/lib/api/config';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Sparkles, Clock, Calendar, ArrowRight, BookOpen, User } from 'lucide-react';
@@ -14,6 +15,7 @@ interface FeaturedBlogProps {
 
 export function FeaturedBlog({ blog }: FeaturedBlogProps) {
   const [imgError, setImgError] = useState(false);
+  const featuredImageUrl = resolveAssetUrl(blog.featured_image);
 
   const formattedDate = blog.published_at
     ? new Date(blog.published_at).toLocaleDateString('en-US', {
@@ -96,9 +98,9 @@ export function FeaturedBlog({ blog }: FeaturedBlogProps) {
         {/* Right Column: Hero Cover Image */}
         <div className="lg:col-span-5">
           <Link href={`/blog/${blog.slug}`} className="block relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-            {blog.featured_image && !imgError ? (
+            {featuredImageUrl && !imgError ? (
               <Image
-                src={blog.featured_image}
+                src={featuredImageUrl}
                 alt={blog.featured_image_alt || blog.title}
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
