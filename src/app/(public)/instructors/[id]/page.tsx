@@ -9,6 +9,8 @@ import {
 import { InstructorProfile, CourseCard as CourseCardType } from '@/types/course';
 import { CourseCard } from '@/components/courses/course-card';
 import { getSiteUrl } from '@/lib/site-url';
+import { resolveAssetUrl, resolveSeoMediaUrl } from '@/lib/api/config';
+import { shouldIndexInstructorProfile } from '@/lib/seo/instructor-indexing';
 import {
   Briefcase,
   ChevronRight,
@@ -26,15 +28,27 @@ export async function generateMetadata({
   params,
 }: InstructorDetailPageProps): Promise<Metadata> {
   const { id } = await params;
+  const instructorId = Number(id);
   const siteUrl = getSiteUrl();
+  if (!Number.isInteger(instructorId) || instructorId <= 0) {
+    return { title: 'Instructor Not Found', robots: { index: false, follow: false } };
+  }
   try {
-    const instructor = await getServerInstructorById(Number(id));
+    const [instructor, courses] = await Promise.all([
+      getServerInstructorById(instructorId),
+      getServerInstructorCourses(instructorId, 12).catch(() => [] as CourseCardType[]),
+    ]);
     if (!instructor) return { title: 'Instructor Not Found' };
 
     const title = `${instructor.name} | Faculty & Mentor Profile`;
     const description = instructor.bio || `Explore live cohorts and engineering mentorship led by ${instructor.name}.`;
-    const canonical = `${siteUrl}/instructors/${id}`;
-    const ogImage = instructor.photo_url || `${siteUrl}/brand/vidyarthiwala-og.png`;
+    const canonical = `${siteUrl}/instructors/${instructorId}`;
+    const ogImage =
+      resolveSeoMediaUrl(instructor.photo_url, siteUrl) || `${siteUrl}/brand/vidyarthiwala-og.png`;
+    const indexable = shouldIndexInstructorProfile({
+      instructor,
+      coursesCount: courses.length,
+    });
 
     return {
       title,
@@ -42,6 +56,9 @@ export async function generateMetadata({
       alternates: {
         canonical,
       },
+      robots: indexable
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
       openGraph: {
         title,
         description,
@@ -65,6 +82,9 @@ export async function generateMetadata({
 export default async function InstructorDetailPage({ params }: InstructorDetailPageProps) {
   const { id } = await params;
   const instructorId = Number(id);
+  if (!Number.isInteger(instructorId) || instructorId <= 0) {
+    notFound();
+  }
 
   let instructor: InstructorProfile | null = null;
   let courses: CourseCardType[] = [];
@@ -99,13 +119,15 @@ export default async function InstructorDetailPage({ params }: InstructorDetailP
       ].filter((link): link is string => Boolean(link && typeof link === 'string' && link.trim()))
     : [];
 
+  const instructorPhotoUrl = resolveAssetUrl(instructor.photo_url);
+
   const personJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: instructor.name,
     ...(instructor.designation ? { jobTitle: instructor.designation } : {}),
     ...(instructor.bio ? { description: instructor.bio } : {}),
-    ...(instructor.photo_url ? { image: instructor.photo_url } : {}),
+    ...(instructorPhotoUrl ? { image: instructorPhotoUrl } : {}),
     url: `${siteUrl}/instructors/${instructor.id}`,
     ...(sameAsLinks.length > 0 ? { sameAs: sameAsLinks } : {}),
   };
@@ -149,10 +171,10 @@ export default async function InstructorDetailPage({ params }: InstructorDetailP
           </nav>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-            {instructor.photo_url ? (
+            {instructorPhotoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={instructor.photo_url}
+                src={instructorPhotoUrl}
                 alt={instructor.name}
                 className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover ring-4 ring-blue-500/20 shadow-xl"
               />

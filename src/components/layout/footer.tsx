@@ -65,20 +65,29 @@ export function Footer({ categories = [], footerConfig }: FooterProps = {}) {
               Programs & Tracks
             </h4>
             <ul className="space-y-2.5 text-sm">
-              {categories.length > 0 ? (
-                categories.slice(0, 5).map((cat) => (
-                  <li key={cat.id}>
-                    <Link
-                      href={`/categories/${cat.slug}`}
-                      className="text-slate-400 hover:text-white transition-colors flex items-center justify-between gap-2"
-                    >
-                      <span className="truncate">{cat.name}</span>
-                      {typeof cat.total_courses === 'number' && cat.total_courses > 0 && (
-                        <span className="text-[11px] text-slate-500">{cat.total_courses}</span>
-                      )}
-                    </Link>
-                  </li>
-                ))
+              {categories.filter((c) => {
+                const cnt = c.total_courses ?? c.course_count;
+                return cnt === undefined || Number(cnt) > 0;
+              }).length > 0 ? (
+                categories
+                  .filter((c) => {
+                    const cnt = c.total_courses ?? c.course_count;
+                    return cnt === undefined || Number(cnt) > 0;
+                  })
+                  .slice(0, 5)
+                  .map((cat) => (
+                    <li key={cat.id}>
+                      <Link
+                        href={`/categories/${encodeURIComponent(cat.slug)}`}
+                        className="text-slate-400 hover:text-white transition-colors flex items-center justify-between gap-2"
+                      >
+                        <span className="truncate">{cat.name}</span>
+                        {typeof cat.total_courses === 'number' && cat.total_courses > 0 && (
+                          <span className="text-[11px] text-slate-500">{cat.total_courses}</span>
+                        )}
+                      </Link>
+                    </li>
+                  ))
               ) : (
                 <>
                   <li>

@@ -12,6 +12,7 @@ import {
   shouldShowCourseRating,
 } from '@/lib/courses/metrics';
 import { normalizeCourseCard } from '@/lib/courses/normalizer';
+import { resolveAssetUrl } from '@/lib/api/config';
 import { useWishlist } from '@/providers/wishlist-provider';
 import {
   Star,
@@ -40,7 +41,8 @@ export function CourseCard({ course: rawCourse }: CourseCardProps) {
   const categorySlug = course.category?.slug || course.category_slug;
   const instructorId = course.instructor?.id;
   const instructorName = course.instructor?.name;
-  const instructorPhoto = course.instructor?.photo_url;
+  const instructorPhoto = resolveAssetUrl(course.instructor?.photo_url);
+  const thumbnailUrl = resolveAssetUrl(course.thumbnail_url);
   const showRating = shouldShowCourseRating(course.rating_avg, course.rating_count);
   const durationLabel = formatCourseDurationLabel(course.duration_hours, course.duration_days);
   const showLessons = hasPositiveLessons(course.total_lessons);
@@ -56,10 +58,10 @@ export function CourseCard({ course: rawCourse }: CourseCardProps) {
     <Card className="group relative flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl">
       {/* Thumbnail Container */}
       <div className="relative w-full aspect-[16/9] overflow-hidden bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900">
-        {course.thumbnail_url ? (
+        {thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={course.thumbnail_url}
+            src={thumbnailUrl}
             alt={course.alt_text || course.course_name}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
@@ -124,7 +126,7 @@ export function CourseCard({ course: rawCourse }: CourseCardProps) {
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           {categorySlug ? (
             <Link
-              href={`/courses?category=${categorySlug}`}
+              href={`/categories/${encodeURIComponent(categorySlug)}`}
               className="font-medium text-blue-600 dark:text-blue-400 hover:underline truncate max-w-[60%]"
             >
               {categoryName}

@@ -3,7 +3,8 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getSiteUrl, stripBrandTitleSuffix } from '@/lib/site-url';
+import { buildBlogSeoTitle, getSiteUrl } from '@/lib/site-url';
+import { resolveAssetUrl, resolveSeoMediaUrl } from '@/lib/api/config';
 import { getServerPublicBlogBySlug, getServerRelatedBlogs } from '@/lib/api/blog';
 import { sanitizeBlogHtml } from '@/lib/sanitize';
 import { ContentRenderer } from '@/components/blog/content-renderer';
@@ -47,8 +48,7 @@ export async function generateMetadata({
     };
   }
 
-  const cleanSeoTitle = stripBrandTitleSuffix(blog.seo?.title);
-  const title = cleanSeoTitle || `${blog.title} — Blog`;
+  const title = buildBlogSeoTitle(blog.seo?.title, blog.title);
   const socialTitle = `${title} | Vidyarthiwala`;
   const description =
     blog.seo?.description ||
@@ -56,7 +56,8 @@ export async function generateMetadata({
     'Read insightful tutorials, systems engineering guides, and career advice from Vidyarthiwala.';
   const canonical = blog.seo?.canonical_url || `${siteUrl}/blog/${slug}`;
   const ogImage =
-    blog.seo?.og_image_url || blog.featured_image || `${siteUrl}/brand/vidyarthiwala-og.png`;
+    resolveSeoMediaUrl(blog.seo?.og_image_url || blog.featured_image, siteUrl) ||
+    `${siteUrl}/brand/vidyarthiwala-og.png`;
 
   return {
     title,
@@ -133,6 +134,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
     formattedUpdatedDate && formattedUpdatedDate !== formattedPublishedDate;
 
   const authorName = blog.instructor?.name || blog.author?.name || 'Vidyarthiwala Editorial';
+  const featuredImageUrl = resolveAssetUrl(blog.featured_image);
 
   // Schema.org BlogPosting Structured Data
   const blogPostingSchema = {
@@ -144,7 +146,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
     },
     headline: blog.title,
     description: blog.excerpt || blog.title,
-    image: blog.featured_image ? [blog.featured_image] : undefined,
+    image: featuredImageUrl ? [featuredImageUrl] : undefined,
     datePublished: blog.published_at || blog.created_at,
     dateModified: blog.updated_at || blog.published_at || blog.created_at,
     author: {
@@ -163,7 +165,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
     keywords: blog.seo?.keywords,
   };
 
-  // Breadcrumb Schema
+  // Breadcrumb Schema (exclude noindex /blog?category=... URLs from structured data)
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -180,29 +182,12 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
         name: 'Blog',
         item: `${siteUrl}/blog`,
       },
-      ...(blog.category
-        ? [
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: blog.category.name,
-              item: `${siteUrl}/blog?category=${blog.category.slug}`,
-            },
-            {
-              '@type': 'ListItem',
-              position: 4,
-              name: blog.title,
-              item: `${siteUrl}/blog/${blog.slug}`,
-            },
-          ]
-        : [
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: blog.title,
-              item: `${siteUrl}/blog/${blog.slug}`,
-            },
-          ]),
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: blog.title,
+        item: `${siteUrl}/blog/${blog.slug}`,
+      },
     ],
   };
 
@@ -309,11 +294,11 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
         </header>
 
         {/* Featured Cover Image */}
-        {blog.featured_image && (
+        {featuredImageUrl && (
           <div className="max-w-4xl mx-auto px-4 sm:px-6 my-8">
             <div className="relative aspect-[16/9] w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-lg bg-slate-100 dark:bg-slate-900">
               <Image
-                src={blog.featured_image}
+                src={featuredImageUrl}
                 alt={blog.featured_image_alt || blog.title}
                 fill
                 priority

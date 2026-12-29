@@ -200,7 +200,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
             '@type': 'ListItem',
             position: 3,
             name: resolvedParams.category.replace(/-/g, ' '),
-            item: `${siteUrl}/courses?category=${resolvedParams.category}`,
+            item: `${siteUrl}/categories/${encodeURIComponent(resolvedParams.category)}`,
           },
         ]
         : []),
@@ -300,17 +300,19 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
               >
                 All Programs ({totalCourses})
               </Link>
-              {categories.map((cat) => {
-                const isSelected = resolvedParams.category === cat.slug;
-                return (
-                  <Link
-                    key={cat.id}
-                    href={`/courses?category=${cat.slug}`}
-                    className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shrink-0 transition-all flex items-center gap-2 ${isSelected
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                      }`}
-                  >
+              {categories
+                .filter((cat) => cat.course_count === undefined || Number(cat.course_count) > 0)
+                .map((cat) => {
+                  const isSelected = resolvedParams.category === cat.slug;
+                  return (
+                    <Link
+                      key={cat.id}
+                      href={`/categories/${encodeURIComponent(cat.slug)}`}
+                      className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shrink-0 transition-all flex items-center gap-2 ${isSelected
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                    >
                     <span>{cat.name}</span>
                     {cat.course_count !== undefined && (
                       <span
@@ -584,7 +586,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
               </div>
               <div className="pt-4 mt-4 border-t border-slate-200/60 dark:border-slate-700">
                 <Link
-                  href="/courses?category=web-development"
+                  href="/categories/web-development"
                   className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
                 >
                   Explore Web Tracks

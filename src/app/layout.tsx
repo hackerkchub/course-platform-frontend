@@ -5,7 +5,6 @@ import { QueryProvider } from '@/providers/query-provider';
 import { AuthProvider } from '@/providers/auth-provider';
 import { WishlistProvider } from '@/providers/wishlist-provider';
 import { ToastProvider } from '@/components/ui/toast';
-import { verifyServerSession } from '@/lib/auth/server-auth';
 import { getSiteUrl } from '@/lib/site-url';
 import { BRAND_CONFIG } from '@/config/brand';
 
@@ -82,14 +81,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Authoritative server-side session lookup for instant SSR hydration
-  const initialUser = await verifyServerSession();
-
   return (
     <html lang="en" className={`${inter.variable} ${outfit.variable} scroll-smooth`}>
       <body className="min-h-screen bg-slate-50/50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased flex flex-col">
         <QueryProvider>
-          <AuthProvider initialUser={initialUser}>
+          <AuthProvider>
             <ToastProvider>
               <WishlistProvider>
                 {children}

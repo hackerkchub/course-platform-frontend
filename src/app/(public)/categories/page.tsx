@@ -44,7 +44,11 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesDirectoryPage() {
-  const categories: HomepageCategory[] = await getServerCategoriesWithSubcategories();
+  const rawCategories: HomepageCategory[] = await getServerCategoriesWithSubcategories();
+  const categories: HomepageCategory[] = rawCategories.filter((cat) => {
+    const cnt = cat.total_courses ?? cat.course_count;
+    return cnt === undefined || Number(cnt) > 0;
+  });
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -131,29 +135,33 @@ export default async function CategoriesDirectoryPage() {
                     </p>
                   )}
 
-                  {Array.isArray(cat.subcategories) && cat.subcategories.length > 0 && (
+                  {Array.isArray(cat.subcategories) &&
+                    cat.subcategories.filter((sub) => {
+                      const subCnt = sub.total_courses ?? sub.course_count;
+                      return subCnt === undefined || Number(subCnt) > 0;
+                    }).length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {cat.subcategories.slice(0, 5).map((sub) => (
-                        <Link
-                          key={sub.id}
-                          href={`/categories/${cat.slug}/${sub.slug}`}
-                          className="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600 transition-colors"
-                        >
-                          {sub.name}
-                        </Link>
-                      ))}
+                      {cat.subcategories
+                        .filter((sub) => {
+                          const subCnt = sub.total_courses ?? sub.course_count;
+                          return subCnt === undefined || Number(subCnt) > 0;
+                        })
+                        .slice(0, 5)
+                        .map((sub) => (
+                          <Link
+                            key={sub.id}
+                            href={`/categories/${encodeURIComponent(cat.slug)}/${encodeURIComponent(sub.slug)}`}
+                            className="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600 transition-colors"
+                          >
+                            {sub.name}
+                          </Link>
+                        ))}
                     </div>
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <Link
-                    href={`/courses?category=${encodeURIComponent(cat.slug)}`}
-                    className="text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors"
-                  >
-                    Filter in Catalog
-                  </Link>
-                  <Link href={`/categories/${cat.slug}`}>
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
+                  <Link href={`/categories/${encodeURIComponent(cat.slug)}`}>
                     <Button size="sm" variant="primary" className="rounded-xl gap-1.5 font-semibold">
                       <span>Explore Track</span>
                       <ArrowRight className="w-3.5 h-3.5" />

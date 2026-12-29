@@ -149,7 +149,9 @@ async function fetchPublicWithResilience<T>(
         ...fetchOptions,
         method,
         headers,
-        cache: 'no-store',
+        ...(allowCache
+          ? { next: { revalidate: Math.max(1, Math.round(revalidateSeconds)) } }
+          : { cache: 'no-store' as RequestCache }),
       });
     };
 

@@ -7,6 +7,7 @@ import {
   getServerHomepageDiscovery,
 } from '@/lib/api/public-catalog.server';
 import { getSiteUrl } from '@/lib/site-url';
+import { resolveSeoMediaUrl } from '@/lib/api/config';
 import { BRAND_CONFIG } from '@/config/brand';
 import { Button } from '@/components/ui/button';
 import { HomepageSectionRenderer } from '@/components/home/homepage-section-renderer';
@@ -39,7 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonical = seo.canonical_url || siteUrl;
   const ogTitle = seo.og_title || rawTitle;
   const ogDescription = seo.og_description || description;
-  const ogImage = seo.og_image_url || '/brand/vidyarthiwala-og.png';
+  const ogImage =
+    resolveSeoMediaUrl(seo.og_image_url, siteUrl) || `${siteUrl}/brand/vidyarthiwala-og.png`;
 
   return {
     title: {

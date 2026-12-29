@@ -1,7 +1,17 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Compass, ArrowLeft } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: '404 — Page Not Found',
+  description: 'The learning page or resource you are seeking does not exist or may have been relocated.',
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function NotFound() {
   return (

@@ -14,7 +14,12 @@ export function ExploreCategoriesSection({
   categories: HomepageCategory[];
 }) {
   const maxItems = Number(section?.config_json?.max_items || 8);
-  const items = (categories || []).slice(0, maxItems);
+  const items = (categories || [])
+    .filter((c) => {
+      const cnt = c.total_courses ?? c.course_count;
+      return cnt === undefined || Number(cnt) > 0;
+    })
+    .slice(0, maxItems);
 
   return (
     <section

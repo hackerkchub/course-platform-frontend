@@ -1,1 +1,0 @@
-export function useWishlist() { return { isWishlisted: () => false, isToggling: () => false, toggleWishlist: async () => {} }; }

@@ -1,24 +1,14 @@
-'use client';
-
-import React, { useState, useEffect, Suspense } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Badge } from '@/components/ui/badge';
-import apiClient from '@/lib/api/client';
-import { API_ENDPOINTS } from '@/lib/api/endpoints';
-import { getErrorMessage } from '@/lib/utils';
+import { ContactFormCard } from '@/components/contact/contact-form';
 import { getSiteUrl } from '@/lib/site-url';
 import {
   BookOpen,
   Video,
-  AlertCircle,
   Sparkles,
   ArrowRight,
   Phone,
@@ -26,106 +16,21 @@ import {
   MessageCircle,
   CheckCircle2,
   ShieldCheck,
-  Loader2,
   HelpCircle,
   Compass,
   Layers,
   GraduationCap,
-  RotateCcw,
 } from 'lucide-react';
 
-const rawSiteUrl = getSiteUrl();
-const siteUrl = rawSiteUrl && !rawSiteUrl.includes('localhost') ? rawSiteUrl : 'https://vidyarthiwala.live';
+export default function ContactPage() {
+  const siteUrl = getSiteUrl();
 
-const INQUIRY_CATEGORIES = [
-  'General Inquiry',
-  'Course Information',
-  'Admissions',
-  'Enrollment Support',
-  'Technical Support',
-  'Other',
-] as const;
-
-type InquiryCategory = (typeof INQUIRY_CATEGORIES)[number];
-
-const contactFormSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, 'Name must be at least 2 characters')
-    .max(100, 'Name cannot exceed 100 characters'),
-  email: z
-    .string()
-    .trim()
-    .email('Please enter a valid email address')
-    .max(191, 'Email cannot exceed 191 characters'),
-  phone: z
-    .string()
-    .trim()
-    .min(1, 'Phone number is required')
-    .min(7, 'Phone number must be at least 7 digits')
-    .max(20, 'Phone cannot exceed 20 characters')
-    .regex(/^[0-9+\s\-()]+$/, 'Invalid phone number format (only digits, +, -, and spaces allowed)'),
-  category: z.enum(INQUIRY_CATEGORIES, {
-    message: 'Please select an inquiry category',
-  }),
-  courseOfInterest: z.string().trim().max(150).optional(),
-  subject: z
-    .string()
-    .trim()
-    .min(3, 'Subject must be at least 3 characters')
-    .max(150, 'Subject cannot exceed 150 characters'),
-  message: z
-    .string()
-    .trim()
-    .min(10, 'Message must be at least 10 characters')
-    .max(1000, 'Message cannot exceed 1000 characters'),
-});
-
-type ContactFormData = z.infer<typeof contactFormSchema>;
-
-function ContactFormInner() {
-  const searchParams = useSearchParams();
-  const courseParam = searchParams.get('course') || '';
-
-  const [submissionResult, setSubmissionResult] = useState<{
-    success: boolean;
-    message: string;
-    referenceId?: number;
-  } | null>(null);
-  const [serverError, setServerError] = useState<string | null>(null);
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<ContactFormData>({
-    resolver: zodResolver(contactFormSchema),
-    defaultValues: {
-      category: courseParam ? 'Course Information' : 'General Inquiry',
-      courseOfInterest: courseParam,
-      subject: courseParam ? `Inquiry regarding ${courseParam}` : '',
-    },
-  });
-
-  useEffect(() => {
-    if (courseParam) {
-      setValue('category', 'Course Information');
-      setValue('courseOfInterest', courseParam);
-      setValue('subject', `Inquiry regarding ${courseParam}`);
-    }
-  }, [courseParam, setValue]);
-
-  // Environment variables
   const rawPhone =
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() ||
     process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim();
   const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
   const contactPhone = process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim();
 
-  // Clean phone digits for WhatsApp URL
   const cleanDigits = (rawPhone || '').replace(/\D/g, '');
   const waNumber =
     cleanDigits.length === 10
@@ -139,56 +44,6 @@ function ContactFormInner() {
   );
   const waUrl = waNumber ? `https://wa.me/${waNumber}?text=${prefilledWaMessage}` : null;
 
-  const onSubmit = async (data: ContactFormData) => {
-    setServerError(null);
-    setSubmissionResult(null);
-
-    // Format payload respecting backend submitContactSchema contract
-    const payload = {
-      name: data.name,
-      email: data.email,
-      phone: data.phone.trim(),
-      subject: `[${data.category}] ${data.subject}`,
-      message: data.courseOfInterest
-        ? `Course of Interest: ${data.courseOfInterest}\n\n${data.message}`
-        : data.message,
-    };
-
-    try {
-      const response = await apiClient.post<{
-        success: boolean;
-        message: string;
-        reference_id?: number;
-      }>(API_ENDPOINTS.contact.submit, payload);
-
-      if (response.data?.success) {
-        setSubmissionResult({
-          success: true,
-          message:
-            response.data.message ||
-            'Thank you for reaching out! Our team has received your message and will get back to you shortly.',
-          referenceId: response.data.reference_id,
-        });
-        reset({
-          name: '',
-          email: '',
-          phone: '',
-          category: 'General Inquiry',
-          courseOfInterest: '',
-          subject: '',
-          message: '',
-        });
-      } else {
-        setServerError(response.data?.message || 'Failed to submit inquiry. Please try again.');
-      }
-    } catch (err: unknown) {
-      setServerError(
-        getErrorMessage(err, 'Failed to submit inquiry. Please check your details and try again.')
-      );
-    }
-  };
-
-  // Schema.org structured data
   const contactSchema = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
@@ -198,8 +53,12 @@ function ContactFormInner() {
     url: `${siteUrl}/contact`,
     publisher: {
       '@type': 'Organization',
-      name: 'Softmaxs Solution LLP',
-      url: 'https://softmaxs.com',
+      name: 'Vidyarthiwala',
+      url: siteUrl,
+      parentOrganization: {
+        '@type': 'Organization',
+        name: 'Softmaxs Solution LLP',
+      },
     },
   };
 
@@ -207,13 +66,11 @@ function ContactFormInner() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema).replace(/</g, '\\u003c') }}
       />
 
       <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 pb-20">
-        {/* =========================================================
-            SECTION 1: HERO
-        ========================================================= */}
+        {/* SECTION 1: HERO */}
         <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/80 via-white to-transparent dark:from-blue-950/20 dark:via-slate-900 dark:to-transparent border-b border-slate-200/80 dark:border-slate-800 py-14 md:py-20">
           <div className="absolute inset-0 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
           <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
@@ -242,11 +99,8 @@ function ContactFormInner() {
         </section>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-12">
-          {/* =========================================================
-              SECTION 2: CONTACT INFORMATION CARDS
-          ========================================================= */}
+          {/* SECTION 2: CONTACT INFORMATION CARDS */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Card 1: Email Support */}
             <Card className="p-6 rounded-2xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
               <div className="space-y-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center">
@@ -274,7 +128,6 @@ function ContactFormInner() {
               )}
             </Card>
 
-            {/* Card 2: Phone Support */}
             <Card className="p-6 rounded-2xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
               <div className="space-y-3">
                 <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
@@ -302,7 +155,6 @@ function ContactFormInner() {
               )}
             </Card>
 
-            {/* Card 3: WhatsApp Support */}
             {waUrl ? (
               <Card className="p-6 rounded-2xl border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
                 <div className="space-y-3">
@@ -348,7 +200,6 @@ function ContactFormInner() {
               </Card>
             )}
 
-            {/* Card 4: Admissions Guidance */}
             <Card className="p-6 rounded-2xl border-blue-200 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
               <div className="space-y-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/80 text-blue-700 dark:text-blue-300 flex items-center justify-center">
@@ -371,11 +222,8 @@ function ContactFormInner() {
             </Card>
           </div>
 
-          {/* =========================================================
-              SECTION 3: CONTACT INQUIRY FORM & SIDEBAR
-          ========================================================= */}
+          {/* SECTION 3: CONTACT INQUIRY FORM & SIDEBAR */}
           <div id="inquiry-form" className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
-            {/* Sidebar Information */}
             <div className="lg:col-span-1 space-y-6">
               <Card className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
                 <div className="flex items-center gap-2">
@@ -427,7 +275,6 @@ function ContactFormInner() {
               </div>
             </div>
 
-            {/* The Form Card */}
             <div className="lg:col-span-2">
               <Card className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="mb-6 space-y-1">
@@ -442,196 +289,12 @@ function ContactFormInner() {
                   </p>
                 </div>
 
-                {/* Success Feedback Banner */}
-                {submissionResult?.success && (
-                  <div className="mb-6 p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 flex items-start gap-3 text-xs sm:text-sm">
-                    <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
-                    <div className="space-y-1.5 flex-1">
-                      <p className="font-bold text-base">Inquiry Submitted Successfully</p>
-                      <p className="leading-relaxed">{submissionResult.message}</p>
-                      {submissionResult.referenceId && (
-                        <p className="font-mono text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                          Inquiry Reference ID: #{submissionResult.referenceId}
-                        </p>
-                      )}
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSubmissionResult(null)}
-                        className="mt-2 text-xs border-emerald-300 dark:border-emerald-700"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5 mr-1" />
-                        <span>Send Another Message</span>
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Error Feedback Banner */}
-                {serverError && (
-                  <div className="mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 flex items-start gap-3 text-xs sm:text-sm">
-                    <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-                    <div className="space-y-1">
-                      <p className="font-bold">Submission Failed</p>
-                      <p className="leading-relaxed">{serverError}</p>
-                    </div>
-                  </div>
-                )}
-
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-                  {/* Row 1: Name & Email */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label htmlFor="contact-name" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Full Name <span className="text-rose-500">*</span>
-                      </label>
-                      <Input
-                        id="contact-name"
-                        {...register('name')}
-                        placeholder="e.g. Rahul Sharma"
-                        error={errors.name?.message}
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label htmlFor="contact-email" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Email Address <span className="text-rose-500">*</span>
-                      </label>
-                      <Input
-                        id="contact-email"
-                        type="email"
-                        {...register('email')}
-                        placeholder="e.g. rahul@example.com"
-                        error={errors.email?.message}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Row 2: Phone & Category */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label htmlFor="contact-phone" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Phone Number <span className="text-rose-500">*</span>
-                      </label>
-                      <Input
-                        id="contact-phone"
-                        type="tel"
-                        {...register('phone')}
-                        placeholder="e.g. +91 98765 43210 or 9876543210"
-                        error={errors.phone?.message}
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label htmlFor="contact-category" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Inquiry Category <span className="text-rose-500">*</span>
-                      </label>
-                      <select
-                        id="contact-category"
-                        {...register('category')}
-                        className="flex h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 cursor-pointer"
-                      >
-                        {INQUIRY_CATEGORIES.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.category && (
-                        <p className="text-xs text-rose-500 font-medium">{errors.category.message}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Row 3: Course of Interest & Subject */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label htmlFor="contact-course" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Course of Interest <span className="text-slate-400 font-normal">(Optional)</span>
-                      </label>
-                      <Input
-                        id="contact-course"
-                        {...register('courseOfInterest')}
-                        placeholder="e.g. Full Stack Web Development"
-                        error={errors.courseOfInterest?.message}
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label htmlFor="contact-subject" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Subject <span className="text-rose-500">*</span>
-                      </label>
-                      <Input
-                        id="contact-subject"
-                        {...register('subject')}
-                        placeholder="e.g. Cohort Prerequisites & Batch Timings"
-                        error={errors.subject?.message}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Message Field */}
-                  <div className="space-y-1.5">
-                    <label htmlFor="contact-message" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Message / Question <span className="text-rose-500">*</span>
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      {...register('message')}
-                      rows={5}
-                      placeholder="Please describe your background, learning goals, or questions in detail..."
-                      className="w-full px-3.5 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                    />
-                    {errors.message && (
-                      <p className="text-xs text-rose-500 font-medium">{errors.message.message}</p>
-                    )}
-                  </div>
-
-                  {/* Actions Row */}
-                  <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      disabled={isSubmitting}
-                      className="w-full sm:w-auto font-bold px-8 gap-2 min-h-[44px]"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Submitting Inquiry...</span>
-                        </>
-                      ) : (
-                        <span>Submit Inquiry</span>
-                      )}
-                    </Button>
-
-                    {waUrl && (
-                      <a
-                        href={waUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full sm:w-auto"
-                      >
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full sm:w-auto gap-2 border-emerald-500/40 text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40 font-semibold min-h-[44px]"
-                        >
-                          <MessageCircle className="w-4 h-4 text-emerald-600" />
-                          <span>Inquire via WhatsApp</span>
-                        </Button>
-                      </a>
-                    )}
-                  </div>
-                </form>
+                <ContactFormCard waUrl={waUrl} />
               </Card>
             </div>
           </div>
 
-          {/* =========================================================
-              SECTION 4: INQUIRY GUIDANCE (HOW CAN WE HELP YOU?)
-          ========================================================= */}
+          {/* SECTION 4: INQUIRY GUIDANCE */}
           <section className="pt-8">
             <div className="text-center max-w-3xl mx-auto mb-10">
               <Badge variant="secondary" className="mb-3 px-3 py-1 font-semibold uppercase text-xs tracking-wider">
@@ -646,7 +309,6 @@ function ContactFormInner() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {/* Guidance 1: Choosing the Right Course */}
               <Card className="p-6 rounded-2xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
                 <div className="space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center">
@@ -667,7 +329,6 @@ function ContactFormInner() {
                 </Link>
               </Card>
 
-              {/* Guidance 2: Understanding Course Curriculum */}
               <Card className="p-6 rounded-2xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
                 <div className="space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
@@ -688,7 +349,6 @@ function ContactFormInner() {
                 </Link>
               </Card>
 
-              {/* Guidance 3: Admission & Enrollment */}
               <Card className="p-6 rounded-2xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
                 <div className="space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -709,7 +369,6 @@ function ContactFormInner() {
                 </Link>
               </Card>
 
-              {/* Guidance 4: Learning Platform Support */}
               <Card className="p-6 rounded-2xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
                 <div className="space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center">
@@ -732,9 +391,7 @@ function ContactFormInner() {
             </div>
           </section>
 
-          {/* =========================================================
-              SECTION 5: FAQ & COURSE DISCOVERY CTA
-          ========================================================= */}
+          {/* SECTION 5: FAQ & COURSE DISCOVERY CTA */}
           <section className="mt-14 p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white shadow-xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -775,19 +432,5 @@ function ContactFormInner() {
         </div>
       </div>
     </>
-  );
-}
-
-export default function ContactPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-        </div>
-      }
-    >
-      <ContactFormInner />
-    </Suspense>
   );
 }

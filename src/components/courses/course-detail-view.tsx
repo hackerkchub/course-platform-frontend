@@ -9,6 +9,7 @@ import { CourseDetailPayload, CourseCard as CourseCardType } from '@/types/cours
 import { CourseCard } from '@/components/courses/course-card';
 import { CourseReviewsSection } from '@/components/courses/course-reviews-section';
 import { resolveCoursePricing } from '@/lib/courses/pricing';
+import { resolveAssetUrl } from '@/lib/api/config';
 import { sanitizeCourseHtml } from '@/lib/sanitize';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -244,7 +245,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
               <>
                 <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
                 <Link
-                  href={`/courses?category=${basic.category.slug}`}
+                  href={`/categories/${encodeURIComponent(basic.category.slug)}`}
                   className="hover:text-blue-400 transition-colors capitalize"
                 >
                   {basic.category.name}
@@ -267,7 +268,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   {basic.mode.replace(/_/g, ' ')}
                 </Badge>
                 {basic.category && (
-                  <Link href={`/courses?category=${basic.category.slug}`}>
+                  <Link href={`/categories/${encodeURIComponent(basic.category.slug)}`}>
                     <Badge variant="outline" className="border-slate-700 text-slate-300 hover:text-blue-400 text-xs">
                       {basic.category.name}
                     </Badge>
@@ -361,7 +362,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   {instructor.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={instructor.photo_url}
+                      src={resolveAssetUrl(instructor.photo_url)}
                       alt={instructor.name}
                       className="w-11 h-11 rounded-full object-cover ring-2 ring-blue-500/40"
                     />
@@ -444,7 +445,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   {course.media?.thumbnail_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={course.media.thumbnail_url}
+                      src={resolveAssetUrl(course.media.thumbnail_url)}
                       alt={basic.course_name}
                       className="w-full h-full object-cover"
                     />
@@ -1005,7 +1006,7 @@ export function CourseDetailView({ course, relatedCourses = [] }: CourseDetailVi
                   {instructor.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={instructor.photo_url}
+                      src={resolveAssetUrl(instructor.photo_url)}
                       alt={instructor.name}
                       className="w-20 h-20 rounded-2xl object-cover ring-2 ring-blue-500/20 shrink-0"
                     />

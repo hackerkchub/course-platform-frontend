@@ -7,6 +7,7 @@ import { BlogPost } from '@/types/blog';
 import { Badge } from '@/components/ui/badge';
 import { Clock, Calendar, User, ArrowUpRight, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { resolveAssetUrl } from '@/lib/api/config';
 
 interface BlogCardProps {
   blog: BlogPost;
@@ -16,6 +17,8 @@ interface BlogCardProps {
 
 export function BlogCard({ blog, priority = false, className }: BlogCardProps) {
   const [imgError, setImgError] = useState(false);
+  const featuredImageUrl = resolveAssetUrl(blog.featured_image);
+  const authorAvatarUrl = resolveAssetUrl(blog.instructor?.photo || blog.author?.avatar);
 
   const formattedDate = blog.published_at
     ? new Date(blog.published_at).toLocaleDateString('en-US', {
@@ -36,9 +39,9 @@ export function BlogCard({ blog, priority = false, className }: BlogCardProps) {
     >
       {/* Cover Image */}
       <Link href={`/blog/${blog.slug}`} className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-        {blog.featured_image && !imgError ? (
+        {featuredImageUrl && !imgError ? (
           <Image
-            src={blog.featured_image}
+            src={featuredImageUrl}
             alt={blog.featured_image_alt || blog.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -112,9 +115,9 @@ export function BlogCard({ blog, priority = false, className }: BlogCardProps) {
         <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800/80 mt-auto">
           <div className="flex items-center gap-2">
             <div className="relative w-6 h-6 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700 flex items-center justify-center shrink-0">
-              {blog.instructor?.photo || blog.author?.avatar ? (
+              {authorAvatarUrl ? (
                 <Image
-                  src={blog.instructor?.photo || blog.author.avatar!}
+                  src={authorAvatarUrl}
                   alt={authorName}
                   fill
                   sizes="24px"

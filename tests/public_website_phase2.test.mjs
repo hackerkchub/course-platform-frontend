@@ -352,41 +352,45 @@ describe('Phase 2: Complete Public Website Implementation Verification', () => {
   // ----------------------------------------------------------------------------
   describe('6. Contact Page Admissions Polish', () => {
     const contactPath = path.join(FRONTEND_ROOT, 'src/app/(public)/contact/page.tsx');
+    const contactFormPath = path.join(FRONTEND_ROOT, 'src/components/contact/contact-form.tsx');
 
     test('Contact Page defines direct admissions channels: WhatsApp, Telephone, Email, and Course Inquiries', () => {
-      const content = fs.readFileSync(contactPath, 'utf8');
+      const pageContent = fs.readFileSync(contactPath, 'utf8');
+      const formContent = fs.readFileSync(contactFormPath, 'utf8');
+      const combined = `${pageContent}\n${formContent}`;
 
       // WhatsApp Chat
-      assert.ok(content.includes('wa.me'), 'Must construct international WhatsApp URL');
-      assert.ok(content.includes('prefilledWaMessage'), 'Must include prefilled encoded inquiry message');
+      assert.ok(combined.includes('wa.me'), 'Must construct international WhatsApp URL');
+      assert.ok(combined.includes('prefilledWaMessage'), 'Must include prefilled encoded inquiry message');
 
       // Phone & Email
-      assert.ok(content.includes('NEXT_PUBLIC_CONTACT_PHONE'), 'Must inspect configured contact phone');
-      assert.ok(content.includes('NEXT_PUBLIC_SUPPORT_EMAIL'), 'Must inspect configured support email');
+      assert.ok(combined.includes('NEXT_PUBLIC_CONTACT_PHONE'), 'Must inspect configured contact phone');
+      assert.ok(combined.includes('NEXT_PUBLIC_SUPPORT_EMAIL'), 'Must inspect configured support email');
 
       // Course Inquiries & Programs
-      assert.ok(content.includes('courseOfInterest'), 'Must support course of interest inquiries');
-      assert.ok(content.includes('href="/courses"'), 'Must guide user to select course from /courses');
+      assert.ok(formContent.includes('courseOfInterest'), 'Must support course of interest inquiries');
+      assert.ok(pageContent.includes('href="/courses"'), 'Must guide user to select course from /courses');
+      assert.ok(pageContent.includes('ContactFormCard'), 'Server page must render ContactFormCard client form');
     });
 
     test('Contact Page integrates with verified API_ENDPOINTS.contact.submit and validates required inputs', () => {
-      const content = fs.readFileSync(contactPath, 'utf8');
+      const formContent = fs.readFileSync(contactFormPath, 'utf8');
 
       // Verified API submission endpoint
-      assert.ok(content.includes('API_ENDPOINTS.contact.submit'), 'Must post to verified API_ENDPOINTS.contact.submit');
-      assert.ok(content.includes('apiClient.post'), 'Must use apiClient.post for submission');
+      assert.ok(formContent.includes('API_ENDPOINTS.contact.submit'), 'Must post to verified API_ENDPOINTS.contact.submit');
+      assert.ok(formContent.includes('apiClient.post'), 'Must use apiClient.post for submission');
 
       // Required validation fields
-      assert.ok(content.includes('contactFormSchema'), 'Must define Zod validation schema');
-      assert.ok(content.includes('phone: z'), 'Must validate phone field');
-      assert.ok(content.includes('Phone number is required'), 'Must require phone number');
+      assert.ok(formContent.includes('contactFormSchema'), 'Must define Zod validation schema');
+      assert.ok(formContent.includes('phone: z'), 'Must validate phone field');
+      assert.ok(formContent.includes('Phone number is required'), 'Must require phone number');
 
       // No fake phone placeholder
-      assert.ok(!content.includes('+00 0000000000'), 'Must NOT contain fake phone placeholder +00 0000000000');
+      assert.ok(!formContent.includes('+00 0000000000'), 'Must NOT contain fake phone placeholder +00 0000000000');
 
       // Submission result feedback
       assert.ok(
-        content.includes('submissionResult'),
+        formContent.includes('submissionResult'),
         'Must provide submission result feedback with referenceId support'
       );
     });

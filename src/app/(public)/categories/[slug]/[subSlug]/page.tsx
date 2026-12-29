@@ -164,9 +164,9 @@ export default async function SubcategoryPage({ params }: SubcategoryPageProps) 
               {courses.length} {courses.length === 1 ? 'course' : 'courses'} found
             </p>
           </div>
-          <Link href={`/courses?category=${slug}&subcategory=${subSlug}`}>
+          <Link href={`/categories/${encodeURIComponent(slug)}`}>
             <Button variant="outline" size="sm" className="text-xs gap-1">
-              Advanced Filters
+              All {slug.replace(/-/g, ' ')} Courses
               <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </Link>

@@ -156,29 +156,37 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-12">
         {/* Subcategories Pills / Cards */}
-        {subcategories.length > 0 && (
+        {subcategories.filter((sub) => {
+          const subCnt = sub.total_courses ?? sub.course_count;
+          return subCnt === undefined || Number(subCnt) > 0;
+        }).length > 0 && (
           <div className="space-y-4">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Layers className="w-4 h-4 text-blue-600" />
               <span>Explore Sub-Tracks</span>
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-              {subcategories.map((sub) => (
-                <Link
-                  key={sub.id}
-                  href={`/categories/${category.slug}/${sub.slug}`}
-                  className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 hover:shadow-md transition-all group"
-                >
-                  <span className="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block truncate">
-                    {sub.name}
-                  </span>
-                  {sub.total_courses !== undefined && (
-                    <span className="text-[11px] text-slate-400 block mt-0.5">
-                      {sub.total_courses} {sub.total_courses === 1 ? 'course' : 'courses'}
+              {subcategories
+                .filter((sub) => {
+                  const subCnt = sub.total_courses ?? sub.course_count;
+                  return subCnt === undefined || Number(subCnt) > 0;
+                })
+                .map((sub) => (
+                  <Link
+                    key={sub.id}
+                    href={`/categories/${encodeURIComponent(category.slug)}/${encodeURIComponent(sub.slug)}`}
+                    className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 hover:shadow-md transition-all group"
+                  >
+                    <span className="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block truncate">
+                      {sub.name}
                     </span>
-                  )}
-                </Link>
-              ))}
+                    {sub.total_courses !== undefined && (
+                      <span className="text-[11px] text-slate-400 block mt-0.5">
+                        {sub.total_courses} {sub.total_courses === 1 ? 'course' : 'courses'}
+                      </span>
+                    )}
+                  </Link>
+                ))}
             </div>
           </div>
         )}
@@ -194,9 +202,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 {courses.length} courses in {category.name}
               </p>
             </div>
-            <Link href={`/courses?category=${category.slug}`}>
+            <Link href="/courses">
               <Button variant="outline" size="sm" className="text-xs gap-1">
-                Filter & Sort
+                All Courses
                 <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </Link>
