@@ -396,7 +396,7 @@ describe('Phase 4: Student Wishlist & Direct Free Enrollment', () => {
   });
 
   test('allows direct enrollment for free courses without checkout', () => {
-    assert.match(wishlistSource, /course\.is_free/);
+    assert.match(wishlistSource, /resolveCoursePricing\([^)]+\)\.isFree/);
     assert.match(wishlistSource, /selfEnrollFreeCourse/);
   });
 

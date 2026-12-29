@@ -220,7 +220,10 @@ describe('Guidexa Blog Module — Phase 3 Complete Verification Suite', () => {
 
       const content = fs.readFileSync(footerPath, 'utf8');
       assert.ok(content.includes('href="/blog"'), 'Footer must contain link to /blog');
-      assert.ok(content.includes('Engineering Blog'), 'Footer must display Engineering Blog');
+      assert.ok(
+        content.includes('Technical Blog') || content.includes('Engineering Blog'),
+        'Footer must display Technical/Engineering Blog'
+      );
     });
   });
 
@@ -250,14 +253,20 @@ describe('Guidexa Blog Module — Phase 3 Complete Verification Suite', () => {
       assert.ok(fs.existsSync(pagePath), 'blog/page.tsx must exist');
 
       const content = fs.readFileSync(pagePath, 'utf8');
-      assert.ok(content.includes('canonical: `${siteUrl}/blog`'), 'Must specify canonical URL /blog');
+      assert.ok(
+        content.includes('resolveBlogQuerySeo') && content.includes('canonical: seo.canonical'),
+        'Must compute dynamic canonical URL via resolveBlogQuerySeo'
+      );
       assert.ok(content.includes('openGraph:'), 'Must specify OpenGraph metadata');
       assert.ok(content.includes('twitter:'), 'Must specify Twitter card metadata');
       assert.ok(content.includes('BreadcrumbList'), 'Must render Schema.org BreadcrumbList');
       assert.ok(content.includes('BlogFilters'), 'Must integrate BlogFilters component');
       assert.ok(content.includes('BlogCard'), 'Must render BlogCard components');
       assert.ok(content.includes('FeaturedBlog'), 'Must render FeaturedBlog component');
-      assert.ok(content.includes('Pagination'), 'Must include Pagination component');
+      assert.ok(
+        content.includes('buildBlogPageHref') && content.includes('aria-label="Blog pagination"'),
+        'Must include server-rendered Link pagination controls'
+      );
       assert.ok(content.includes('EmptyState'), 'Must include EmptyState fallback');
     });
   });
