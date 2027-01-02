@@ -249,6 +249,18 @@ export async function reassignPrimaryInstructor(
   return res?.data?.data || res?.data;
 }
 
+export async function updateCourseInstructorAssignment(
+  courseId: number,
+  instructorId: number,
+  payload: { is_primary?: boolean | number; can_manage_curriculum?: boolean | number }
+): Promise<any> {
+  const res = await apiClient.patch(
+    API_ENDPOINTS.instructors.adminUpdateCourseInstructor(courseId, instructorId),
+    payload
+  );
+  return res?.data?.data || res?.data;
+}
+
 /**
  * Admin: Remove instructor assignment from course
  */
@@ -290,6 +302,7 @@ export const instructorApi = {
   updateStatus: updateInstructorAccountStatus,
   getCourseInstructors: fetchCourseInstructors,
   assignCourseInstructor: assignInstructorToCourse,
+  updateCourseInstructorAssignment,
   reassignPrimaryInstructor,
   removeCourseInstructor: removeInstructorFromCourse,
   assignBatchInstructor: assignInstructorToBatch,

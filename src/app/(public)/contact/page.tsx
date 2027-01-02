@@ -6,6 +6,12 @@ import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Badge } from '@/components/ui/badge';
 import { ContactFormCard } from '@/components/contact/contact-form';
 import { getSiteUrl } from '@/lib/site-url';
+import { getServerHomepage } from '@/lib/api/homepage.server';
+import {
+  APPROVED_BUSINESS_IDENTITY,
+  buildContactPointSchema,
+  buildPostalAddressSchema,
+} from '@/lib/seo/organization-schema';
 import {
   BookOpen,
   Video,
@@ -22,14 +28,21 @@ import {
   GraduationCap,
 } from 'lucide-react';
 
-export default function ContactPage() {
+export default async function ContactPage() {
   const siteUrl = getSiteUrl();
+  const homepage = await getServerHomepage();
+  const footerSettings = homepage.settings.footer;
 
   const rawPhone =
+    footerSettings.contact_phone?.trim() ||
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() ||
     process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim();
-  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
-  const contactPhone = process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim();
+  const supportEmail =
+    footerSettings.support_email?.trim() ||
+    process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
+  const contactPhone =
+    footerSettings.contact_phone?.trim() ||
+    process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim();
 
   const cleanDigits = (rawPhone || '').replace(/\D/g, '');
   const waNumber =
@@ -44,20 +57,31 @@ export default function ContactPage() {
   );
   const waUrl = waNumber ? `https://wa.me/${waNumber}?text=${prefilledWaMessage}` : null;
 
+  const contactPoint = buildContactPointSchema(
+    siteUrl,
+    footerSettings.contact_phone,
+    footerSettings.support_email
+  );
+
   const contactSchema = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
     name: 'Contact Vidyarthiwala',
     description:
-      'Contact Softmaxs Solution LLP for Vidyarthiwala course inquiries, admissions guidance, and technical learning support.',
+      'Contact Softmaxs Solution LLP for Vidyarthiwala course inquiries, online admissions guidance, and technical learning support.',
     url: `${siteUrl}/contact`,
     publisher: {
-      '@type': 'Organization',
-      name: 'Vidyarthiwala',
+      '@type': ['Organization', 'EducationalOrganization'],
+      name: APPROVED_BUSINESS_IDENTITY.brandName,
+      alternateName: APPROVED_BUSINESS_IDENTITY.alternateName,
       url: siteUrl,
+      sameAs: [...APPROVED_BUSINESS_IDENTITY.approvedSameAs],
+      address: buildPostalAddressSchema(),
+      ...(contactPoint ? { contactPoint } : {}),
       parentOrganization: {
         '@type': 'Organization',
-        name: 'Softmaxs Solution LLP',
+        name: APPROVED_BUSINESS_IDENTITY.parentOrganizationName,
+        url: APPROVED_BUSINESS_IDENTITY.parentOrganizationUrl,
       },
     },
   };
@@ -267,10 +291,12 @@ export default function ContactPage() {
                 </Link>
               </Card>
 
-              <div className="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
-                <p className="font-bold text-slate-900 dark:text-white">Institutional Stewardship</p>
+              <div className="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
+                <p className="font-bold text-slate-900 dark:text-white">
+                  {APPROVED_BUSINESS_IDENTITY.alternateName}
+                </p>
                 <p className="leading-relaxed">
-                  Vidyarthiwala is developed and operated under Softmaxs Solution LLP. We are committed to honest education and transparent communication.
+                  {APPROVED_BUSINESS_IDENTITY.operatingOfficeSummary} We are committed to honest education and transparent online communication.
                 </p>
               </div>
             </div>

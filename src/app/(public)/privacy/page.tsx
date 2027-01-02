@@ -83,7 +83,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
         {/* Transparency Notice */}
         <Card className="p-6 bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900 space-y-2">
           <div className="flex items-center gap-2 text-blue-800 dark:text-blue-300 font-semibold text-sm">
@@ -314,7 +314,7 @@ export default function PrivacyPolicyPage() {
             or external legal reviews may prompt updates to this document.
           </p>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

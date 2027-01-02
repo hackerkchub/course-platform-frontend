@@ -40,7 +40,8 @@ export async function generateMetadata({
     ]);
     if (!instructor) return { title: 'Instructor Not Found' };
 
-    const title = `${instructor.name} | Faculty & Mentor Profile`;
+    const title = `${instructor.name} — Faculty & Mentor Profile`;
+    const socialTitle = `${title} | Vidyarthiwala`;
     const description = instructor.bio || `Explore live cohorts and engineering mentorship led by ${instructor.name}.`;
     const canonical = `${siteUrl}/instructors/${instructorId}`;
     const ogImage =
@@ -60,7 +61,7 @@ export async function generateMetadata({
         ? { index: true, follow: true }
         : { index: false, follow: true },
       openGraph: {
-        title,
+        title: socialTitle,
         description,
         url: canonical,
         siteName: 'Vidyarthiwala',
@@ -69,7 +70,7 @@ export async function generateMetadata({
       },
       twitter: {
         card: 'summary',
-        title,
+        title: socialTitle,
         description,
         images: [ogImage],
       },

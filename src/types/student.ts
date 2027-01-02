@@ -37,12 +37,42 @@ export interface StudentEnrollmentsResponse {
   totalPages: number;
 }
 
-export type LessonType = 'video' | 'article' | 'quiz' | 'assignment';
+export type LessonType =
+  | 'video'
+  | 'article'
+  | 'quiz'
+  | 'assignment'
+  | 'audio'
+  | 'document'
+  | 'presentation'
+  | 'resource';
 
 export interface LessonProgress {
   completed: boolean;
   last_position_seconds: number;
   updated_at?: string | null;
+}
+
+export interface StudentLessonContentBlock {
+  id: number;
+  content_type: string;
+  title: string;
+  body?: string | null;
+  is_required?: boolean;
+  display_order?: number;
+}
+
+export interface StudentLessonResource {
+  id: number;
+  title: string;
+  resource_type: string;
+  file_name?: string | null;
+  file_path?: string | null;
+  file_size_bytes?: number;
+  mime_type?: string | null;
+  external_url?: string | null;
+  is_downloadable?: boolean;
+  display_order?: number;
 }
 
 export interface CurriculumLesson {
@@ -52,6 +82,15 @@ export interface CurriculumLesson {
   description?: string | null;
   lesson_type: LessonType;
   content_url?: string | null;
+  thumbnail_url?: string | null;
+  rich_content?: string | null;
+  attachment_url?: string | null;
+  attachment_name?: string | null;
+  attachment_mime?: string | null;
+  attachment_size?: number;
+  external_url?: string | null;
+  contents?: StudentLessonContentBlock[];
+  resources?: StudentLessonResource[];
   duration_seconds: number;
   is_preview: boolean;
   display_order: number;

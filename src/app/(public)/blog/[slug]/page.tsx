@@ -133,7 +133,8 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
   const showUpdatedDate =
     formattedUpdatedDate && formattedUpdatedDate !== formattedPublishedDate;
 
-  const authorName = blog.instructor?.name || blog.author?.name || 'Vidyarthiwala Editorial';
+  const individualAuthorName = (blog.instructor?.name || blog.author?.name || '').trim();
+  const authorName = individualAuthorName || 'Vidyarthiwala Editorial';
   const featuredImageUrl = resolveAssetUrl(blog.featured_image);
 
   // Schema.org BlogPosting Structured Data
@@ -149,11 +150,17 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
     image: featuredImageUrl ? [featuredImageUrl] : undefined,
     datePublished: blog.published_at || blog.created_at,
     dateModified: blog.updated_at || blog.published_at || blog.created_at,
-    author: {
-      '@type': 'Person',
-      name: authorName,
-      url: blog.instructor?.id ? `${siteUrl}/instructors/${blog.instructor.id}` : undefined,
-    },
+    author: individualAuthorName
+      ? {
+          '@type': 'Person',
+          name: individualAuthorName,
+          url: blog.instructor?.id ? `${siteUrl}/instructors/${blog.instructor.id}` : undefined,
+        }
+      : {
+          '@type': 'Organization',
+          name: 'Vidyarthiwala',
+          url: siteUrl,
+        },
     publisher: {
       '@type': 'Organization',
       name: 'Vidyarthiwala',
@@ -213,9 +220,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
                 items={[
                   { label: 'Home', href: '/' },
                   { label: 'Blog', href: '/blog' },
-                  ...(blog.category
-                    ? [{ label: blog.category.name, href: `/blog?category=${blog.category.slug}` }]
-                    : []),
+                  ...(blog.category ? [{ label: blog.category.name }] : []),
                   { label: blog.title },
                 ]}
               />
@@ -231,11 +236,9 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
             {/* Category Badge */}
             {blog.category && (
               <div className="mb-4">
-                <Link href={`/blog?category=${blog.category.slug}`}>
-                  <Badge variant="secondary" className="px-3 py-1 text-xs font-semibold hover:bg-slate-200 transition-colors">
-                    {blog.category.name}
-                  </Badge>
-                </Link>
+                <Badge variant="secondary" className="px-3 py-1 text-xs font-semibold">
+                  {blog.category.name}
+                </Badge>
               </div>
             )}
 
@@ -313,7 +316,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Main Content Column */}
-            <main className="lg:col-span-8 min-w-0">
+            <div className="lg:col-span-8 min-w-0">
               {/* Sanitized Article HTML */}
               <ContentRenderer sanitizedHtml={sanitizedHtml} />
 
@@ -358,7 +361,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
               <div className="block lg:hidden mt-10">
                 <CourseCtaCard categoryName={blog.category?.name} />
               </div>
-            </main>
+            </div>
 
             {/* Sidebar Column */}
             <aside className="hidden lg:block lg:col-span-4 space-y-6">

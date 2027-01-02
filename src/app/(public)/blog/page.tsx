@@ -189,7 +189,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogCollectionSchema).replace(/</g, '\\u003c') }}
       />
 
-      <main className="min-h-screen bg-slate-50/50 dark:bg-slate-950/40 pb-20">
+      <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950/40 pb-20">
         {/* Hero Header Section */}
         <section className="bg-gradient-to-b from-white via-slate-50 to-transparent dark:from-slate-900 dark:via-slate-950 dark:to-transparent border-b border-slate-200/60 dark:border-slate-800/60 pt-8 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -287,7 +287,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
             </nav>
           )}
         </div>
-      </main>
+      </div>
     </>
   );
 }

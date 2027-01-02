@@ -133,6 +133,10 @@ export default function CourseEditorPage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | ''>('');
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | ''>('');
   const [selectedInstructorId, setSelectedInstructorId] = useState<number | ''>('');
+  const [assignedInstructors, setAssignedInstructors] = useState<any[]>([]);
+  const [coInstructorToAdd, setCoInstructorToAdd] = useState<number | ''>('');
+  const [coInstructorCanManage, setCoInstructorCanManage] = useState<boolean>(true);
+  const [isUpdatingAssignment, setIsUpdatingAssignment] = useState<boolean>(false);
 
   // Step 3A: Commercial Pricing & Policies
   const [price, setPrice] = useState<NumericInputValue>(4999);
@@ -294,6 +298,12 @@ export default function CourseEditorPage() {
       setCategories(cats);
       setSubcategories(subs);
       setInstructors(insts.items || insts.instructors || []);
+      try {
+        const courseInstRows = await instructorApi.getCourseInstructors(courseId);
+        setAssignedInstructors(Array.isArray(courseInstRows) ? courseInstRows : []);
+      } catch {
+        setAssignedInstructors([]);
+      }
 
       // Populate basic info
       setCourseCode(c.course_code || '');
@@ -689,6 +699,12 @@ export default function CourseEditorPage() {
       setCourse((prev) => (prev ? { ...prev, ...updated } : updated));
       if (updated.category_id) {
         setSelectedCategoryId(updated.category_id);
+      }
+      try {
+        const courseInstRows = await instructorApi.getCourseInstructors(courseId);
+        setAssignedInstructors(Array.isArray(courseInstRows) ? courseInstRows : []);
+      } catch {
+        // Ignore secondary refresh errors
       }
       setFieldErrors({});
       setCompletedSteps((prev) => (prev.includes(2) ? prev : [...prev, 2]));
@@ -2028,7 +2044,7 @@ export default function CourseEditorPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Primary Instructor (From Phase 5 Registry)
+                  Primary Instructor
                 </label>
                 <select
                   value={selectedInstructorId}
@@ -2038,10 +2054,189 @@ export default function CourseEditorPage() {
                   <option value="">-- Unassigned --</option>
                   {instructors.map((i) => (
                     <option key={i.id} value={i.id}>
-                      {i.name} ({i.designation})
+                      {i.name} ({i.designation || 'Instructor'})
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            {/* Assigned Co-Instructors & Curriculum Permissions */}
+            <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Assigned Instructors &amp; Curriculum Access
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Manage all instructors who can access this course in the Instructor Portal and edit modules/lessons.
+                  </p>
+                </div>
+              </div>
+
+              {assignedInstructors.length > 0 ? (
+                <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
+                  {assignedInstructors.map((assigned) => {
+                    const instId = Number(assigned.instructor_id);
+                    return (
+                      <div key={instId} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 text-xs">
+                        <div className="flex items-center gap-3">
+                          <div>
+                            <div className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                              <span>{assigned.name}</span>
+                              {assigned.is_primary ? (
+                                <Badge variant="success" className="text-[10px]">Primary</Badge>
+                              ) : (
+                                <Badge variant="secondary" className="text-[10px]">Co-Instructor</Badge>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-slate-500">
+                              {assigned.designation || 'Instructor'} {assigned.email ? `• ${assigned.email}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <label className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              disabled={isUpdatingAssignment}
+                              checked={Boolean(assigned.can_manage_curriculum)}
+                              onChange={async (e) => {
+                                try {
+                                  setIsUpdatingAssignment(true);
+                                  const updatedRows = await instructorApi.updateCourseInstructorAssignment(courseId, instId, {
+                                    can_manage_curriculum: e.target.checked ? 1 : 0,
+                                  });
+                                  setAssignedInstructors(Array.isArray(updatedRows) ? updatedRows : await instructorApi.getCourseInstructors(courseId));
+                                  setSuccessMessage('Updated instructor curriculum permission.');
+                                } catch (err) {
+                                  setErrorMessage(getErrorMessage(err, 'Failed to update curriculum permission'));
+                                } finally {
+                                  setIsUpdatingAssignment(false);
+                                }
+                              }}
+                              className="h-3.5 w-3.5 rounded border-slate-300 text-teal-600"
+                            />
+                            Can manage curriculum
+                          </label>
+                          {!assigned.is_primary && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isUpdatingAssignment}
+                              onClick={async () => {
+                                try {
+                                  setIsUpdatingAssignment(true);
+                                  const res = await instructorApi.reassignPrimaryInstructor(courseId, instId);
+                                  setAssignedInstructors(res?.instructors || (await instructorApi.getCourseInstructors(courseId)));
+                                  setSelectedInstructorId(instId);
+                                  setSuccessMessage(`${assigned.name} is now Primary Instructor.`);
+                                } catch (err) {
+                                  setErrorMessage(getErrorMessage(err, 'Failed to set primary instructor'));
+                                } finally {
+                                  setIsUpdatingAssignment(false);
+                                }
+                              }}
+                              className="h-7 px-2.5 text-[11px]"
+                            >
+                              Make Primary
+                            </Button>
+                          )}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={isUpdatingAssignment}
+                            onClick={async () => {
+                              try {
+                                setIsUpdatingAssignment(true);
+                                const res = await instructorApi.removeCourseInstructor(courseId, instId);
+                                const nextList = Array.isArray(res?.data) ? res.data : await instructorApi.getCourseInstructors(courseId);
+                                setAssignedInstructors(nextList);
+                                if (Number(selectedInstructorId) === instId) {
+                                  const nextPrimary = nextList.find((x: any) => x.is_primary);
+                                  setSelectedInstructorId(nextPrimary ? Number(nextPrimary.instructor_id) : '');
+                                }
+                                setSuccessMessage(`Removed ${assigned.name} from course.`);
+                              } catch (err) {
+                                setErrorMessage(getErrorMessage(err, 'Failed to remove instructor'));
+                              } finally {
+                                setIsUpdatingAssignment(false);
+                              }
+                            }}
+                            className="h-7 px-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 italic">
+                  No instructors assigned to this course yet. Save a Primary Instructor above or add one below.
+                </p>
+              )}
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <select
+                  aria-label="Select instructor to assign"
+                  value={coInstructorToAdd}
+                  onChange={(e) => setCoInstructorToAdd(e.target.value ? Number(e.target.value) : '')}
+                  className="flex-1 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-slate-100"
+                >
+                  <option value="">-- Add Co-Instructor --</option>
+                  {instructors
+                    .filter((i) => !assignedInstructors.some((a) => Number(a.instructor_id) === Number(i.id)))
+                    .map((i) => (
+                      <option key={i.id} value={i.id}>
+                        {i.name} ({i.designation || 'Instructor'})
+                      </option>
+                    ))}
+                </select>
+                <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 px-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={coInstructorCanManage}
+                    onChange={(e) => setCoInstructorCanManage(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-teal-600"
+                  />
+                  Can manage curriculum
+                </label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!coInstructorToAdd || isUpdatingAssignment}
+                  onClick={async () => {
+                    if (!coInstructorToAdd) return;
+                    try {
+                      setIsUpdatingAssignment(true);
+                      const res = await instructorApi.assignCourseInstructor(courseId, {
+                        instructor_id: Number(coInstructorToAdd),
+                        is_primary: assignedInstructors.length === 0 ? 1 : 0,
+                        can_manage_curriculum: coInstructorCanManage ? 1 : 0,
+                      });
+                      const updatedList = res?.instructors || (await instructorApi.getCourseInstructors(courseId));
+                      setAssignedInstructors(updatedList);
+                      if (assignedInstructors.length === 0) {
+                        setSelectedInstructorId(Number(coInstructorToAdd));
+                      }
+                      setCoInstructorToAdd('');
+                      setSuccessMessage('Instructor assigned to course successfully.');
+                    } catch (err) {
+                      setErrorMessage(getErrorMessage(err, 'Failed to assign instructor'));
+                    } finally {
+                      setIsUpdatingAssignment(false);
+                    }
+                  }}
+                  className="text-xs"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" />
+                  Assign Instructor
+                </Button>
               </div>
             </div>
 

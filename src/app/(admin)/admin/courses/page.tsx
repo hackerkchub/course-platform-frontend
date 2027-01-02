@@ -218,16 +218,20 @@ export default function AdminCoursesPage() {
       {
         key: 'category',
         header: 'Category / Track',
-        render: (course) => (
-          <div className="flex flex-col text-xs">
-            <span className="font-medium text-slate-800 dark:text-slate-200">
-              {course.category_name || 'General Category'}
-            </span>
-            <span className="text-slate-500">
-              {course.subcategory_name || 'Subcategory'}
-            </span>
-          </div>
-        ),
+        render: (course) => {
+          const categoryLabel = course.category_name || course.category?.name || 'Uncategorized';
+          const subcategoryLabel = course.subcategory_name || course.subcategory?.name || 'No Subcategory';
+          return (
+            <div className="flex flex-col text-xs">
+              <span className="font-medium text-slate-800 dark:text-slate-200">
+                {categoryLabel}
+              </span>
+              <span className="text-slate-500">
+                {subcategoryLabel}
+              </span>
+            </div>
+          );
+        },
       },
       {
         key: 'instructor',

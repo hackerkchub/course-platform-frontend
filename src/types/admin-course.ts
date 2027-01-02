@@ -9,10 +9,14 @@ export interface AdminCourseItem {
   slug: string;
   short_description?: string;
   description?: string;
-  category_id?: number;
-  category_name?: string;
+  category_id?: number | null;
+  category_name?: string | null;
+  category_slug?: string | null;
   subcategory_id: number;
-  subcategory_name?: string;
+  subcategory_name?: string | null;
+  subcategory_slug?: string | null;
+  category?: { id: number; name: string; slug: string } | null;
+  subcategory?: { id: number; name: string; slug: string } | null;
   instructor_id?: number | null;
   instructor_name?: string | null;
   instructor_designation?: string | null;
@@ -81,7 +85,29 @@ export interface CreateCoursePayload {
 export type UpdateCoursePayload = Partial<CreateCoursePayload>;
 
 // Curriculum Types
-export type LessonType = 'video' | 'article' | 'quiz' | 'assignment';
+export type LessonType =
+  | 'video'
+  | 'article'
+  | 'quiz'
+  | 'assignment'
+  | 'audio'
+  | 'document'
+  | 'presentation'
+  | 'resource';
+
+export interface LessonResourceItem {
+  id: number;
+  lesson_id: number;
+  title: string;
+  resource_type: string;
+  file_name?: string | null;
+  file_path?: string | null;
+  file_size_bytes?: number;
+  mime_type?: string | null;
+  external_url?: string | null;
+  is_downloadable?: boolean;
+  display_order?: number;
+}
 
 export interface LessonItem {
   id: number;
@@ -90,10 +116,20 @@ export interface LessonItem {
   description?: string | null;
   lesson_type: LessonType;
   content_url?: string | null;
+  thumbnail_url?: string | null;
+  rich_content?: string | null;
+  attachment_url?: string | null;
+  attachment_name?: string | null;
+  attachment_mime?: string | null;
+  attachment_size?: number;
+  external_url?: string | null;
   duration_seconds?: number;
+  duration_minutes?: number;
   is_preview?: boolean;
+  is_free_preview?: boolean;
   is_published?: boolean;
   display_order: number;
+  resources?: LessonResourceItem[];
   created_at?: string;
   updated_at?: string;
 }
@@ -122,6 +158,13 @@ export interface CreateLessonPayload {
   description?: string | null;
   lesson_type: LessonType;
   content_url?: string | null;
+  thumbnail_url?: string | null;
+  rich_content?: string | null;
+  attachment_url?: string | null;
+  attachment_name?: string | null;
+  attachment_mime?: string | null;
+  attachment_size?: number;
+  external_url?: string | null;
   duration_seconds?: number;
   is_preview?: boolean;
   is_published?: boolean;

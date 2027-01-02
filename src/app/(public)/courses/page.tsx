@@ -161,6 +161,19 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
   const featuredCourses = courses.filter((c) => c.is_featured || c.is_trending).slice(0, 3);
   const showFeaturedSection = !isFilteredOrSearched && page === 1 && featuredCourses.length > 0;
 
+  const buildCoursesPageHref = (targetPage: number): string => {
+    const params = new URLSearchParams();
+    if (resolvedParams.category) params.set('category', resolvedParams.category);
+    if (resolvedParams.subcategory) params.set('subcategory', resolvedParams.subcategory);
+    if (resolvedParams.level) params.set('level', resolvedParams.level);
+    if (resolvedParams.price) params.set('price', resolvedParams.price);
+    if (resolvedParams.sort) params.set('sort', resolvedParams.sort);
+    if (resolvedParams.search) params.set('search', resolvedParams.search);
+    if (targetPage > 1) params.set('page', String(targetPage));
+    const qs = params.toString();
+    return qs ? `/courses?${qs}` : '/courses';
+  };
+
   // JSON-LD structured schema for search engines
   const jsonLdData = {
     '@context': 'https://schema.org',
@@ -380,7 +393,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
           </aside>
 
           {/* Courses Main Catalog */}
-          <main className="lg:col-span-3">
+          <div className="lg:col-span-3">
             {/* Active Filter Chips Bar */}
             <Suspense fallback={null}>
               <ActiveFilterChips
@@ -403,12 +416,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
                 {totalPages > 1 && (
                   <div className="flex items-center justify-center gap-2 pt-8 border-t border-slate-200 dark:border-slate-800">
                     {page > 1 && (
-                      <Link
-                        href={`/courses?${new URLSearchParams({
-                          ...resolvedParams,
-                          page: String(page - 1),
-                        }).toString()}`}
-                      >
+                      <Link href={buildCoursesPageHref(page - 1)}>
                         <Button variant="outline" size="sm" className="gap-1 font-semibold">
                           <ChevronLeft className="w-4 h-4" />
                           Previous
@@ -424,12 +432,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
                     </div>
 
                     {page < totalPages && (
-                      <Link
-                        href={`/courses?${new URLSearchParams({
-                          ...resolvedParams,
-                          page: String(page + 1),
-                        }).toString()}`}
-                      >
+                      <Link href={buildCoursesPageHref(page + 1)}>
                         <Button variant="outline" size="sm" className="gap-1 font-semibold">
                           Next
                           <ChevronRight className="w-4 h-4" />
@@ -506,7 +509,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
                 </div>
               </div>
             )}
-          </main>
+          </div>
         </div>
       </div>
 

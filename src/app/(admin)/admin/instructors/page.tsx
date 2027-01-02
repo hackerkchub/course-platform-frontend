@@ -14,6 +14,7 @@ import {
   Briefcase,
   Globe,
   UserPlus,
+  BookOpen,
 } from 'lucide-react';
 import {
   DashboardHeading,
@@ -36,8 +37,11 @@ import {
   deactivateAdminInstructor,
   activateAdminInstructor,
   provisionAdminInstructor,
+  assignInstructorToCourse,
 } from '@/lib/api/instructor';
+import { adminCoursesApi } from '@/lib/api/admin-courses';
 import type { Instructor } from '@/types/instructor';
+import type { AdminCourseItem } from '@/types/admin-course';
 import { formatDateKolkata, getErrorMessage } from '@/lib/utils';
 
 export default function AdminInstructorsPage() {
@@ -75,6 +79,17 @@ export default function AdminInstructorsPage() {
   const [provisionPassword, setProvisionPassword] = useState('');
   const [provisionPhone, setProvisionPhone] = useState('');
   const [isProvisioning, setIsProvisioning] = useState(false);
+
+  // Assign Course Modal State
+  const [assignCourseModalOpen, setAssignCourseModalOpen] = useState(false);
+  const [instructorToAssign, setInstructorToAssign] = useState<Instructor | null>(null);
+  const [assignableCourses, setAssignableCourses] = useState<AdminCourseItem[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<number | ''>('');
+  const [assignIsPrimary, setAssignIsPrimary] = useState<boolean>(true);
+  const [assignCanManageCurriculum, setAssignCanManageCurriculum] = useState<boolean>(true);
+  const [isLoadingCourses, setIsLoadingCourses] = useState<boolean>(false);
+  const [isAssigningCourse, setIsAssigningCourse] = useState<boolean>(false);
+  const [assignError, setAssignError] = useState<string>('');
 
   // Debounce search input (300ms)
   useEffect(() => {
@@ -138,6 +153,46 @@ export default function AdminInstructorsPage() {
   const handleOpenEditModal = (instructor: Instructor) => {
     setSelectedInstructor(instructor);
     setFormModalOpen(true);
+  };
+
+  // Handle Assign Course Modal
+  const handleOpenAssignCourseModal = async (instructor: Instructor) => {
+    setInstructorToAssign(instructor);
+    setSelectedCourseId('');
+    setAssignIsPrimary(true);
+    setAssignCanManageCurriculum(true);
+    setAssignError('');
+    setAssignCourseModalOpen(true);
+    try {
+      setIsLoadingCourses(true);
+      const res = await adminCoursesApi.getCourses({ page: 1, limit: 100 });
+      setAssignableCourses(res.courses || []);
+    } catch (err) {
+      setAssignError(getErrorMessage(err, 'Failed to load courses list.'));
+    } finally {
+      setIsLoadingCourses(false);
+    }
+  };
+
+  const handleConfirmAssignCourse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!instructorToAssign || !selectedCourseId) return;
+    try {
+      setIsAssigningCourse(true);
+      setAssignError('');
+      await assignInstructorToCourse(Number(selectedCourseId), {
+        instructor_id: instructorToAssign.id,
+        is_primary: assignIsPrimary ? 1 : 0,
+        can_manage_curriculum: assignCanManageCurriculum ? 1 : 0,
+      });
+      setAssignCourseModalOpen(false);
+      setActionSuccessMessage(`Assigned "${instructorToAssign.name}" to course successfully.`);
+      loadInstructors();
+    } catch (err) {
+      setAssignError(getErrorMessage(err, 'Failed to assign instructor to course.'));
+    } finally {
+      setIsAssigningCourse(false);
+    }
   };
 
   // Handle Activate / Deactivate Toggle Dialog
@@ -388,6 +443,16 @@ export default function AdminInstructorsPage() {
                 <UserPlus className="w-4 h-4" />
               </Button>
             )}
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleOpenAssignCourseModal(row)}
+              className="p-2 h-auto text-teal-600 hover:text-teal-700 hover:bg-teal-50 dark:text-teal-400 dark:hover:bg-teal-950/30"
+              title="Assign to Course"
+            >
+              <BookOpen className="w-4 h-4" />
+            </Button>
 
             <Button
               variant="ghost"
@@ -680,6 +745,92 @@ export default function AdminInstructorsPage() {
                   className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
                   {isProvisioning ? 'Provisioning...' : 'Provision Login'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Assign Instructor to Course Modal */}
+      {assignCourseModalOpen && instructorToAssign && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="assign-course-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl border bg-card p-6 shadow-2xl space-y-4">
+            <h3 id="assign-course-modal-title" className="text-lg font-bold text-foreground">
+              Assign Course to {instructorToAssign.name}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Link this instructor to a course so it appears in their Instructor Portal dashboard and curriculum manager.
+            </p>
+
+            {assignError && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                {assignError}
+              </div>
+            )}
+
+            <form onSubmit={handleConfirmAssignCourse} className="space-y-4">
+              <div>
+                <label htmlFor="assign-course-select" className="text-xs font-medium text-muted-foreground">
+                  Select Course
+                </label>
+                <select
+                  id="assign-course-select"
+                  required
+                  disabled={isLoadingCourses}
+                  value={selectedCourseId}
+                  onChange={(e) => setSelectedCourseId(e.target.value ? Number(e.target.value) : '')}
+                  className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground"
+                >
+                  <option value="">{isLoadingCourses ? 'Loading courses...' : '-- Select a course --'}</option>
+                  {assignableCourses.map((courseItem) => (
+                    <option key={courseItem.id} value={courseItem.id}>
+                      {courseItem.course_code} — {courseItem.course_name} ({courseItem.status})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={assignIsPrimary}
+                    onChange={(e) => setAssignIsPrimary(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-primary"
+                  />
+                  Assign as Primary Instructor
+                </label>
+                <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={assignCanManageCurriculum}
+                    onChange={(e) => setAssignCanManageCurriculum(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-primary"
+                  />
+                  Allow Instructor to Manage Modules, Lessons & Content Uploads
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setAssignCourseModalOpen(false)}
+                  className="rounded-md border px-4 py-2 text-sm text-muted-foreground hover:bg-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isAssigningCourse || !selectedCourseId}
+                  className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {isAssigningCourse ? 'Assigning...' : 'Assign Instructor'}
                 </button>
               </div>
             </form>

@@ -2,6 +2,10 @@ import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { getSiteUrl } from '@/lib/site-url';
+import {
+  APPROVED_BUSINESS_IDENTITY,
+  buildPostalAddressSchema,
+} from '@/lib/seo/organization-schema';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -81,15 +85,20 @@ export default function AboutPage() {
     url: `${siteUrl}/about`,
     publisher: {
       '@type': 'Organization',
-      name: 'Softmaxs Solution LLP',
-      url: 'https://softmaxs.com',
+      name: APPROVED_BUSINESS_IDENTITY.parentOrganizationName,
+      url: APPROVED_BUSINESS_IDENTITY.parentOrganizationUrl,
     },
     mainEntity: {
       '@type': 'EducationalOrganization',
-      name: 'Vidyarthiwala',
+      name: APPROVED_BUSINESS_IDENTITY.brandName,
+      alternateName: APPROVED_BUSINESS_IDENTITY.alternateName,
+      url: siteUrl,
+      sameAs: [...APPROVED_BUSINESS_IDENTITY.approvedSameAs],
+      address: buildPostalAddressSchema(),
       parentOrganization: {
         '@type': 'Organization',
-        name: 'Softmaxs Solution LLP',
+        name: APPROVED_BUSINESS_IDENTITY.parentOrganizationName,
+        url: APPROVED_BUSINESS_IDENTITY.parentOrganizationUrl,
       },
       description:
         'A modern learning platform focused on helping individuals build practical skills and deep technical knowledge through structured education.',
@@ -647,15 +656,15 @@ export default function AboutPage() {
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Vidyarthiwala & Softmaxs Solution LLP
+                {APPROVED_BUSINESS_IDENTITY.alternateName}
               </h2>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Vidyarthiwala is a learning platform developed under Softmaxs Solution LLP, focused on delivering structured technology education and practical learning experiences.
+                Vidyarthiwala is a learning platform developed under Softmaxs Solution LLP with an operating office in Indore, Madhya Pradesh, India, focused on delivering structured technology education and practical learning experiences.
               </p>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                As an enterprise organization dedicated to software engineering and digital capabilities, Softmaxs Solution LLP created Vidyarthiwala to address the critical need for hands-on, verifiable technical training. The platform operates under standard quality guidelines, delivering trustworthy curricula and transparent learning experiences.
+                As an enterprise organization dedicated to software engineering and digital capabilities, Softmaxs Solution LLP created Vidyarthiwala to address the critical need for hands-on, verifiable technical training. Admissions guidance, course delivery, and student support are conducted online under consistent quality guidelines.
               </p>
             </div>
 

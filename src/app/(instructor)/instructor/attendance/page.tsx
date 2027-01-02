@@ -1,13 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
-  ClipboardCheck,
   CheckCircle2,
-  XCircle,
-  Clock,
-  AlertCircle,
   Save,
   Loader2,
 } from 'lucide-react';
@@ -18,17 +14,36 @@ import {
   type InstructorSessionItem,
   type SessionAttendanceSheet,
 } from '@/lib/api/instructor-portal';
+import { getErrorMessage } from '@/lib/utils';
 
-export default function InstructorAttendancePage() {
+type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';
+
+function buildRecordsMap(students: SessionAttendanceSheet['students']) {
+  const initialMap: Record<number, { status: AttendanceStatus; notes: string }> = {};
+  students.forEach((s) => {
+    initialMap[s.student_id] = {
+      status: (s.attendance_status || 'present') as AttendanceStatus,
+      notes: s.notes || '',
+    };
+  });
+  return initialMap;
+}
+
+function InstructorAttendanceContent() {
   const searchParams = useSearchParams();
-  const initialSessionId = searchParams.get('session_id') ? Number(searchParams.get('session_id')) : null;
+  const rawSessionParam = searchParams.get('session_id');
+  const parsedSessionParam = rawSessionParam ? Number(rawSessionParam) : NaN;
+  const initialSessionId =
+    Number.isInteger(parsedSessionParam) && parsedSessionParam > 0 ? parsedSessionParam : null;
 
   const [sessions, setSessions] = useState<InstructorSessionItem[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(initialSessionId);
   const [sheet, setSheet] = useState<SessionAttendanceSheet | null>(null);
 
   // Editable records map: student_id -> { status, notes }
-  const [recordsMap, setRecordsMap] = useState<Record<number, { status: 'present' | 'absent' | 'late' | 'excused'; notes: string }>>({});
+  const [recordsMap, setRecordsMap] = useState<
+    Record<number, { status: AttendanceStatus; notes: string }>
+  >({});
 
   const [isLoadingSessions, setIsLoadingSessions] = useState(true);
   const [isLoadingSheet, setIsLoadingSheet] = useState(false);
@@ -36,28 +51,56 @@ export default function InstructorAttendancePage() {
   const [error, setError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
+  const saveInFlightRef = useRef(false);
+  const saveSuccessTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear pending timeout on unmount to prevent stale state updates after navigation
+  useEffect(() => {
+    return () => {
+      if (saveSuccessTimerRef.current) {
+        clearTimeout(saveSuccessTimerRef.current);
+      }
+    };
+  }, []);
+
   // Load available sessions
   useEffect(() => {
+    let cancelled = false;
+
     async function loadSessions() {
       try {
         setIsLoadingSessions(true);
         const data = await fetchInstructorSessions();
-        setSessions(data);
-        if (!selectedSessionId && data.length > 0) {
-          setSelectedSessionId(data[0].id);
+        if (cancelled) return;
+        const safeSessions = Array.isArray(data) ? data : [];
+        setSessions(safeSessions);
+        setSelectedSessionId((prev) => prev ?? (safeSessions[0]?.id ?? null));
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setError(getErrorMessage(err, 'Failed to load sessions'));
         }
-      } catch (err: any) {
-        setError(err?.response?.data?.message || 'Failed to load sessions');
       } finally {
-        setIsLoadingSessions(false);
+        if (!cancelled) {
+          setIsLoadingSessions(false);
+        }
       }
     }
+
     loadSessions();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Load attendance sheet when session changes
   useEffect(() => {
-    if (!selectedSessionId) return;
+    if (!selectedSessionId) {
+      setSheet(null);
+      setRecordsMap({});
+      return;
+    }
+
+    let cancelled = false;
 
     async function loadSheet() {
       try {
@@ -65,29 +108,29 @@ export default function InstructorAttendancePage() {
         setError(null);
         setSaveSuccess(false);
         const data = await fetchSessionAttendance(selectedSessionId!);
+        if (cancelled) return;
         setSheet(data);
-
-        // Prepopulate records
-        const initialMap: Record<number, { status: any; notes: string }> = {};
-        data.students.forEach((s) => {
-          initialMap[s.student_id] = {
-            status: s.attendance_status || 'present',
-            notes: s.notes || '',
-          };
-        });
-        setRecordsMap(initialMap);
-      } catch (err: any) {
-        setError(err?.response?.data?.message || 'Failed to load session attendance');
+        setRecordsMap(buildRecordsMap(data?.students || []));
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setError(getErrorMessage(err, 'Failed to load session attendance'));
+        }
       } finally {
-        setIsLoadingSheet(false);
+        if (!cancelled) {
+          setIsLoadingSheet(false);
+        }
       }
     }
 
     loadSheet();
+    return () => {
+      cancelled = true;
+    };
   }, [selectedSessionId]);
 
-  function handleStatusChange(studentId: number, status: 'present' | 'absent' | 'late' | 'excused') {
-    setRecordsMap(prev => ({
+  function handleStatusChange(studentId: number, status: AttendanceStatus) {
+    setSaveSuccess(false);
+    setRecordsMap((prev) => ({
       ...prev,
       [studentId]: {
         ...(prev[studentId] || { notes: '' }),
@@ -97,7 +140,8 @@ export default function InstructorAttendancePage() {
   }
 
   function handleNotesChange(studentId: number, notes: string) {
-    setRecordsMap(prev => ({
+    setSaveSuccess(false);
+    setRecordsMap((prev) => ({
       ...prev,
       [studentId]: {
         ...(prev[studentId] || { status: 'present' }),
@@ -108,34 +152,56 @@ export default function InstructorAttendancePage() {
 
   function markAll(status: 'present' | 'absent') {
     if (!sheet) return;
-    const updated = { ...recordsMap };
-    sheet.students.forEach(s => {
-      updated[s.student_id] = {
-        ...(updated[s.student_id] || { notes: '' }),
-        status,
-      };
+    setSaveSuccess(false);
+    setRecordsMap((prev) => {
+      const updated = { ...prev };
+      sheet.students.forEach((s) => {
+        updated[s.student_id] = {
+          ...(updated[s.student_id] || { notes: '' }),
+          status,
+        };
+      });
+      return updated;
     });
-    setRecordsMap(updated);
   }
 
   async function handleSaveAttendance() {
-    if (!selectedSessionId || !sheet) return;
+    if (!selectedSessionId || !sheet || saveInFlightRef.current || isSaving) return;
+    if (!Array.isArray(sheet.students) || sheet.students.length === 0) return;
+
+    saveInFlightRef.current = true;
+    if (saveSuccessTimerRef.current) {
+      clearTimeout(saveSuccessTimerRef.current);
+      saveSuccessTimerRef.current = null;
+    }
+
     try {
       setIsSaving(true);
       setError(null);
-      const records = sheet.students.map(s => ({
+      setSaveSuccess(false);
+
+      const records = sheet.students.map((s) => ({
         student_id: s.student_id,
         status: recordsMap[s.student_id]?.status || 'present',
-        notes: recordsMap[s.student_id]?.notes || undefined,
+        notes: recordsMap[s.student_id]?.notes?.trim() || null,
       }));
 
-      await saveSessionAttendance(selectedSessionId, records);
+      const res = await saveSessionAttendance(selectedSessionId, records);
+      if (res?.data?.students) {
+        setSheet(res.data);
+        setRecordsMap(buildRecordsMap(res.data.students));
+      }
+
       setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to save attendance');
+      saveSuccessTimerRef.current = setTimeout(() => {
+        setSaveSuccess(false);
+        saveSuccessTimerRef.current = null;
+      }, 3000);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to save attendance'));
     } finally {
       setIsSaving(false);
+      saveInFlightRef.current = false;
     }
   }
 
@@ -153,18 +219,31 @@ export default function InstructorAttendancePage() {
         {sheet && (
           <div className="flex items-center gap-2">
             <button
+              type="button"
+              disabled={isSaving || isLoadingSheet || sheet.students.length === 0}
               onClick={() => markAll('present')}
-              className="rounded-md border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted"
+              className="rounded-md border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-50"
             >
-              Mark All Present
+              <span>Mark All Present</span>
             </button>
             <button
+              type="button"
               onClick={handleSaveAttendance}
-              disabled={isSaving}
+              disabled={isSaving || isLoadingSheet || sheet.students.length === 0}
+              aria-busy={isSaving}
               className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/90 disabled:opacity-50"
             >
-              {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-              Save Attendance
+              <span
+                className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
+                aria-hidden="true"
+              >
+                {isSaving ? (
+                  <Loader2 key="saving-icon" className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Save key="save-icon" className="h-3.5 w-3.5" />
+                )}
+              </span>
+              <span>{isSaving ? 'Saving...' : 'Save Attendance'}</span>
             </button>
           </div>
         )}
@@ -172,21 +251,32 @@ export default function InstructorAttendancePage() {
 
       {/* Session Selector */}
       <div className="rounded-xl border bg-card p-4 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
-        <label className="text-sm font-semibold text-foreground whitespace-nowrap">
+        <label
+          htmlFor="attendance-session-select"
+          className="text-sm font-semibold text-foreground whitespace-nowrap"
+        >
           Select Session:
         </label>
         {isLoadingSessions ? (
-          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          <span className="inline-flex items-center" aria-label="Loading sessions">
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          </span>
         ) : sessions.length === 0 ? (
-          <span className="text-sm text-muted-foreground">No sessions available. Please schedule a session first.</span>
+          <span className="text-sm text-muted-foreground">
+            No sessions available. Please schedule a session first.
+          </span>
         ) : (
           <select
-            value={selectedSessionId || ''}
-            onChange={(e) => setSelectedSessionId(Number(e.target.value))}
+            id="attendance-session-select"
+            value={selectedSessionId ?? ''}
+            onChange={(e) => {
+              const nextVal = Number(e.target.value);
+              setSelectedSessionId(Number.isInteger(nextVal) && nextVal > 0 ? nextVal : null);
+            }}
             className="flex-1 rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
           >
             {sessions.map((s) => (
-              <option key={s.id} value={s.id}>
+              <option key={`session-${s.id}`} value={s.id}>
                 {s.batch_name} — {s.title || `Session #${s.session_number}`} ({s.session_date})
               </option>
             ))}
@@ -195,15 +285,24 @@ export default function InstructorAttendancePage() {
       </div>
 
       {saveSuccess && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 dark:bg-emerald-950/50 p-4 text-sm font-medium text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-          Attendance records saved successfully!
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 dark:bg-emerald-950/50 p-4 text-sm font-medium text-emerald-800 dark:text-emerald-300 flex items-center gap-2"
+        >
+          <span className="inline-flex shrink-0" aria-hidden="true">
+            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+          </span>
+          <span>Attendance records saved successfully!</span>
         </div>
       )}
 
       {error && (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
-          {error}
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive"
+        >
+          <span>{error}</span>
         </div>
       )}
 
@@ -212,11 +311,12 @@ export default function InstructorAttendancePage() {
         <div className="flex h-64 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      ) : sheet && (
+      ) : sheet ? (
         <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
           <div className="border-b bg-muted/30 px-6 py-3.5 flex justify-between items-center text-xs text-muted-foreground">
             <span>
-              <strong>Course:</strong> {sheet.session.course_name} • <strong>Batch:</strong> {sheet.session.batch_name}
+              <strong>Course:</strong> {sheet.session.course_name} • <strong>Batch:</strong>{' '}
+              {sheet.session.batch_name}
             </span>
             <span>
               <strong>Total Enrolled:</strong> {sheet.students.length}
@@ -242,7 +342,7 @@ export default function InstructorAttendancePage() {
                     const currentStatus = recordsMap[student.student_id]?.status || 'present';
                     const currentNotes = recordsMap[student.student_id]?.notes || '';
                     return (
-                      <tr key={student.student_id} className="hover:bg-muted/30">
+                      <tr key={`student-${student.student_id}`} className="hover:bg-muted/30">
                         <td className="px-6 py-4">
                           <div className="font-semibold text-foreground">{student.student_name}</div>
                           <div className="text-xs text-muted-foreground">{student.student_email}</div>
@@ -252,7 +352,7 @@ export default function InstructorAttendancePage() {
                           <div className="flex items-center gap-1.5">
                             {(['present', 'absent', 'late', 'excused'] as const).map((status) => (
                               <button
-                                key={status}
+                                key={`${student.student_id}-${status}`}
                                 type="button"
                                 onClick={() => handleStatusChange(student.student_id, status)}
                                 className={`rounded px-2.5 py-1 text-xs font-semibold capitalize transition ${
@@ -267,7 +367,7 @@ export default function InstructorAttendancePage() {
                                     : 'border bg-background text-muted-foreground hover:bg-muted'
                                 }`}
                               >
-                                {status}
+                                <span>{status}</span>
                               </button>
                             ))}
                           </div>
@@ -276,6 +376,7 @@ export default function InstructorAttendancePage() {
                         <td className="px-6 py-4">
                           <input
                             type="text"
+                            aria-label={`Attendance remarks for ${student.student_name}`}
                             placeholder="Optional remark..."
                             value={currentNotes}
                             onChange={(e) => handleNotesChange(student.student_id, e.target.value)}
@@ -290,7 +391,21 @@ export default function InstructorAttendancePage() {
             </div>
           )}
         </div>
-      )}
+      ) : null}
     </div>
+  );
+}
+
+export default function InstructorAttendancePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-64 items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <InstructorAttendanceContent />
+    </Suspense>
   );
 }

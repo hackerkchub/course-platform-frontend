@@ -83,7 +83,7 @@ export default function TermsOfServicePage() {
       </section>
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
         {/* Purpose Overview */}
         <Card className="p-6 bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 space-y-2">
           <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
@@ -310,7 +310,7 @@ export default function TermsOfServicePage() {
             reviewed and ratified by authorized company legal representatives prior to public commercial scaling.
           </p>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

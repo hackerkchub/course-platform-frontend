@@ -45,14 +45,31 @@ export interface InstructorCourseItem {
   course_code: string;
   course_name: string;
   slug: string;
+  short_description?: string | null;
+  category_id?: number | null;
+  category_name?: string | null;
+  category_slug?: string | null;
+  subcategory_id?: number | null;
+  subcategory_name?: string | null;
+  subcategory_slug?: string | null;
+  category?: { id: number; name: string; slug: string } | null;
+  subcategory?: { id: number; name: string; slug: string } | null;
   course_level: string;
   mode: string;
   status: string;
+  duration_hours?: number;
+  duration_days?: number | null;
   price: number | string;
   thumbnail_url?: string | null;
   is_primary: boolean;
   can_manage_curriculum: boolean;
   assigned_at: string;
+  total_modules?: number;
+  published_modules_count?: number;
+  draft_modules_count?: number;
+  total_lessons?: number;
+  published_lessons_count?: number;
+  draft_lessons_count?: number;
   batch_count: number;
   enrolled_students_count: number;
 }
@@ -285,8 +302,18 @@ export async function deleteInstructorMaterial(materialId: number): Promise<any>
   return res.data;
 }
 
-export async function createInstructorModule(courseId: number, data: { title: string; description?: string; display_order?: number }): Promise<any> {
+export async function createInstructorModule(
+  courseId: number,
+  data: { title: string; description?: string | null; display_order?: number; is_published?: boolean }
+): Promise<any> {
   const res = await apiClient.post(API_ENDPOINTS.instructorPortal.createModule(courseId), data);
+  return res.data;
+}
+
+export async function reorderInstructorModules(courseId: number, moduleIds: number[]): Promise<any> {
+  const res = await apiClient.patch(API_ENDPOINTS.instructorPortal.reorderModules(courseId), {
+    module_ids: moduleIds,
+  });
   return res.data;
 }
 
@@ -305,6 +332,13 @@ export async function createInstructorLesson(moduleId: number, data: any): Promi
   return res.data;
 }
 
+export async function reorderInstructorLessons(moduleId: number, lessonIds: number[]): Promise<any> {
+  const res = await apiClient.patch(API_ENDPOINTS.instructorPortal.reorderLessons(moduleId), {
+    lesson_ids: lessonIds,
+  });
+  return res.data;
+}
+
 export async function updateInstructorLesson(lessonId: number, data: any): Promise<any> {
   const res = await apiClient.patch(API_ENDPOINTS.instructorPortal.updateLesson(lessonId), data);
   return res.data;
@@ -312,6 +346,67 @@ export async function updateInstructorLesson(lessonId: number, data: any): Promi
 
 export async function deleteInstructorLesson(lessonId: number): Promise<any> {
   const res = await apiClient.delete(API_ENDPOINTS.instructorPortal.deleteLesson(lessonId));
+  return res.data;
+}
+
+export async function createInstructorLessonResource(
+  lessonId: number,
+  data: {
+    title: string;
+    resource_type: string;
+    file_name?: string | null;
+    file_path?: string | null;
+    file_size_bytes?: number;
+    mime_type?: string | null;
+    external_url?: string | null;
+    is_downloadable?: boolean;
+  }
+): Promise<any> {
+  const res = await apiClient.post(API_ENDPOINTS.instructorPortal.lessonResources(lessonId), data);
+  return res.data;
+}
+
+export async function deleteInstructorLessonResource(resourceId: number): Promise<any> {
+  const res = await apiClient.delete(API_ENDPOINTS.instructorPortal.deleteLessonResource(resourceId));
+  return res.data;
+}
+
+export interface UploadedCourseFileResult {
+  path: string;
+  original_name?: string;
+  file_type: string;
+  file_size_bytes: number;
+}
+
+export async function uploadInstructorCourseFile(
+  courseId: number,
+  file: File,
+  purpose: 'lesson_thumbnail' | 'lesson_media' | 'lesson_resource' | 'material',
+  onProgress?: (percent: number) => void
+): Promise<UploadedCourseFileResult> {
+  const formData = new FormData();
+  formData.append('purpose', purpose);
+  formData.append('file', file);
+
+  const res = await apiClient.post<{ success: boolean; data: UploadedCourseFileResult }>(
+    API_ENDPOINTS.instructorPortal.courseUpload(courseId),
+    formData,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (event) => {
+        if (onProgress && event.total && event.total > 0) {
+          onProgress(Math.min(100, Math.round((event.loaded * 100) / event.total)));
+        }
+      },
+    }
+  );
+  return res.data.data;
+}
+
+export async function deleteInstructorCourseFile(courseId: number, path: string): Promise<any> {
+  const res = await apiClient.delete(API_ENDPOINTS.instructorPortal.courseUpload(courseId), {
+    data: { path },
+  });
   return res.data;
 }
 

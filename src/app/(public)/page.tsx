@@ -7,6 +7,7 @@ import {
   getServerHomepageDiscovery,
 } from '@/lib/api/public-catalog.server';
 import { getSiteUrl } from '@/lib/site-url';
+import { buildOrganizationSchema } from '@/lib/seo/organization-schema';
 import { resolveSeoMediaUrl } from '@/lib/api/config';
 import { BRAND_CONFIG } from '@/config/brand';
 import { Button } from '@/components/ui/button';
@@ -103,16 +104,12 @@ export default async function HomePage() {
     },
   };
 
-  const organizationSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'Vidyarthiwala',
-    url: siteUrl,
-    logo: `${siteUrl}/brand/vidyarthiwala-mark.png`,
-    description:
-      mergedHomepage.settings.footer.about_text ||
-      'Vidyarthiwala — Seekho. Badho. Modern technology education and project-based engineering courses.',
-  };
+  const organizationSchema = buildOrganizationSchema({
+    siteUrl,
+    description: mergedHomepage.settings.footer.about_text,
+    contactPhone: mergedHomepage.settings.footer.contact_phone,
+    supportEmail: mergedHomepage.settings.footer.support_email,
+  });
 
   const faqSchema =
     mergedHomepage.faqs && mergedHomepage.faqs.length > 0
@@ -415,7 +412,7 @@ export default async function HomePage() {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, '\\u003c') }}
       />
       {faqSchema && (
         <script

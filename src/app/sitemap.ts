@@ -9,6 +9,8 @@ import { getSiteUrl } from '@/lib/site-url';
 import { shouldIndexInstructorProfile } from '@/lib/seo/instructor-indexing';
 
 const STATIC_LAST_MODIFIED = '2026-12-20T00:00:00.000Z';
+const SITEMAP_PAGE_LIMIT = 100;
+const MAX_SITEMAP_PAGES = 50;
 
 function resolveStableLastModified(
   updatedAt?: string | null,
@@ -20,6 +22,69 @@ function resolveStableLastModified(
     return candidate;
   }
   return fallback;
+}
+
+function logSitemapError(resource: string, err: unknown, page?: number): void {
+  const payload: Record<string, unknown> = {
+    event: 'sitemap_fetch_error',
+    resource,
+    message: err instanceof Error ? err.message : 'Unknown sitemap fetch failure',
+  };
+  if (typeof page === 'number') {
+    payload.page = page;
+  }
+  if (typeof err === 'object' && err !== null && 'status' in err) {
+    payload.status = (err as { status?: unknown }).status;
+  }
+  console.error(JSON.stringify(payload));
+}
+
+async function fetchAllPaginatedSitemapItems<T>(
+  baseEndpoint: string,
+  resourceName: string,
+  revalidate: number
+): Promise<T[]> {
+  const collected: T[] = [];
+
+  for (let page = 1; page <= MAX_SITEMAP_PAGES; page += 1) {
+    try {
+      const separator = baseEndpoint.includes('?') ? '&' : '?';
+      const url = `${baseEndpoint}${separator}page=${page}&limit=${SITEMAP_PAGE_LIMIT}`;
+      const res = await serverFetch<PaginatedResponse<T>>(url, {
+        publicCache: true,
+        revalidate,
+      });
+
+      const raw = res?.data;
+      const items: T[] = Array.isArray(raw)
+        ? raw
+        : ((raw as unknown as { data?: T[] })?.data || []);
+
+      if (items.length === 0) {
+        break;
+      }
+
+      collected.push(...items);
+
+      const rawTotalPages = res?.pagination?.total_pages ?? res?.pagination?.totalPages;
+      const totalPages = typeof rawTotalPages === 'number' && Number.isFinite(rawTotalPages)
+        ? Math.max(1, Math.trunc(rawTotalPages))
+        : null;
+
+      if (totalPages !== null) {
+        if (page >= totalPages) {
+          break;
+        }
+      } else if (items.length < SITEMAP_PAGE_LIMIT) {
+        break;
+      }
+    } catch (err) {
+      logSitemapError(resourceName, err, page);
+      break;
+    }
+  }
+
+  return collected;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -100,38 +165,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  let courseRoutes: MetadataRoute.Sitemap = [];
+  const courseRoutes: MetadataRoute.Sitemap = [];
   const populatedCategorySlugs = new Set<string>();
   const populatedSubcategorySlugs = new Set<string>();
   const instructorCourseCounts = new Map<number, number>();
+  const seenCourseSlugs = new Set<string>();
 
-  try {
-    const coursesRes = await serverFetch<PaginatedResponse<CourseCard>>(
-      `${API_ENDPOINTS.courses.list}?limit=100`,
-      { publicCache: true, revalidate: 3600 }
-    );
-    const raw = coursesRes?.data;
-    const courses = Array.isArray(raw) ? raw : ((raw as unknown as { data?: CourseCard[] })?.data || []);
-    courseRoutes = courses.map((course) => {
-      const catSlug = course.category?.slug || course.category_slug;
-      const subSlug = course.subcategory?.slug || course.subcategory_slug;
-      if (catSlug) populatedCategorySlugs.add(catSlug);
-      if (subSlug) populatedSubcategorySlugs.add(subSlug);
+  const courses = await fetchAllPaginatedSitemapItems<CourseCard>(
+    API_ENDPOINTS.courses.list,
+    'courses',
+    3600
+  );
 
-      const insId = Number(course.instructor?.id ?? 0);
-      if (Number.isInteger(insId) && insId > 0) {
-        instructorCourseCounts.set(insId, (instructorCourseCounts.get(insId) || 0) + 1);
-      }
+  for (const course of courses) {
+    if (!course.slug || seenCourseSlugs.has(course.slug)) continue;
+    seenCourseSlugs.add(course.slug);
 
-      return {
-        url: `${siteUrl}/courses/${course.slug}`,
-        lastModified: resolveStableLastModified(course.updated_at, course.created_at),
-        changeFrequency: 'weekly' as const,
-        priority: 0.8,
-      };
+    const catSlug = course.category?.slug || course.category_slug;
+    const subSlug = course.subcategory?.slug || course.subcategory_slug;
+    if (catSlug) populatedCategorySlugs.add(catSlug);
+    if (subSlug) populatedSubcategorySlugs.add(subSlug);
+
+    const insId = Number(course.instructor?.id ?? 0);
+    if (Number.isInteger(insId) && insId > 0) {
+      instructorCourseCounts.set(insId, (instructorCourseCounts.get(insId) || 0) + 1);
+    }
+
+    courseRoutes.push({
+      url: `${siteUrl}/courses/${course.slug}`,
+      lastModified: resolveStableLastModified(course.updated_at, course.created_at),
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
     });
-  } catch {
-    courseRoutes = [];
   }
 
   let categoryRoutes: MetadataRoute.Sitemap = [];
@@ -177,7 +242,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
       }
     }
-  } catch {
+  } catch (err) {
+    logSitemapError('categories', err);
     categoryRoutes = [];
   }
 
@@ -202,35 +268,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.6,
         }));
     }
-  } catch {
+  } catch (err) {
+    logSitemapError('instructors', err);
     instructorRoutes = [];
   }
 
-  let blogRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const blogsRes = await serverFetch<PaginatedResponse<BlogPost>>(
-      `${API_ENDPOINTS.blogs.list}?limit=100`,
-      { publicCache: true, revalidate: 3600 }
-    );
-    const raw = blogsRes?.data;
-    const blogs = Array.isArray(raw)
-      ? raw
-      : ((raw as unknown as { data?: BlogPost[] })?.data || []);
-
-    const seenSlugs = new Set<string>();
-    for (const blog of blogs) {
-      if (blog.slug && !seenSlugs.has(blog.slug) && blog.status === 'published') {
-        seenSlugs.add(blog.slug);
-        blogRoutes.push({
-          url: `${siteUrl}/blog/${blog.slug}`,
-          lastModified: resolveStableLastModified(blog.updated_at, blog.published_at),
-          changeFrequency: 'weekly' as const,
-          priority: 0.7,
-        });
-      }
+  const blogRoutes: MetadataRoute.Sitemap = [];
+  const blogs = await fetchAllPaginatedSitemapItems<BlogPost>(
+    API_ENDPOINTS.blogs.list,
+    'blogs',
+    3600
+  );
+  const seenBlogSlugs = new Set<string>();
+  for (const blog of blogs) {
+    if (blog.slug && !seenBlogSlugs.has(blog.slug) && blog.status === 'published') {
+      seenBlogSlugs.add(blog.slug);
+      blogRoutes.push({
+        url: `${siteUrl}/blog/${blog.slug}`,
+        lastModified: resolveStableLastModified(blog.updated_at, blog.published_at),
+        changeFrequency: 'weekly' as const,
+        priority: 0.7,
+      });
     }
-  } catch {
-    blogRoutes = [];
   }
 
   return [...staticRoutes, ...courseRoutes, ...categoryRoutes, ...instructorRoutes, ...blogRoutes];
